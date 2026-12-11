@@ -1,0 +1,26 @@
+# Soirée Manga
+
+Jeux de soirée sur les mangas et animés (One Piece, Naruto, Dragon Ball Z), à jouer sur un seul téléphone qu'on se passe :
+
+- **Imposteur** : tout le monde a le même perso, sauf l'imposteur.
+- **Enchères** : on parie combien de persos d'une catégorie on peut citer, puis on le prouve.
+- **Chrono 1 minute** : un maximum de noms en 60 secondes.
+- **Vrai ou faux** : des affirmations sur les animés.
+- **Qui suis-je ?** : quatre indices, du plus dur au plus facile.
+
+Appli web en HTML/CSS/JS pur, installable sur l'écran d'accueil (PWA) et jouable hors ligne.
+
+## Fichiers
+
+- `index.html` : toute l'appli (contenu des jeux compris, en haut du script).
+- `manifest.webmanifest` + `icons/` : nom et icône pour l'installation.
+- `sw.js` : service worker, garde l'appli en cache pour le hors-ligne.
+- `.github/workflows/deploy.yml` : publie le site sur GitHub Pages à chaque modif fusionnée sur `main`.
+
+## Installer sur le téléphone
+
+Ouvre l'adresse GitHub Pages dans le navigateur, puis :
+- **iPhone (Safari)** : bouton Partager, puis « Sur l'écran d'accueil ».
+- **Android (Chrome)** : menu ⋮, puis « Installer l'application ».
+
+Fan-jeu non officiel, sans image officielle.

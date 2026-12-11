@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soirée Manga</title>
+<meta name="claude:search" content="Application de jeux de soirée sur les mangas et animés, à jouer en se passant le téléphone. Cinq jeux : Imposteur, Enchères en équipes avec budget, Chrono 1 minute, Vrai ou faux et Qui suis-je, sur One Piece, Naruto et Dragon Ball Z. Interface sombre façon appli de jeu, avec un bandeau rouge flamboyant et des cartes colorées par jeu.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0d12">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soirée Manga">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0d12;--s1:#1a171f;--s2:#24202b;--s3:#2f2a37;--ink:#f6f1ea;--muted:#a69fb0;--red:#ff3d2e;--gold:#ffc23d;--orange:#ff8a1f;--teal:#2ec4a6;--pink:#ff5fa2;--ok:#2ec46b;--line:rgba(255,255,255,.09);--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(40px,10vw,64px)}
+h2{font-size:clamp(24px,5vw,32px)}
+h3{font-size:19px}
+p{margin:.4em 0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:48px;border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:10px 18px;font-weight:700;transition:transform .08s,background .15s,opacity .15s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#ff5a3d,#e8261b);border:0;color:#fff;box-shadow:0 8px 24px -8px rgba(255,61,46,.7)}
+button.ink{background:var(--ink);color:#141016;border:0}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+input,select{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--s2);width:100%}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(16px,4vw)}
+.band{padding-block:clamp(20px,4vw,36px)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 10%,#ff6a3d 0%,#e8261b 35%,#7a0f14 75%,#2a0a0e 100%)}
+.hero svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-block:clamp(36px,8vw,72px) clamp(28px,6vw,48px)}
+.hero p{font-size:17px;max-width:30em;font-weight:700;opacity:.92}
+.brand{display:flex;align-items:center;gap:clamp(12px,3vw,22px);margin-bottom:6px}.brand .logo{width:clamp(76px,18vw,112px);height:auto;flex:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero .pills span{background:rgba(0,0,0,.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.hero .medal{position:absolute;right:max(16px,4vw);bottom:-30px;width:clamp(140px,30vw,240px);opacity:.95}
+.tone{background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:18px;position:relative}
+.sec{font-family:"Dela Gothic One",sans-serif;font-size:22px;margin:8px 0 2px}
+.game{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--s1)),var(--s1) 60%);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.game:hover{border-color:var(--c)}
+.game .ic{width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--c)}
+.game .ic svg{width:40px;height:40px}
+.game b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;display:block;line-height:1.15}
+.game span{color:var(--muted);font-weight:400;font-size:15px;line-height:1.35;display:block;margin-top:2px}
+.game i{font-style:normal;font-size:22px;color:var(--c)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--s2);font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:#141016;border-color:var(--ink)}
+.chip.hit{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.miss{opacity:.5;border-style:dashed}
+.players li{display:flex;gap:8px;align-items:center}
+.players{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.players li span{flex:1;font-weight:700;padding:11px 14px;background:var(--s2);border-radius:14px}
+.x{min-width:48px;padding:0}
+.lab{font-weight:700;font-size:14px;margin:16px 0 8px;color:var(--muted)}
+.card{border-radius:24px;padding:clamp(22px,5vw,36px);text-align:center;background:radial-gradient(120% 120% at 50% 0%,var(--s3),var(--s1));border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.card .big{font-size:clamp(34px,9vw,56px);overflow-wrap:anywhere}
+.tag{display:inline-block;background:color-mix(in srgb,var(--red) 18%,transparent);color:#ff8a7f;font-weight:700;padding:3px 12px;border-radius:99px;font-size:13px;border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.timer{font-family:"Dela Gothic One",sans-serif;font-size:clamp(72px,24vw,128px);line-height:1;text-align:center}
+.timer.low{color:var(--red)}
+.bar{height:10px;background:var(--s2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
+.count{font-family:"Dela Gothic One",sans-serif;font-size:clamp(44px,12vw,72px);text-align:center;line-height:1}
+.plus{width:100%;min-height:110px;font-size:36px;font-family:"Dela Gothic One",sans-serif;font-weight:400;border-radius:24px}
+.score{display:grid;gap:6px}
+.score div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-weight:700;background:var(--s2);border-radius:12px}
+.score div:first-child{background:color-mix(in srgb,var(--gold) 18%,var(--s2));color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(12px,3vw);background:rgba(15,13,18,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:18px}
+.clue{background:var(--s2);border-radius:14px;padding:14px 16px;margin:10px 0;font-weight:700;font-size:18px;display:flex;gap:12px;align-items:flex-start}
+.clue em{font-style:normal;background:var(--pink);color:#fff;border-radius:10px;min-width:34px;height:34px;display:grid;place-items:center;font-family:"Dela Gothic One",sans-serif}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vf button{min-height:96px;font-size:26px;font-family:"Dela Gothic One",sans-serif;font-weight:400;border-radius:22px;border:0}
+.vf .t{background:var(--teal);color:#06231d}.vf .f{background:var(--red);color:#fff}
+.good{color:var(--ok)}.bad{color:var(--red)}
+.small{font-size:14px;color:var(--muted)}
+.stack{display:grid;gap:16px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team{--c:var(--red);border-radius:var(--r);padding:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 25%,var(--s1)),var(--s1) 70%);border:2px solid color-mix(in srgb,var(--c) 30%,transparent);display:grid;gap:8px;align-content:start}
+.team.b{--c:#3d8bff}
+.team.lead{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.team h3{color:var(--c);overflow-wrap:anywhere}
+.money{font-family:"Dela Gothic One",sans-serif;font-size:clamp(22px,6vw,30px)}
+.team button{width:100%;min-height:52px;background:color-mix(in srgb,var(--c) 85%,#000);border:0;color:#fff}
+.roster{display:flex;flex-wrap:wrap;gap:6px}
+.roster span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700}
+.roster span small{color:var(--gold);margin-left:4px}
+.price{font-family:"Dela Gothic One",sans-serif;font-size:clamp(40px,12vw,64px);color:var(--gold);line-height:1}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--s3)}.dots i.on{background:var(--gold)}
+footer{padding:28px max(16px,4vw);color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:420px){.teams{gap:8px}.team{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L=s=>s.split(',').map(x=>x.trim());
+
+/* ---------- Contenu ---------- */
+/* p:true = catégorie de personnages (utilisable pour l'Imposteur) */
+const ANIME={
+op:{name:'One Piece',cats:[
+{t:"L'équipage du Chapeau de paille",p:1,l:L("Luffy,Zoro,Nami,Usopp,Sanji,Chopper,Robin,Franky,Brook,Jinbe")},
+{t:"Les Empereurs (Yonko), anciens et actuels",p:1,l:L("Shanks,Barbe Blanche,Big Mom,Kaido,Barbe Noire,Luffy,Baggy")},
+{t:"Les grands corsaires (Shichibukai)",p:1,l:L("Mihawk,Crocodile,Doflamingo,Boa Hancock,Kuma,Gecko Moria,Jinbe,Barbe Noire,Baggy,Trafalgar Law,Edward Weevil")},
+{t:"Les amiraux de la Marine",p:1,l:L("Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Sengoku,Kong,Zephyr")},
+{t:"La Pire Génération (Supernovas)",p:1,l:L("Luffy,Zoro,Trafalgar Law,Eustass Kid,Killer,Jewelry Bonney,Capone Bege,Scratchmen Apoo,X Drake,Basil Hawkins,Urouge,Barbe Noire")},
+{t:"Les commandants de Barbe Blanche",p:1,l:L("Marco,Ace,Joz,Vista,Thatch,Izo,Haruta,Atmos,Blamenco,Rakuyo,Namur,Blenheim,Curiel,Kingdew,Fossa,Speed Jiru")},
+{t:"L'équipage de Barbe Noire",p:1,l:L("Barbe Noire,Shiryu,Van Augur,Laffitte,Doc Q,Jesus Burgess,Avalo Pizarro,Vasco Shot,Catarina Devon,Sanjuan Wolf,Aokiji")},
+{t:"L'équipage aux Cent Bêtes (Kaido)",p:1,l:L("Kaido,King,Queen,Jack,Ulti,Page One,Who's Who,Black Maria,Sasaki,X Drake,Yamato")},
+{t:"La famille Charlotte (Big Mom)",p:1,l:L("Big Mom,Katakuri,Perospero,Compote,Daifuku,Oven,Smoothie,Cracker,Brûlée,Pudding,Mont-d'Or,Galette,Praline,Chiffon,Lola,Opera,Flampe")},
+{t:"L'armée révolutionnaire",p:1,l:L("Dragon,Sabo,Ivankov,Kuma,Koala,Inazuma,Hack,Belo Betty,Morley,Lindbergh,Karasu")},
+{t:"La Marine (personnages connus)",p:1,l:L("Garp,Sengoku,Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Smoker,Tashigi,Koby,Hermep,Tsuru,Momonga,Kong,Hina")},
+{t:"Les utilisateurs de Logia",p:1,l:L("Ace,Sabo,Smoker,Crocodile,Enel,Aokiji,Akainu,Kizaru,Barbe Noire,Caesar Clown,Monet,Ryokugyu")},
+{t:"Les grands méchants d'arcs",p:1,l:L("Morgan,Baggy,Kuro,Don Krieg,Arlong,Wapol,Crocodile,Enel,Foxy,Rob Lucci,Gecko Moria,Hody Jones,Caesar Clown,Doflamingo,Big Mom,Kaido")},
+{t:"Les fruits du démon (noms)",l:L("Gomu Gomu,Mera Mera,Hie Hie,Magu Magu,Pika Pika,Yami Yami,Gura Gura,Ope Ope,Ito Ito,Hana Hana,Bara Bara,Suna Suna,Goro Goro,Moku Moku,Hito Hito,Yomi Yomi,Mero Mero,Kage Kage,Soru Soru,Nikyu Nikyu,Bari Bari,Mochi Mochi,Hobi Hobi,Doa Doa,Horo Horo,Supa Supa,Gasu Gasu,Yuki Yuki")}
+]},
+na:{name:'Naruto',cats:[
+{t:"L'Akatsuki",p:1,l:L("Pain,Konan,Itachi,Kisame,Deidara,Sasori,Hidan,Kakuzu,Zetsu,Tobi (Obito),Orochimaru,Yahiko")},
+{t:"Les Hokage",p:1,l:L("Hashirama,Tobirama,Hiruzen,Minato,Tsunade,Kakashi,Naruto")},
+{t:"Les Kage des autres villages",p:1,l:L("Gaara,Rasa,A (Raikage),Onoki,Mei Terumi,Yagura,Chojuro,Darui,Kurotsuchi,Mû,Gengetsu")},
+{t:"Les 12 de Konoha (génération de Naruto)",p:1,l:L("Naruto,Sasuke,Sakura,Shikamaru,Ino,Choji,Kiba,Hinata,Shino,Neji,Rock Lee,Tenten")},
+{t:"Les Jinchuriki",p:1,l:L("Gaara,Yugito Nii,Yagura,Roshi,Han,Utakata,Fu,Killer Bee,Naruto,Kushina,Mito Uzumaki,Obito,Madara")},
+{t:"Les démons à queues (Bijû)",p:1,l:L("Shukaku,Matatabi,Isobu,Son Goku,Kokuo,Saiken,Chomei,Gyuki,Kurama,Jûbi")},
+{t:"Le clan Uchiha",p:1,l:L("Sasuke,Itachi,Madara,Obito,Shisui,Izuna,Fugaku,Mikoto,Sarada,Kagami,Indra")},
+{t:"Les jônins et senseis de Konoha",p:1,l:L("Kakashi,Asuma,Kurenai,Gaï,Iruka,Yamato,Anko,Ebisu,Genma,Ibiki,Shizune,Aoba,Raido")},
+{t:"Les sept épéistes de la Brume",p:1,l:L("Kisame,Zabuza,Mangetsu,Raiga,Jinin,Ameyuri,Kushimaru,Jinpachi,Fuguki,Chojuro,Suigetsu")},
+{t:"Les sbires d'Orochimaru",p:1,l:L("Kabuto,Kimimaro,Tayuya,Sakon,Ukon,Kidomaru,Jirobo,Dosu,Zaku,Kin,Karin,Jugo,Suigetsu,Guren")},
+{t:"Les ninjas de Suna",p:1,l:L("Gaara,Temari,Kankuro,Baki,Chiyo,Sasori,Rasa,Ebizo,Matsuri,Pakura,Yashamaru")},
+{t:"Les grands méchants",p:1,l:L("Zabuza,Haku,Orochimaru,Kabuto,Pain,Obito,Madara,Kaguya,Danzo,Itachi,Sasori,Deidara,Hidan,Kakuzu,Kisame,Gato")},
+{t:"Les techniques (jutsu)",l:L("Rasengan,Chidori,Multiclonage,Rasenshuriken,Amaterasu,Tsukuyomi,Susanoo,Kirin,Sexy Méta,Edo Tensei,Shinra Tensei,Kamui,Izanagi,Shiki Fujin,Hiraishin,Mille ans de douleur,Danse de l'ombre,Lotus recto,Les 64 points du Hakke,Boule de feu suprême,Cercueil de sable,Rasengan géant,Kawarimi,Possession des ombres,Décuplement")}
+]},
+db:{name:'Dragon Ball Z',cats:[
+{t:"Les Saiyans",p:1,l:L("Goku,Vegeta,Gohan,Goten,Trunks,Raditz,Nappa,Bardock,Broly,Paragus,Pan,Bra,Tarble,Turles,Gine,Roi Vegeta,Kale,Caulifla,Cabba")},
+{t:"Le commando Ginyu",p:1,l:L("Ginyu,Jeece,Recoome,Barta,Guldo")},
+{t:"Les cyborgs (C-)",p:1,l:L("C-8,C-13,C-14,C-15,C-16,C-17,C-18,C-19,C-20 (Dr Gero),Cell")},
+{t:"Les grands méchants",p:1,l:L("Raditz,Nappa,Vegeta,Freezer,Cell,Boo,Babidi,Dabra,Dr Gero,Cooler,Broly,Janemba,Garlic Jr,Slug,Turles,Bojack,Zarbon,Dodoria,Ginyu,Hildegarn")},
+{t:"Les fusions",p:1,l:L("Gotenks,Vegetto,Gogeta,Kefla,Zamasu fusionné,Piccolo (avec Kami-sama),Piccolo (avec Nail),Super C-13")},
+{t:"Les Nameks",p:1,l:L("Piccolo,Kami-sama,Dende,Nail,Grand Chef (Guru),Cargot,Moori,Slug,Piccolo Daimao")},
+{t:"Les Terriens alliés de Goku",p:1,l:L("Krilin,Yamcha,Tenshinhan,Chaozu,Yajirobé,Bulma,Chichi,Videl,Mr Satan,Tortue Géniale,Oolong,Plume,Lunch,Upa,Gyumao,Marron,Dr Brief,Mr Popo")},
+{t:"Les dieux et les Kaio",p:1,l:L("Kaio du Nord,Kaio Shin,Kibito,Rou Kaio Shin,Grand Kaio,Beerus,Whis,Champa,Vados,Zeno,Grand Prêtre,Kami-sama,Dende,Enma")},
+{t:"L'univers 7 au Tournoi du pouvoir (Super)",p:1,l:L("Goku,Vegeta,Gohan,Piccolo,Krilin,Tenshinhan,Tortue Géniale,C-17,C-18,Freezer")},
+{t:"Les transformations",l:L("Super Saiyan,Super Saiyan 2,Super Saiyan 3,Super Saiyan 4,Super Saiyan God,Super Saiyan Blue,Ultra Instinct,Kaioken,Gorille géant,Ultra Ego,Golden Freezer,Black Freezer,Cell parfait,Super Boo,Gohan Ultime,Gohan Beast,Orange Piccolo,Majin Vegeta,Super Saiyan légendaire")},
+{t:"Les attaques",l:L("Kamehameha,Galick Gun,Final Flash,Big Bang Attack,Makankosappo,Masenko,Genkidama,Kienzan,Taiyoken,Kikoho,Death Ball,Burning Attack,Dodon Ray,Final Kamehameha,Transmission instantanée,Death Beam,Super Ghost Kamikaze Attack,Final Shine,Kaméhaméha père-fils")}
+]}
+};
+
+/* Vrai ou faux : [anime, affirmation, vrai?, explication] */
+const VF=[
+['op',"Luffy est élastique grâce à un fruit du démon.",1,"Le Gomu Gomu, qu'on découvre plus tard être le fruit Hito Hito, modèle Nika."],
+['op',"Zoro a un excellent sens de l'orientation.",0,"Il se perd en permanence, c'est un running gag."],
+['op',"Sanji est le fils de Vinsmoke Judge.",1,"Il est le troisième fils de la famille Vinsmoke."],
+['op',"Le premier membre recruté par Luffy est Nami.",0,"C'est Zoro, à Shells Town."],
+['op',"Ace est le frère de sang de Luffy.",0,"Ils sont frères jurés. Le père d'Ace est Gol D. Roger."],
+['op',"Barbe Noire possède deux fruits du démon.",1,"Le Yami Yami et le Gura Gura de Barbe Blanche."],
+['op',"Shanks a perdu son bras gauche pour sauver Luffy.",1,"Il l'a perdu face au monstre marin, à Fuchsia."],
+['op',"Le Vogue Merry a été construit par Franky.",0,"Franky a construit le Thousand Sunny. Le Merry a été offert par Kaya."],
+['op',"Akainu a tué Ace à Marineford.",1,"Ace protégeait Luffy."],
+['op',"Trafalgar Law a mangé le fruit Ope Ope.",1,"Il crée une « room » où il opère tout ce qui s'y trouve."],
+['op',"Usopp est le fils de Yasopp.",1,"Yasopp est le tireur d'élite de Shanks."],
+['op',"Chopper est un raton laveur.",0,"C'est un renne, souvent pris pour un raton laveur."],
+['na',"Le sensei de l'équipe 7 est Asuma.",0,"C'est Kakashi. Asuma entraîne Shikamaru, Ino et Choji."],
+['na',"Le Rasengan a été inventé par Naruto.",0,"Il a été créé par Minato, le 4e Hokage."],
+['na',"Le Chidori a été créé par Kakashi.",1,"Kakashi l'enseigne ensuite à Sasuke."],
+['na',"Neji appartient au clan Uchiha.",0,"Il fait partie de la branche secondaire du clan Hyuga."],
+['na',"Jiraiya est le parrain de Naruto.",1,"Minato a donné à son fils le nom d'un héros d'un livre de Jiraiya."],
+['na',"Tsunade est la petite-fille du premier Hokage.",1,"Elle est la petite-fille de Hashirama Senju."],
+['na',"Rock Lee ne peut pas utiliser le ninjutsu.",1,"Il compense avec le taijutsu et les Huit Portes."],
+['na',"Kakashi devient le 6e Hokage.",1,"Il succède à Tsunade après la guerre."],
+['na',"Pain contrôle six corps.",1,"Les six voies de Pain, contrôlées par Nagato."],
+['na',"Kisame se bat avec l'épée Samehada.",1,"Une épée vivante qui absorbe le chakra."],
+['na',"Gaara a d'abord été Hokage avant d'être Kazekage.",0,"Gaara est uniquement Kazekage, le chef de Suna."],
+['na',"Obito se cachait sous le masque de Tobi.",1,"Il se faisait passer pour Madara."],
+['db',"Le nom saiyan de Goku est Kakarot.",1,"Il a été envoyé sur Terre bébé sous ce nom."],
+['db',"Raditz est le frère de Vegeta.",0,"Raditz est le grand frère de Goku."],
+['db',"Goku devient Super Saiyan pour la première fois contre Cell.",0,"C'est contre Freezer, sur Namek, après la mort de Krilin."],
+['db',"Gohan est le premier à atteindre le Super Saiyan 2.",1,"Pendant le combat contre Cell."],
+['db',"Krilin est marié à C-18.",1,"Ils ont une fille, Marron."],
+['db',"Boo a été créé par Babidi.",0,"Il a été créé par Bibidi, le père de Babidi."],
+['db',"Gotenks est la fusion de Goten et Trunks.",1,"Ils utilisent la danse de la fusion."],
+['db',"Vegetto naît des boucles d'oreilles Potara.",1,"Gogeta, lui, naît de la danse de la fusion."],
+['db',"Freezer a détruit la planète Vegeta.",1,"Il craignait la légende du Super Saiyan."],
+['db',"Piccolo et Kami-sama étaient à l'origine un seul être.",1,"Kami a expulsé le mal de lui, ce qui a donné Piccolo Daimao."],
+['db',"Mr Satan a vraiment battu Cell.",0,"C'est Gohan. Mr Satan s'en est attribué le mérite."],
+['db',"Tenshinhan a trois yeux.",1,"Il descend d'un peuple à trois yeux."]
+];
+
+/* Qui suis-je : [anime, réponse, indices du plus dur au plus facile] */
+const QSJ=[
+['op','Luffy',["Mon grand-père est un héros de la Marine.","Mon frère juré est mort dans mes bras.","Mon corps est élastique.","Je porte un chapeau de paille."]],
+['op','Zoro',["J'ai fait une promesse à une amie d'enfance, Kuina.","Je me perds tout le temps.","Je me bats avec trois sabres.","Je veux devenir le meilleur épéiste du monde."]],
+['op','Nami',["J'ai longtemps travaillé pour Arlong.","J'adore l'argent et les mandarines.","Je me bats avec le Climatact.","Je suis la navigatrice des Chapeaux de paille."]],
+['op','Sanji',["J'ai grandi sur un restaurant flottant.","Je ne frappe jamais une femme.","Je me bats uniquement avec mes jambes.","Je suis le cuisinier des Chapeaux de paille."]],
+['op','Chopper',["J'ai été rejeté par les miens à cause de mon nez.","Mon mentor s'appelait Hiluluk.","J'ai mangé le fruit Hito Hito.","Je suis le renne médecin de l'équipage."]],
+['op','Ace',["Je déteste mon père biologique.","J'étais commandant de la 2e flotte de Barbe Blanche.","J'ai mangé le Mera Mera.","Je suis mort à Marineford."]],
+['op','Shanks',["J'étais mousse sur le navire de Roger.","Je suis l'un des Empereurs.","J'ai les cheveux roux.","J'ai confié mon chapeau à Luffy."]],
+['op','Doflamingo',["Je suis né Dragon céleste.","J'ai régné sur Dressrosa.","Je contrôle des fils.","Je porte un manteau de plumes roses."]],
+['op','Brook',["J'ai attendu cinquante ans seul dans le brouillard.","Je suis musicien.","Je demande souvent à voir les culottes des filles.","Je suis un squelette."]],
+['op','Barbe Blanche',["On m'appelait l'homme le plus fort du monde.","J'appelais mes hommes mes fils.","Mon fruit provoque des séismes.","Ma moustache est en forme de croissant."]],
+['na','Naruto',["J'adore les ramens.","Mon père est le 4e Hokage.","Je maîtrise le Rasengan.","Kurama est scellé en moi."]],
+['na','Sasuke',["Mon frère a tué toute ma famille.","J'ai quitté Konoha pour rejoindre Orochimaru.","Je maîtrise le Chidori.","Je suis le grand rival de Naruto."]],
+['na','Kakashi',["Je suis toujours en retard.","Je lis les romans de Jiraiya.","Un ami m'a offert son Sharingan.","J'étais le sensei de l'équipe 7."]],
+['na','Itachi',["J'ai trahi les miens pour protéger mon village.","J'ai fait partie de l'Akatsuki.","Je maîtrise Tsukuyomi et Amaterasu.","Je suis le grand frère de Sasuke."]],
+['na','Gaara',["J'ai longtemps été seul et craint.","J'ai le kanji « amour » sur le front.","Je contrôle le sable.","Je suis devenu Kazekage."]],
+['na','Jiraiya',["J'écris des romans.","J'ai été le maître du 4e Hokage.","J'invoque des crapauds.","Je suis l'un des trois Sannin."]],
+['na','Hinata',["Je suis très timide.","J'admire Naruto depuis toujours.","J'utilise le Byakugan.","Je suis l'héritière du clan Hyuga."]],
+['na','Orochimaru',["Je cherche l'immortalité.","J'ai quitté Konoha.","J'utilise des serpents.","J'ai posé le sceau maudit sur Sasuke."]],
+['na','Rock Lee',["Je ne sais pas utiliser le ninjutsu.","Je porte une combinaison verte.","Mon maître est Gaï.","Je peux ouvrir les Huit Portes."]],
+['na','Pain',["J'ai grandi au village de la Pluie.","J'ai détruit Konoha.","Je possède le Rinnegan.","Je contrôle six corps."]],
+['db','Goku',["J'ai été envoyé sur Terre bébé.","J'avais une queue de singe étant petit.","J'ai appris le Kamehameha avec Tortue Géniale.","Mon nom saiyan est Kakarot."]],
+['db','Vegeta',["Je suis extrêmement fier.","Ma femme est Bulma.","Ma technique : le Final Flash.","Je suis le prince des Saiyans."]],
+['db','Freezer',["J'ai plusieurs formes.","Je dirigeais un empire galactique.","J'ai détruit la planète Vegeta.","J'ai tué Krilin sur Namek."]],
+['db','Cell',["Je suis né dans un laboratoire.","J'ai les cellules de plusieurs guerriers.","J'ai organisé mon propre tournoi.","J'ai absorbé C-17 et C-18."]],
+['db','Piccolo',["J'ai d'abord été l'ennemi de Goku.","J'ai entraîné Gohan.","Je maîtrise le Makankosappo.","Je suis un Namek vert."]],
+['db','Gohan',["J'aime étudier.","Je suis devenu Great Saiyaman.","J'ai battu Cell.","Je suis le fils aîné de Goku."]],
+['db','Krilin',["Je suis mort plusieurs fois.","Je n'ai pas de nez.","J'ai épousé C-18.","Je suis le meilleur ami de Goku."]],
+['db','Bulma',["Je suis une scientifique de génie.","Mon père dirige Capsule Corporation.","J'ai inventé le radar à Dragon Balls.","J'ai épousé Vegeta."]],
+['db','Boo',["J'adore les sucreries.","Je peux transformer les gens en bonbons.","J'ai été réveillé par Babidi.","Je suis rose et je me régénère."]],
+['db','Mr Satan',["Je suis champion du monde d'arts martiaux.","Tout le monde croit que j'ai battu Cell.","Je suis le père de Videl.","Je suis devenu ami avec Boo."]]
+];
+
+/* ---------- Icônes (SVG maison) ---------- */
+const ICON={
+imp:'<svg viewBox="0 0 40 40"><path d="M4 15c6-6 26-6 32 0-1 10-8 15-16 15S5 25 4 15z" fill="#fff"/><path d="M9 17c3-2 7-2 9 1-2 2-7 2-9-1zm13 1c2-3 6-3 9-1-2 3-7 3-9 1z" fill="var(--c)"/></svg>',
+enc:'<svg viewBox="0 0 40 40"><g transform="rotate(-35 20 20)"><rect x="10" y="6" width="20" height="10" rx="3" fill="#fff"/><rect x="18" y="15" width="4" height="20" rx="2" fill="#fff"/></g><rect x="5" y="32" width="18" height="4" rx="2" fill="#fff" opacity=".7"/></svg>',
+chr:'<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="none" stroke="#fff" stroke-width="4"/><rect x="16" y="3" width="8" height="5" rx="2" fill="#fff"/><path d="M20 22v-7" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+vf:'<svg viewBox="0 0 40 40"><path d="M5 20l5-5 5 5 9-9 5 5-14 14z" fill="#fff"/><path d="M27 25l8 8m0-8l-8 8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>',
+qsj:'<svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="9" fill="#fff"/><path d="M5 37c2-9 8-13 15-13s13 4 15 13z" fill="#fff"/><text x="20" y="20" font-size="12" text-anchor="middle" font-family="Dela Gothic One" fill="var(--c)">?</text></svg>'
+};
+const GAMES=[
+['imp','Imposteur',"Tout le monde a le même perso, sauf l'imposteur. Démasquez-le.",'var(--red)'],
+['enc','Enchères',"Deux équipes, un budget, dix persos à s'arracher.",'var(--gold)'],
+['chr','Chrono 1 minute',"Un max de noms d'une catégorie en 60 secondes.",'var(--orange)'],
+['vf','Vrai ou faux',"Des affirmations sur les animés : vrai, ou faux ?",'var(--teal)'],
+['qsj','Qui suis-je ?',"Quatre indices. Moins il en faut, plus ça rapporte.",'var(--pink)']
+];
+/* Persos mis aux enchères (les plus connus de chaque animé) */
+const AUC={
+op:L("Luffy,Zoro,Sanji,Nami,Usopp,Chopper,Robin,Franky,Brook,Jinbe,Shanks,Barbe Blanche,Kaido,Big Mom,Barbe Noire,Mihawk,Akainu,Aokiji,Kizaru,Fujitora,Garp,Sengoku,Ace,Sabo,Marco,Trafalgar Law,Eustass Kid,Doflamingo,Crocodile,Boa Hancock,Katakuri,King,Yamato,Rob Lucci,Enel,Gol D. Roger,Rayleigh,Dragon,Kuma,Smoker"),
+na:L("Naruto,Sasuke,Kakashi,Itachi,Madara,Hashirama,Tobirama,Hiruzen,Minato,Tsunade,Jiraiya,Orochimaru,Gaara,Pain,Obito,Gaï,Rock Lee,Neji,Hinata,Shikamaru,Sakura,Kisame,Deidara,Sasori,Kabuto,Killer Bee,A (Raikage),Onoki,Kaguya,Shisui,Zabuza,Hidan,Kakuzu,Konan,Danzo,Kurama"),
+db:L("Goku,Vegeta,Gohan,Piccolo,Trunks,Goten,Krilin,Tenshinhan,Yamcha,C-17,C-18,C-16,Freezer,Cell,Boo,Broly,Beerus,Whis,Jiren,Hit,Raditz,Nappa,Ginyu,Cooler,Bardock,Tortue Géniale,Zamasu,Goku Black,Gotenks,Vegetto,Gogeta,Kaio Shin,Dabra,Mr Satan")
+};
+
+/* ---------- État ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}}};
+const S={screen:'home',players:store.get('players',['Hugo','Joueur 2','Joueur 3']),animes:store.get('animes',['op','na','db']),scores:{},g:{}};
+let tick=null,actx=null;
+const save=()=>{store.set('players',S.players);store.set('animes',S.animes)};
+const cats=(onlyP)=>S.animes.flatMap(a=>ANIME[a].cats.filter(c=>!onlyP||c.p).map(c=>({...c,a})));
+const pts=(n,v)=>{S.scores[n]=(S.scores[n]||0)+v};
+const beep=(f=880,d=.18)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const stopT=()=>{clearInterval(tick);tick=null};
+
+/* ---------- Rendu ---------- */
+const lines=()=>{let s='';for(let i=0;i<48;i++){const a=i/48*Math.PI*2,w=.025+((i*37)%5)*.01;s+=`<path d="M50 50L${50+150*Math.cos(a-w)} ${50+150*Math.sin(a-w)}L${50+150*Math.cos(a+w)} ${50+150*Math.sin(a+w)}z"/>`}return `<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="rgba(255,255,255,.07)" transform="translate(30 0)">${s}</g></svg>`};
+const top=(title)=>`<div class="top"><button class="ghost" data-a="home">← Accueil</button><b>${title}</b><span></span></div>`;
+const scoreboard=()=>{const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);return e.length?`<div class="panel"><h3>Scores</h3><div class="score">${e.map(([n,v])=>`<div><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div><p><button class="ghost" data-a="resetScores">Remettre à zéro</button></p></div>`:''};
+const animeName=a=>ANIME[a].name;
+
+function home(){
+return `<header class="hero">${lines()}<div class="wrap"><div class="brand"><svg class="logo" viewBox="80 80 352 352" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M96 150q0-50 50-50h220q50 0 50 50v150q0 50-50 50H250l-90 72 14-72h-28q-50 0-50-50z" fill="url(#lgC)"/><path d="M190 200c18-16 50-16 66 4-16 16-50 16-66-4zm76 4c16-20 48-20 66-4-18 20-50 20-66 4z" fill="#0f0d12"/><path d="M150 180c40-34 172-34 212 0" stroke="#0f0d12" stroke-width="14" fill="none" stroke-linecap="round"/></svg><h1>Soirée<br>Manga</h1></div><p>Cinq jeux de soirée sur tes animés préférés. Un seul téléphone, qu'on se passe de main en main.</p><div class="pills">${Object.keys(ANIME).map(a=>`<span>${ANIME[a].name}</span>`).join('')}</div></div></header>
+<main class="band"><div class="wrap stack">
+<p class="sec">Choisis un jeu</p>
+<div class="grid">${GAMES.map(([k,t,d,c])=>`<button class="game" style="--c:${c}" data-a="open" data-g="${k}"><span class="ic">${ICON[k]}</span><div><b>${t}</b><span>${d}</span></div><i>›</i></button>`).join('')}</div>
+<p class="sec">Réglages</p>
+<div class="grid">
+<div class="panel"><h3>Animés en jeu</h3><div class="row" style="margin-top:12px">${Object.keys(ANIME).map(a=>`<button class="chip" data-a="anime" data-k="${a}" aria-pressed="${S.animes.includes(a)}">${ANIME[a].name}</button>`).join('')}</div><p class="small" style="margin-top:10px">${cats().length} catégories, ${VF.filter(q=>S.animes.includes(q[0])).length} questions vrai ou faux, ${QSJ.filter(q=>S.animes.includes(q[0])).length} persos mystère.</p></div>
+<div class="panel"><h3>Joueurs</h3><ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
+<form id="addP" class="row" style="flex-wrap:nowrap"><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off"><button class="ink">Ajouter</button></form></div>
+</div>${scoreboard()}</div></main>`}
+
+/* --- Imposteur --- */
+function impSetup(){const g=S.g;return `${top('Imposteur')}<main class="band"><div class="wrap stack">
+<div class="panel"><h2>Comment on joue</h2><p>Chacun regarde son perso en secret. Tous ont le même, sauf l'imposteur qui a un perso proche (même catégorie) ou rien du tout. Chacun dit un mot sur son perso, puis on vote.</p>
+<p class="lab">Nombre d'imposteurs</p><div class="row">${[1,2,3].map(n=>`<button class="chip" data-a="set" data-k="nImp" data-v="${n}" aria-pressed="${g.nImp==n}" ${n>=S.players.length-1?'disabled':''}>${n}</button>`).join('')}</div>
+<p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="set" data-k="mode" data-v="close" aria-pressed="${g.mode=='close'}">Un perso proche</button><button class="chip" data-a="set" data-k="mode" data-v="none" aria-pressed="${g.mode=='none'}">Juste la catégorie</button></div>
+<p class="lab">Temps de discussion</p><div class="row">${[0,120,180,300].map(n=>`<button class="chip" data-a="set" data-k="talk" data-v="${n}" aria-pressed="${g.talk==n}">${n?n/60+' min':'Sans chrono'}</button>`).join('')}</div>
+</div>${S.players.length<3?'<p class="bad"><b>Il faut au moins 3 joueurs.</b> Ajoute-les depuis l\'accueil.</p>':''}
+<button class="pri" data-a="impStart" ${S.players.length<3?'disabled':''}>Distribuer les persos</button></div></main>`}
+function impDeal(){const g=S.g,cs=cats(1).filter(c=>c.l.length>=2),c=rnd(cs),[a,b]=shuffle(c.l);const imps=shuffle(S.players.map((_,i)=>i)).slice(0,g.nImp);Object.assign(g,{cat:c,civ:a,imp:b,imps,turn:0,shown:false,first:rnd(S.players)});S.screen='impReveal'}
+function impReveal(){const g=S.g,p=S.players[g.turn],isImp=g.imps.includes(g.turn);
+const inner=!g.shown?`<p>Passe le téléphone à</p><div class="big">${esc(p)}</div><p class="small">Les autres, regardez ailleurs.</p><p><button class="pri" data-a="impShow">Voir mon perso</button></p>`
+:`<p>${esc(p)}, ton perso est</p>${isImp&&g.mode=='none'?`<div class="big bad">Imposteur</div><p>Catégorie : <b>${esc(g.cat.t)}</b> (${animeName(g.cat.a)})</p>`:`<div class="big">${esc(isImp?g.imp:g.civ)}</div><p><span class="tag">${animeName(g.cat.a)}</span></p>`}<p><button class="ink" data-a="impNext">${g.turn<S.players.length-1?'Cacher et passer':'Cacher et commencer'}</button></p>`;
+return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><p class="small">Joueur ${g.turn+1} sur ${S.players.length}</p><div class="card">${inner}</div></div></main>`}
+function impTalk(){const g=S.g;return `${top('Imposteur')}<main class="band"><div class="wrap stack">
+<div class="card"><p>C'est <b>${esc(g.first)}</b> qui commence.</p><p>Chacun dit un mot ou un indice sur son perso, sans le nommer. Puis votez pour l'imposteur.</p>${g.talk?`<div class="timer" id="tm"></div>`:''}</div>
+<button class="pri" data-a="impEnd">Révéler l'imposteur</button></div></main>`}
+function impResult(){const g=S.g;return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><div class="card">
+<p>${g.imps.length>1?'Les imposteurs étaient':"L'imposteur était"}</p><div class="big bad">${g.imps.map(i=>esc(S.players[i])).join(' et ')}</div>
+<p style="margin-top:14px">Perso des autres : <b>${esc(g.civ)}</b>${g.mode=='close'?` · Perso de l'imposteur : <b>${esc(g.imp)}</b>`:''}</p><p class="small">${esc(g.cat.t)} · ${animeName(g.cat.a)}</p></div>
+<div class="panel"><h3>Qui gagne ?</h3><div class="row"><button class="chip" data-a="impWin" data-v="civ">L'imposteur a été démasqué</button><button class="chip" data-a="impWin" data-v="imp">L'imposteur s'en sort</button></div><p class="small">Démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur.</p></div>
+${scoreboard()}<button class="pri" data-a="impStart">Nouvelle manche</button></div></main>`}
+
+/* --- Défi chronométré (Chrono) --- */
+function challenge(title,sub){const g=S.g,c=g.cat;const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
+return `${top(title)}<main class="band"><div class="wrap stack">
+<div><span class="tag">${animeName(c.a)}</span><h2 style="margin-top:8px">${esc(c.t)}</h2><p>${sub}</p></div>
+<div class="timer ${left<=10?'low':''}" id="tm">${left}</div><div class="bar"><i id="tb" style="width:${left/g.dur*100}%"></i></div>
+<div class="count" id="cnt">${g.n}${g.target?` / ${g.target}`:''}</div>
+<button class="plus pri" data-a="plus">+1</button>
+<div class="row"><button data-a="minus">−1</button><button data-a="finish">Terminer</button><button class="ghost" data-a="toggleList">${g.list?'Cacher la liste':'Afficher la liste (arbitre)'}</button></div>
+${g.list?`<div class="panel"><p class="small">Touche un nom quand il est cité. Le bouton +1 compte une bonne réponse hors liste.</p><div class="row">${c.l.map((n,i)=>`<button class="chip ${g.hit.includes(i)?'hit':''}" data-a="hit" data-i="${i}">${esc(n)}</button>`).join('')}</div></div>`:''}
+</div></main>`}
+function startChallenge(dur,target){const g=S.g;Object.assign(g,{dur,target,n:0,hit:[],end:Date.now()+dur*1000,done:false});beep(660);runTimer(()=>finishChallenge())}
+function runTimer(onEnd){stopT();tick=setInterval(()=>{const g=S.g,left=Math.max(0,Math.ceil((g.end-Date.now())/1000)),el=$('#tm');if(el){el.textContent=left;el.classList.toggle('low',left<=10)}const b=$('#tb');if(b)b.style.width=(left/g.dur*100)+'%';if(left<=5&&left>0&&g.lastBeep!==left){g.lastBeep=left;beep(520,.08)}if(left<=0){stopT();beep(300,.6);onEnd()}},200)}
+function finishChallenge(){stopT();S.screen='chrResult';draw()}
+function missedList(){const g=S.g;return `<div class="panel"><h3>Toutes les réponses de la liste</h3><div class="row" style="margin-top:8px">${g.cat.l.map((n,i)=>`<span class="chip ${g.hit.includes(i)?'hit':'miss'}">${esc(n)}</span>`).join('')}</div><p class="small">En vert : cités et cochés par l'arbitre.</p></div>`}
+
+/* --- Enchères en équipes --- */
+const M=n=>n+' M€';
+function encSetup(){const g=S.g;const opts=S.animes;return `${top('Enchères')}<main class="band"><div class="wrap stack">
+<div class="panel"><h2>Comment on joue</h2><p>Deux équipes, le même budget. Dix persos du même animé passent un par un. Les équipes surenchérissent, celle qui remporte un perso paie son prix. Plus d'argent, plus d'achat. À la fin, on compare les deux équipes.</p></div>
+<div class="panel"><p class="lab" style="margin-top:0">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc(g.names[0])}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc(g.names[1])}" aria-label="Équipe 2"></div>
+<p class="lab">Budget de chaque équipe</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
+<p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div></div>
+<button class="pri" data-a="encGo">Lancer la vente aux enchères</button>${scoreboard()}</div></main>`}
+function encPlay(){const g=S.g,c=g.chars[g.i];const can=(t,inc)=>g.teams[t].m>=g.price+inc&&g.lead!==t;
+return `${top('Enchères')}<main class="band"><div class="wrap stack">
+<div class="card"><p class="small">Perso ${g.i+1} sur ${g.chars.length} · ${animeName(g.anime)}</p><div class="big" style="margin:10px 0 14px">${esc(c)}</div>
+<div class="price">${g.lead==null?'Mise à 0':M(g.price)}</div><p>${g.lead==null?'Qui ouvre les enchères ?':`Meilleure offre : <b>${esc(g.teams[g.lead].n)}</b>`}</p>
+<div class="dots">${g.chars.map((_,i)=>`<i class="${i<=g.i?'on':''}"></i>`).join('')}</div></div>
+<div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''} ${g.lead===k?'lead':''}"><h3>${esc(t.n)}</h3><div class="money">${M(t.m)}</div><p class="small" style="margin:0">${t.r.length} perso${t.r.length>1?'s':''}</p>
+${[10,50,100].map(inc=>`<button data-a="raise" data-t="${k}" data-v="${inc}" ${can(k,inc)?'':'disabled'}>+${inc} M</button>`).join('')}</div>`).join('')}</div>
+<div class="row"><button class="pri" style="flex:1" data-a="sold" ${g.lead==null?'disabled':''}>${g.lead==null?'Adjugé':`Adjugé à ${esc(g.teams[g.lead].n)} pour ${M(g.price)}`}</button></div>
+<div class="row"><button data-a="unbid" ${g.hist.length?'':'disabled'}>Annuler la dernière offre</button><button data-a="pass">Personne n'en veut</button></div>
+${g.teams.some(t=>t.r.length)?`<div class="teams">${g.teams.map(t=>`<div class="panel"><p class="lab" style="margin-top:0">${esc(t.n)}</p><div class="roster">${t.r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small">Aucun</span>'}</div></div>`).join('')}</div>`:''}
+</div></main>`}
+function encResult(){const g=S.g;return `${top('Enchères')}<main class="band"><div class="wrap stack">
+<div class="card"><p>Fin de la vente</p><div class="big">Quelle équipe est la plus forte ?</div><p class="small">Débattez, puis votez.</p></div>
+<div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''}"><h3>${esc(t.n)}</h3><p class="small" style="margin:0">Reste ${M(t.m)}</p><div class="roster">${t.r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small">Aucun perso</span>'}</div>${g.voted?'':`<button data-a="encWin" data-t="${k}">${esc(t.n)} gagne</button>`}</div>`).join('')}</div>
+${g.unsold.length?`<p class="small">Invendus : ${g.unsold.map(esc).join(', ')}</p>`:''}
+${scoreboard()}<button class="pri" data-a="encAgain">Nouvelle vente</button></div></main>`}
+
+/* --- Chrono --- */
+function chrSetup(){const g=S.g;if(!g.cat)g.cat=rnd(cats());const c=g.cat,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';return `${top('Chrono 1 minute')}<main class="band"><div class="wrap stack">
+<div class="card"><p>Au tour de</p><div class="big">${esc(p)}</div><p style="margin-top:12px"><span class="tag">${animeName(c.a)}</span></p><h2 style="margin-top:6px">${esc(c.t)}</h2><p><button class="ghost" data-a="chrNew">Autre catégorie</button></p></div>
+<div class="panel"><p class="lab" style="margin-top:0">Choisir une catégorie précise</p><select id="catSel"><option value="">Au hasard</option>${cats().map((x,i)=>`<option value="${i}" ${x.t==c.t&&x.a==c.a?'selected':''}>${animeName(x.a)} · ${esc(x.t)}</option>`).join('')}</select><p class="small">Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.</p></div>
+<button class="pri" data-a="chrGo">Lancer les 60 secondes</button>${g.best.length?`<div class="panel"><h3>Résultats sur cette catégorie</h3><div class="score">${g.best.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div></div>`:''}</div></main>`}
+function chrResult(){const g=S.g,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';if(!g.scored){g.scored=1;g.best.push([p,g.n]);pts(p,g.n)}
+return `${top('Chrono 1 minute')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${esc(p)}</p><div class="big">${g.n} nom${g.n>1?'s':''}</div><p class="small">${esc(g.cat.t)}</p></div>
+${missedList()}<div class="row"><button class="pri" data-a="chrNext">Joueur suivant, même catégorie</button><button data-a="chrNew2">Nouvelle catégorie</button></div>${scoreboard()}</div></main>`}
+
+/* --- Vrai ou faux --- */
+function vfDeal(){const g=S.g;g.qs=shuffle(VF.filter(q=>S.animes.includes(q[0]))).slice(0,10);g.i=0;g.ans=null;g.ok=0;g.turn=0}
+function vfPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Vrai ou faux')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${scoreboard()}<button class="pri" data-a="vfAgain">Nouvelle série</button></div></main>`;
+const q=g.qs[g.i],p=S.players.length?S.players[g.turn%S.players.length]:'';
+return `${top('Vrai ou faux')}<main class="band"><div class="wrap stack"><p class="small">Question ${g.i+1} sur ${g.qs.length}${p?` · au tour de <b>${esc(p)}</b>`:''}</p>
+<div class="card"><span class="tag">${animeName(q[0])}</span><div class="big" style="font-size:clamp(24px,6vw,36px);margin-top:12px">${esc(q[1])}</div></div>
+${g.ans==null?`<div class="vf"><button class="t" data-a="vf" data-v="1">Vrai</button><button class="f" data-a="vf" data-v="0">Faux</button></div>`
+:`<div class="panel"><h2 class="${g.ans==q[2]?'good':'bad'}">${g.ans==q[2]?'Bonne réponse':'Raté'}</h2><p>C'est <b>${q[2]?'vrai':'faux'}</b>. ${esc(q[3])}</p></div><button class="pri" data-a="vfNext">Question suivante</button>`}
+</div></main>`}
+
+/* --- Qui suis-je --- */
+function qsjDeal(){const g=S.g;const pool=QSJ.filter(q=>S.animes.includes(q[0]));g.q=rnd(pool.filter(q=>q!==g.q))||rnd(pool);g.k=1;g.found=false}
+function qsjPlay(){const g=S.g,q=g.q,val=5-g.k;return `${top('Qui suis-je ?')}<main class="band"><div class="wrap stack">
+<p class="small">Un joueur lit les indices à voix haute. Le premier qui trouve gagne les points.</p>
+<div class="panel"><span class="tag">${animeName(q[0])}</span>${q[2].slice(0,g.k).map((c,i)=>`<div class="clue"><em>${i+1}</em><span>${esc(c)}</span></div>`).join('')}
+${g.found?`<div class="card" style="margin-top:12px"><p>C'était</p><div class="big">${esc(q[1])}</div></div>`:`<p class="lab">Vaut ${val} point${val>1?'s':''} maintenant</p>`}</div>
+${g.found?`<button class="pri" data-a="qsjNext">Perso suivant</button>`:`<div class="row">${g.k<4?'<button class="ink" data-a="qsjClue">Indice suivant</button>':''}<button data-a="qsjShow">Révéler la réponse</button></div>
+<div class="panel"><p class="lab" style="margin-top:0">Qui a trouvé ?</p><div class="row">${S.players.map(p=>`<button class="chip" data-a="qsjWin" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`}
+${scoreboard()}</div></main>`}
+
+function encNextChar(){const g=S.g;g.i++;g.price=0;g.lead=null;g.hist=[];if(g.i>=g.chars.length||g.teams.every(t=>t.m<10)){g.unsold.push(...g.chars.slice(g.i));S.screen='encResult'}}
+const VIEWS={home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+function draw(){const sy=window.scrollY,same=draw.last==S.screen;$('#app').innerHTML=VIEWS[S.screen]()+'<footer>Soirée Manga · fan-jeu non officiel, sans image officielle.</footer>';window.scrollTo(0,same?sy:0);draw.last=S.screen;
+if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
+if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
+
+/* ---------- Actions ---------- */
+const A={
+home(){stopT();S.screen='home'},
+open(d){S.g={};const k=d.g;
+ if(!S.animes.length){S.animes=['op'];save()}
+ if(k=='imp'){S.g={nImp:1,mode:'close',talk:180};S.screen='impSetup'}
+ if(k=='enc'){const o=store.get('teams',['Équipe rouge','Équipe bleue']);S.g={names:o,budget:300,an:'rnd'};S.screen='encSetup'}
+ if(k=='chr'){S.g={turn:0,best:[]};S.screen='chrSetup'}
+ if(k=='vf'){vfDeal();S.screen='vfPlay'}
+ if(k=='qsj'){qsjDeal();S.screen='qsjPlay'}},
+anime(d){const a=d.k;S.animes=S.animes.includes(a)?S.animes.filter(x=>x!=a):[...S.animes,a];if(!S.animes.length)S.animes=[a];save()},
+delP(d){S.players.splice(+d.i,1);save()},
+resetScores(){S.scores={}},
+set(d){const v=isNaN(+d.v)||d.k=='bidder'?d.v:+d.v;S.g[d.k=='dur'?'durSel':d.k]=v},
+impStart(){stopT();impDeal()},
+impShow(){S.g.shown=true},
+impNext(){const g=S.g;g.shown=false;if(g.turn<S.players.length-1)g.turn++;else S.screen='impTalk'},
+impEnd(){stopT();S.screen='impResult'},
+impWin(d){const g=S.g;if(g.scored)return;g.scored=1;if(d.v=='civ')S.players.forEach((p,i)=>{if(!g.imps.includes(i))pts(p,1)});else g.imps.forEach(i=>pts(S.players[i],2))},
+encGo(){const g=S.g;g.names=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.names);g.anime=g.an=='rnd'?rnd(S.animes):g.an;g.chars=shuffle(AUC[g.anime]).slice(0,10);g.teams=g.names.map(n=>({n,m:g.budget,r:[]}));g.i=0;g.price=0;g.lead=null;g.hist=[];g.unsold=[];g.voted=0;S.screen='encPlay'},
+raise(d){const g=S.g,t=+d.t,inc=+d.v;if(g.teams[t].m<g.price+inc||g.lead===t)return;g.hist.push([g.price,g.lead]);g.price+=inc;g.lead=t;beep(760,.08)},
+unbid(){const g=S.g,h=g.hist.pop();if(h)[g.price,g.lead]=h},
+sold(){const g=S.g,t=g.teams[g.lead];t.m-=g.price;t.r.push([g.chars[g.i],g.price]);beep(990,.2);encNextChar()},
+pass(){const g=S.g;g.unsold.push(g.chars[g.i]);encNextChar()},
+encWin(d){const g=S.g;if(g.voted)return;g.voted=1;pts(g.teams[+d.t].n,1)},
+encAgain(){S.screen='encSetup'},
+plus(){const g=S.g;g.n++;beep(990,.06);if(g.target&&g.n>=g.target)return finishChallenge()},
+minus(){S.g.n=Math.max(0,S.g.n-1)},
+hit(d){const g=S.g,i=+d.i,k=g.hit.indexOf(i);if(k<0){g.hit.push(i);g.n++;beep(990,.06);if(g.target&&g.n>=g.target)return finishChallenge()}else{g.hit.splice(k,1);g.n=Math.max(0,g.n-1)}},
+finish(){finishChallenge()},
+toggleList(){S.g.list=!S.g.list},
+chrNew(){S.g.cat=rnd(cats().filter(c=>c!==S.g.cat));S.g.best=[]},
+chrGo(){S.screen='chrPlay';S.g.scored=0;startChallenge(60,0)},
+chrNext(){S.g.turn++;S.screen='chrSetup'},
+chrNew2(){S.g.turn++;S.g.cat=rnd(cats().filter(c=>c!==S.g.cat));S.g.best=[];S.screen='chrSetup'},
+vf(d){const g=S.g,q=g.qs[g.i];g.ans=+d.v;if(g.ans==q[2]){g.ok++;beep(990,.12);if(S.players.length)pts(S.players[g.turn%S.players.length],1)}else beep(220,.25)},
+vfNext(){const g=S.g;g.i++;g.ans=null;g.turn++},
+vfAgain(){vfDeal()},
+qsjClue(){S.g.k=Math.min(4,S.g.k+1)},
+qsjShow(){S.g.found=true},
+qsjWin(d){const g=S.g;pts(d.v,5-g.k);g.found=true;beep(990,.15)},
+qsjNext(){qsjDeal()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;fn(b.dataset);if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
+document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=cats();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
+draw();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

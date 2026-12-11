@@ -1,0 +1,17 @@
+{
+  "name": "Soirée Manga",
+  "short_name": "Soirée Manga",
+  "description": "Jeux de soirée sur les mangas : Imposteur, Enchères, Chrono 1 minute, Vrai ou faux, Qui suis-je.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0d12",
+  "theme_color": "#e2231a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
