@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soirée Manga</title>
-<meta name="claude:search" content="Application de jeux de soirée sur les mangas et animés, à jouer en se passant le téléphone. Cinq jeux : Imposteur, Enchères en équipes avec budget, Chrono 1 minute, Vrai ou faux et Qui suis-je, sur One Piece, Naruto et Dragon Ball Z. Interface sombre façon appli de jeu, avec un bandeau rouge flamboyant et des cartes colorées par jeu.">
+<meta name="claude:search" content="Application de jeux de soirée sur les mangas et animés, à jouer en se passant le téléphone. Jeux : Imposteur, Enchères en équipes ou à l'aveugle, Chrono 1 minute, Vrai ou faux, Qui suis-je, défi du jour façon Wordle et mode tournoi, sur neuf animés dont One Piece, Naruto et Dragon Ball Z. Interface sombre façon appli de jeu, avec un bandeau rouge flamboyant et des cartes colorées par jeu.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0d12">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
@@ -498,8 +498,10 @@ const scoreboard=()=>{const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);re
 const animeName=a=>ANIME[a].name;
 
 function home(){
-return `<header class="hero">${lines()}<div class="wrap"><div class="brand"><svg class="logo" viewBox="80 80 352 352" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M96 150q0-50 50-50h220q50 0 50 50v150q0 50-50 50H250l-90 72 14-72h-28q-50 0-50-50z" fill="url(#lgC)"/><path d="M190 200c18-16 50-16 66 4-16 16-50 16-66-4zm76 4c16-20 48-20 66-4-18 20-50 20-66 4z" fill="#0f0d12"/><path d="M150 180c40-34 172-34 212 0" stroke="#0f0d12" stroke-width="14" fill="none" stroke-linecap="round"/></svg><h1>Soirée<br>Manga</h1></div><p>Cinq jeux de soirée sur tes animés préférés. Un seul téléphone, qu'on se passe de main en main.</p><div class="pills">${Object.keys(ANIME).map(a=>`<span>${ANIME[a].name}</span>`).join('')}</div></div></header>
+return `<header class="hero">${lines()}<div class="wrap"><div class="brand"><svg class="logo" viewBox="80 80 352 352" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M96 150q0-50 50-50h220q50 0 50 50v150q0 50-50 50H250l-90 72 14-72h-28q-50 0-50-50z" fill="url(#lgC)"/><path d="M190 200c18-16 50-16 66 4-16 16-50 16-66-4zm76 4c16-20 48-20 66-4-18 20-50 20-66 4z" fill="#0f0d12"/><path d="M150 180c40-34 172-34 212 0" stroke="#0f0d12" stroke-width="14" fill="none" stroke-linecap="round"/></svg><h1>Soirée<br>Manga</h1></div><p>Des jeux de soirée sur tes animés préférés, un défi chaque jour et des tournois entre potes.</p><div class="pills">${Object.keys(ANIME).map(a=>`<span>${ANIME[a].name}</span>`).join('')}</div></div></header>
 <main class="band"><div class="wrap stack">
+${(()=>{const d=dState(),st=store.get('dstreak',{n:0});return `<div class="grid"><button class="game" style="--c:var(--gold)" data-a="openDaily"><span class="ic" style="font-family:'Dela Gothic One';font-size:24px;color:#141016">${new Date().getDate()}</span><div><b>Défi du jour</b><span>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}. Reviens demain !`:'Raté. Reviens demain !'):'Un perso mystère par jour, 6 essais.'}${st.n?` Série : ${st.n}.`:''}</span></div><i>›</i></button>
+<button class="game" style="--c:#3d8bff" data-a="openT"><span class="ic" style="font-family:'Dela Gothic One';font-size:24px;color:#fff">T</span><div><b>${T&&!T.done?'Reprendre le tournoi':'Mode tournoi'}</b><span>${T&&!T.done?`Manche ${T.i+1} sur ${T.plan.length}.`:'Plusieurs jeux à la suite, un seul classement.'}</span></div><i>›</i></button></div>`})()}
 <p class="sec">Choisis un jeu</p>
 <div class="grid">${GAMES.map(([k,t,d,c])=>`<button class="game" style="--c:${c}" data-a="open" data-g="${k}"><span class="ic">${ICON[k]}</span><div><b>${t}</b><span>${d}</span></div><i>›</i></button>`).join('')}</div>
 <p class="sec">Réglages</p>
@@ -529,7 +531,7 @@ function impResult(){const g=S.g;return `${top('Imposteur')}<main class="band to
 <p>${g.imps.length>1?'Les imposteurs étaient':"L'imposteur était"}</p><div class="big bad">${g.imps.map(i=>esc(S.players[i])).join(' et ')}</div>
 <p style="margin-top:14px">Perso des autres : <b>${esc(g.civ)}</b>${g.mode=='close'?` · Perso de l'imposteur : <b>${esc(g.imp)}</b>`:''}</p><p class="small">${esc(g.cat.t)} · ${animeName(g.cat.a)}</p></div>
 <div class="panel"><h3>Qui gagne ?</h3><div class="row"><button class="chip" data-a="impWin" data-v="civ">L'imposteur a été démasqué</button><button class="chip" data-a="impWin" data-v="imp">L'imposteur s'en sort</button></div><p class="small">Démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur.</p></div>
-${scoreboard()}<button class="pri" data-a="impStart">Nouvelle manche</button></div></main>`}
+${scoreboard()}${T?(g.scored?tBtn():''):'<button class="pri" data-a="impStart">Nouvelle manche</button>'}</div></main>`}
 
 /* --- Défi chronométré (Chrono) --- */
 function challenge(title,sub){const g=S.g,c=g.cat;const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
@@ -579,11 +581,11 @@ function chrSetup(){const g=S.g;if(!g.cat)g.cat=rnd(cats());const c=g.cat,p=S.pl
 <button class="pri" data-a="chrGo">Lancer les 60 secondes</button>${g.best.length?`<div class="panel"><h3>Résultats sur cette catégorie</h3><div class="score">${g.best.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div></div>`:''}</div></main>`}
 function chrResult(){const g=S.g,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';if(!g.scored){g.scored=1;g.best.push([p,g.n]);pts(p,g.n);rec('Chrono 1 minute',p,g.n+' noms · '+g.cat.t);if(g.n)confetti()}
 return `${top('Chrono 1 minute')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${esc(p)}</p><div class="big">${g.n} nom${g.n>1?'s':''}</div><p class="small">${esc(g.cat.t)}</p></div>
-${missedList()}<div class="row"><button class="pri" data-a="chrNext">Joueur suivant, même catégorie</button><button data-a="chrNew2">Nouvelle catégorie</button></div>${scoreboard()}</div></main>`}
+${missedList()}${T&&g.turn>=S.players.length-1?tBtn():`<div class="row"><button class="pri" data-a="chrNext">Joueur suivant, même catégorie</button><button data-a="chrNew2">Nouvelle catégorie</button></div>`}${scoreboard()}</div></main>`}
 
 /* --- Vrai ou faux --- */
 function vfDeal(){const g=S.g;g.qs=shuffle(VF.filter(q=>S.animes.includes(q[0]))).slice(0,10);g.i=0;g.ans=null;g.ok=0;g.turn=0}
-function vfPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Vrai ou faux')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${scoreboard()}<button class="pri" data-a="vfAgain">Nouvelle série</button></div></main>`;
+function vfPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Vrai ou faux')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${scoreboard()}${T?tBtn():'<button class="pri" data-a="vfAgain">Nouvelle série</button>'}</div></main>`;
 const q=g.qs[g.i],p=S.players.length?S.players[g.turn%S.players.length]:'';
 return `${top('Vrai ou faux')}<main class="band"><div class="wrap stack"><p class="small">Question ${g.i+1} sur ${g.qs.length}${p?` · au tour de <b>${esc(p)}</b>`:''}</p>
 <div class="card"><span class="tag">${animeName(q[0])}</span><div class="big" style="font-size:clamp(24px,6vw,36px);margin-top:12px">${esc(q[1])}</div></div>
@@ -601,7 +603,7 @@ function guessOk(g,ans){const x=norm(g),xs=x.replace(/ /g,'');if(xs.length<2)ret
 const qName=q=>q[1].split('|')[0];
 const qPlayers=()=>S.players.length?S.players:['Joueur'];
 function qsjDeal(){const g=S.g,L=LV[g.lvl];const pool=QSJ.filter(q=>S.animes.includes(q[0])&&(q[3]||'n')==L.pool);const fresh=pool.filter(q=>!g.seen.includes(q[1]));if(!fresh.length)g.seen=[];const q=rnd(fresh.length?fresh:pool);g.seen.push(q[1]);
- Object.assign(g,{q,k:L.start,tried:0,turn:g.start%qPlayers().length,found:null,over:false,log:[]});g.start++}
+ if(g.tcount!=null)g.tcount++;Object.assign(g,{q,k:L.start,tried:0,turn:g.start%qPlayers().length,found:null,over:false,log:[]});g.start++}
 function qsjSetup(){const g=S.g;return `${top('Qui suis-je ?')}<main class="band"><div class="wrap stack">
 <div class="panel"><h2>Comment on joue</h2><p>Chacun son tour, un joueur tape le nom du perso qu'il pense avoir trouvé. Si c'est faux, on passe au joueur suivant. Si personne n'a trouvé, un nouvel indice apparaît. Plus tu trouves tôt, plus ça rapporte.</p></div>
 <div class="stack">${Object.entries(LV).map(([k,l],i)=>`<button class="game" style="--c:${['var(--teal)','var(--gold)','var(--orange)','var(--red)'][i]}" data-a="qsjLvl" data-v="${k}"><span class="ic" style="font-family:'Dela Gothic One';font-size:26px;color:#fff">${i+1}</span><div><b>${l.n}</b><span>${l.d}</span></div><i>›</i></button>`).join('')}</div>
@@ -612,7 +614,7 @@ function qsjPlay(){const g=S.g,q=g.q,L=LV[g.lvl],P=qPlayers(),val=(L.max+1-g.k)*
  return `${top('Qui suis-je ?')}<main class="band"><div class="wrap stack">
 <p class="small">Niveau ${L.n} · indice ${g.k} sur ${L.max}</p>
 <div class="panel"><span class="tag">${animeName(q[0])}</span>${q[2].slice(0,g.k).map((c,i)=>`<div class="clue"><em>${i+1}</em><span>${esc(c)}</span></div>`).join('')}${done?'':letters}</div>
-${done?`<div class="card"><p>${g.found?`<b class="good">${esc(g.found)} a trouvé !</b> +${g.pts} point${g.pts>1?'s':''}`:'<b class="bad">Personne n\'a trouvé</b>'}</p><p>C'était</p><div class="big">${esc(name)}</div></div><button class="pri" data-a="qsjNext">Perso suivant</button>`
+${done?`<div class="card"><p>${g.found?`<b class="good">${esc(g.found)} a trouvé !</b> +${g.pts} point${g.pts>1?'s':''}`:'<b class="bad">Personne n\'a trouvé</b>'}</p><p>C'était</p><div class="big">${esc(name)}</div></div>${T&&g.tcount>=3?tBtn():'<button class="pri" data-a="qsjNext">Perso suivant</button>'}`
 :`<div class="panel"><p class="lab" style="margin-top:0">Au tour de</p><h2>${esc(cur)}</h2><p class="small">Vaut ${val} point${val>1?'s':''} maintenant.</p>
 <form id="qsjForm" class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="qsjIn" placeholder="Nom du perso" autocomplete="off" autocapitalize="words" enterkeyhint="send"><button class="pri">Valider</button></form>
 <p style="margin-top:10px"><button class="ghost" data-a="qsjPass">Je passe</button></p></div>`}
@@ -622,6 +624,59 @@ function qsjTry(txt){const g=S.g,L=LV[g.lvl],P=qPlayers();if(g.found||g.over)ret
  if(ok){g.pts=(L.max+1-g.k)*L.x;g.found=p;pts(p,g.pts);celebrate();rec('Qui suis-je ?',p,qName(g.q)+' · +'+g.pts+' pts ('+L.n+')');return}
  sfx.bad();g.tried++;g.turn=(g.turn+1)%P.length;
  if(g.tried>=P.length){g.tried=0;if(g.k<L.max){g.k++}else g.over=true}}
+
+/* --- Défi du jour --- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=ds=>{const [y,m,d]=ds.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+function seeded(a,seed){a=a.slice();let x=seed>>>0||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const DPOOL=seeded(QSJ.filter(q=>(q[3]||'n')!='i').map(q=>q[1]),20261211);
+const dailyQ=()=>{const n=dayNum(today()),name=DPOOL[((n%DPOOL.length)+DPOOL.length)%DPOOL.length];return QSJ.find(q=>q[1]==name)};
+const ALLNAMES=[...new Set([...QSJ.map(q=>qName(q)),...Object.values(AUC).flat(),...Object.values(ANIME).flatMap(a=>a.cats.filter(c=>c.p).flatMap(c=>c.l))])].sort((a,b)=>a.localeCompare(b,'fr'));
+function dState(){let d=store.get('daily',null);if(!d||d.date!=today())d={date:today(),g:[],done:false,win:false};return d}
+function dailyView(){const d=dState(),q=dailyQ(),miss=d.g.filter(x=>!x[1]).length,shown=d.done?4:Math.min(4,1+miss),st=store.get('dstreak',{n:0,best:0});
+ const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),left=mid-now,hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
+ const squares=d.g.map(x=>x[1]?'🟩':'🟥').join('');
+ return `${top('Défi du jour')}<main class="band"><div class="wrap stack">
+ <div class="row" style="justify-content:space-between"><p class="small" style="margin:0">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><p class="small" style="margin:0">Série : <b>${st.n}</b> · record ${st.best}</p></div>
+ <div class="panel">${miss>=2||d.done?`<span class="tag">${animeName(q[0])}</span>`:'<span class="tag">Animé caché</span>'}${q[2].slice(0,shown).map((c,i)=>`<div class="clue"><em>${i+1}</em><span>${esc(c)}</span></div>`).join('')}</div>
+ ${d.done?`<div class="card"><p>${d.win?`<b class="good">Trouvé en ${d.g.length} essai${d.g.length>1?'s':''} !</b>`:'<b class="bad">Raté pour aujourd\'hui</b>'}</p><p>C'était</p><div class="big">${esc(qName(q))}</div><p style="font-size:24px;margin-top:10px">${squares}</p>
+  <p><button class="ink" data-a="dShare">Copier mon résultat</button></p><p class="small" id="dsh"></p><p class="small">Nouveau perso dans ${hh} h ${mm} min.</p></div>`
+ :`<div class="panel"><p class="lab" style="margin-top:0">Essai ${d.g.length+1} sur 6 · un nouvel indice à chaque erreur, l'animé après 2 erreurs</p>
+  <form id="dForm" class="row" style="flex-wrap:nowrap"><input id="dIn" list="dNames" placeholder="Nom du perso" autocomplete="off" autocapitalize="words" enterkeyhint="send"><button class="pri">Valider</button></form><datalist id="dNames">${ALLNAMES.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>`}
+ ${d.g.length?`<div class="panel"><p class="lab" style="margin-top:0">Tes essais</p><div class="roster">${d.g.map(([t,ok])=>`<span class="${ok?'good':''}">${esc(t)} ${ok?'✓':'✗'}</span>`).join('')}</div></div>`:''}
+ </div></main>`}
+function dTry(txt){const d=dState();if(d.done)return;const q=dailyQ(),ok=guessOk(txt,q[1]);d.g.push([txt,ok]);
+ if(ok||d.g.length>=6){d.done=true;d.win=ok;const st=store.get('dstreak',{n:0,best:0,last:''});const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  st.n=ok?(st.last==yd?st.n+1:1):0;if(ok)st.last=today();st.best=Math.max(st.best||0,st.n);store.set('dstreak',st);rec('Défi du jour',ok&&S.players[0]?'':'',`${qName(q)} · ${ok?'trouvé en '+d.g.length:'raté'}`);ok?celebrate():sfx.end()}else sfx.bad();
+ store.set('daily',d)}
+
+/* --- Tournoi --- */
+let T=store.get('tourney',null);
+const TG={vf:'Vrai ou faux',qsj:'Qui suis-je ?',chr:'Chrono 1 minute',imp:'Imposteur'};
+const TR={vf:"Chacun répond à son tour à des questions vrai ou faux.",qsj:"Trois persos à deviner, chacun son tour (niveau Medium).",chr:"Chaque joueur a 60 secondes pour citer un maximum de noms.",imp:"Une manche d'Imposteur. Démasquez-le !"};
+const tSave=()=>store.set('tourney',T);
+function tSetup(){const g=S.g,P=S.players,okImp=P.length>=3;return `${top('Tournoi')}<main class="band"><div class="wrap stack">
+ <div class="panel"><h2>Mode tournoi</h2><p>Plusieurs jeux à la suite. Après chaque manche, le 1er gagne 5 points, le 2e 3 points, le 3e 2 points et les autres 1 point. Le meilleur total remporte le tournoi.</p></div>
+ <div class="panel"><p class="lab" style="margin-top:0">Joueurs</p><div class="row">${P.map(p=>`<span class="chip">${av(p)} ${esc(p)}</span>`).join('')||'<span class="small">Ajoute des joueurs depuis l\'accueil.</span>'}</div>
+ <p class="lab">Nombre de manches</p><div class="row">${[3,4,5,6].map(n=>`<button class="chip" data-a="set" data-k="tn" data-v="${n}" aria-pressed="${g.tn==n}">${n}</button>`).join('')}</div>
+ <p class="lab">Jeux du tournoi</p><div class="row">${Object.entries(TG).map(([k,n])=>`<button class="chip" data-a="tTog" data-k="${k}" aria-pressed="${g.tg.includes(k)}" ${k=='imp'&&!okImp?'disabled':''}>${n}</button>`).join('')}</div>${okImp?'':'<p class="small">L\'Imposteur demande au moins 3 joueurs.</p>'}</div>
+ <button class="pri" data-a="tStart" ${P.length>=2&&g.tg.length?'':'disabled'}>${P.length>=2?'Lancer le tournoi':'Il faut au moins 2 joueurs'}</button></div></main>`}
+function tIntro(){const k=T.plan[T.i];return `${top('Tournoi')}<main class="band"><div class="wrap stack"><div class="card"><p>Manche ${T.i+1} sur ${T.plan.length}</p><div class="big">${TG[k]}</div><p>${TR[k]}</p><div class="dots">${T.plan.map((_,i)=>`<i class="${i<=T.i?'on':''}"></i>`).join('')}</div></div>
+ <button class="pri" data-a="tGo">C'est parti</button>${tTable()}</div></main>`}
+const tTable=()=>{const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]);return `<div class="panel"><h3>Classement du tournoi</h3><div class="score" style="margin-top:10px">${e.map(([n,v],i)=>`<div><span>${i+1}. ${av(n)} ${esc(n)}</span><span>${v} pts</span></div>`).join('')}</div></div>`};
+const tBtn=()=>`<button class="pri" data-a="tEndRound">${T.i+1>=T.plan.length?'Résultats du tournoi':'Fin de la manche'}</button>`;
+function tStand(){const last=T.i+1>=T.plan.length,r=T.lastRound||[];return `${top('Tournoi')}<main class="band"><div class="wrap stack">
+ <div class="card"><p>Manche ${T.i+1} : ${TG[T.plan[T.i]]}</p><div class="score" style="margin-top:10px">${r.map(([n,d,p])=>`<div><span>${av(n)} ${esc(n)} <small class="small">(${d} pt${d>1?'s':''} dans le jeu)</small></span><span>+${p}</span></div>`).join('')}</div></div>
+ ${last?'':`<button class="pri" data-a="tNext">Manche suivante : ${TG[T.plan[T.i+1]]}</button>`}${tTable()}${last?'<button class="pri" data-a="tFinal">Voir le podium</button>':''}</div></main>`}
+function tFinal(){const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]),pod=e.slice(0,3);return `${top('Tournoi')}<main class="band"><div class="wrap stack"><div class="card"><p>Vainqueur du tournoi</p><div class="big">${esc(e[0][0])}</div>
+ <div class="podium">${[1,0,2].filter(i=>pod[i]).map(i=>`<div class="pd p${i}">${av(pod[i][0])}<b>${esc(pod[i][0])}</b><span>${pod[i][1]} pts</span><i>${i+1}</i></div>`).join('')}</div></div>${tTable()}<button class="pri" data-a="tQuit">Terminer</button></div></main>`}
+function tLaunch(){const k=T.plan[T.i],P=S.players;T.snap={...S.scores};tSave();
+ if(k=='vf'){S.g={};vfDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='vfPlay'}
+ if(k=='qsj'){S.g={seen:[],start:0,lvl:'m',tcount:0};qsjDeal();S.screen='qsjPlay'}
+ if(k=='chr'){S.g={turn:0,best:[]};S.screen='chrSetup'}
+ if(k=='imp'){S.g={nImp:1,mode:'close',talk:120};impDeal();S.screen='impReveal'}}
+function tScore(){const d=T.players.map(p=>[p,(S.scores[p]||0)-(T.snap[p]||0)]).sort((a,b)=>b[1]-a[1]);const pr=[5,3,2];let rank=0;
+ T.lastRound=d.map(([n,v],i)=>{if(i>0&&v<d[i-1][1])rank=i;const p=v>0?(pr[rank]||1):0;T.pts[n]=(T.pts[n]||0)+p;return [n,v,p]});tSave()}
 
 /* --- Enchères à l'aveugle (2 téléphones) --- */
 const B={role:null,code:'',name:store.get('bname',''),view:null,status:'',err:'',peer:null,conn:null,bc:null};
@@ -705,7 +760,7 @@ function bMenu(){return `${top("Enchères à l'aveugle")}<main class="band"><div
 <div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu lances la partie</p><button class="pri" style="width:100%" data-a="bCreate">Créer une partie</button></div>
 <div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="bJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
 <p class="small">Il faut internet sur les deux téléphones.</p></div></main>`}
-const VIEWS={statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+const VIEWS={dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
 function draw(){const sy=window.scrollY,same=draw.last==S.screen;$('#app').innerHTML=VIEWS[S.screen]()+'<footer>Soirée Manga · fan-jeu non officiel, sans image officielle.</footer>';window.scrollTo(0,same?sy:0);draw.last=S.screen;
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
@@ -737,6 +792,18 @@ resetScores(){S.scores={};store.set('soiree',{})},
 openStats(){S.screen='statsView'},
 newNight(){S.scores={};store.set('soiree',{})},
 clearHist(){store.set('hist',[])},
+openDaily(){S.screen='dailyView'},
+dShare(){const d=dState(),n=dayNum(today())-dayNum('2026-12-11')+1;const t=`Soirée Manga · Défi du jour n°${n}\n${d.g.map(x=>x[1]?'🟩':'🟥').join('')} ${d.win?d.g.length:'X'}/6`;try{navigator.clipboard.writeText(t).then(()=>{const e=$('#dsh');if(e)e.textContent='Copié ! Colle-le dans tes messages.'}).catch(()=>{const e=$('#dsh');if(e)e.textContent=t})}catch(e){const el=$('#dsh');if(el)el.textContent=t}return 'nodraw'},
+openT(){if(T&&!T.done){if(T.screen=='game')T.screen='tIntro';S.screen=T.screen||'tIntro'}else{S.g={tn:4,tg:['vf','qsj','chr'].concat(S.players.length>=3?['imp']:[])};S.screen='tSetup'}},
+tTog(d){const g=S.g;g.tg=g.tg.includes(d.k)?g.tg.filter(x=>x!=d.k):[...g.tg,d.k]},
+tStart(){const g=S.g;let plan=[];while(plan.length<g.tn)plan=plan.concat(shuffle(g.tg));plan=plan.slice(0,g.tn);for(let i=1;i<plan.length;i++)if(plan[i]==plan[i-1]){const j=plan.findIndex((x,k)=>k>i&&x!=plan[i]);if(j>0)[plan[i],plan[j]]=[plan[j],plan[i]]}
+ T={players:S.players.slice(),plan,i:0,pts:{},done:false,screen:'tIntro'};tSave();S.screen='tIntro'},
+tGo(){stopT();T.screen='game';tLaunch()},
+tEndRound(){stopT();tScore();T.screen='tStand';tSave();S.screen='tStand'},
+tNext(){T.i++;T.screen='tIntro';tSave();S.screen='tIntro'},
+tFinal(){const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]);T.done=true;tSave();rec('Tournoi',e[0][0],T.plan.length+' manches · '+e[0][1]+' pts');S.screen='tFinal';celebrate()},
+tQuit(){T=null;store.set('tourney',null);S.screen='home'},
+tAbort(){T=null;store.set('tourney',null)},
 snd(){S.snd=!S.snd;store.set('snd',S.snd);if(S.snd)sfx.ok()},
 set(d){const v=isNaN(+d.v)||d.k=='bidder'?d.v:+d.v;S.g[d.k=='dur'?'durSel':d.k]=v},
 impStart(){stopT();impDeal()},
@@ -767,8 +834,8 @@ qsjLvl(d){S.g.lvl=d.v;qsjDeal();S.screen='qsjPlay'},
 qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;fn(b.dataset);if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=cats();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
 draw();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
