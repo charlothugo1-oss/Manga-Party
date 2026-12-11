@@ -328,7 +328,8 @@ function missedList(){const g=S.g;return `<div class="panel"><h3>Toutes les rép
 /* --- Enchères en équipes --- */
 const M=n=>n+' M€';
 function encSetup(){const g=S.g;const opts=S.animes;return `${top('Enchères')}<main class="band"><div class="wrap stack">
-<div class="panel"><h2>Comment on joue</h2><p>Deux équipes, le même budget. Dix persos du même animé passent un par un. Les équipes surenchérissent, celle qui remporte un perso paie son prix. Plus d'argent, plus d'achat. À la fin, on compare les deux équipes.</p></div>
+<div class="panel"><h2>Deux façons de jouer</h2><div class="grid" style="margin-top:12px"><div class="team"><h3>Sur un téléphone</h3><p class="small" style="margin:0">Deux équipes autour du même écran. Les persos sont visibles par tous.</p></div><div class="team b"><h3>À l'aveugle</h3><p class="small" style="margin:0">Un téléphone chacun, relié par un code. Un seul voit le perso et peut bluffer.</p><button data-a="bMenu">Jouer à l'aveugle</button></div></div></div>
+<div class="panel"><h2>Sur un téléphone</h2><p>Deux équipes, le même budget. Dix persos du même animé passent un par un. Les équipes surenchérissent, celle qui remporte un perso paie son prix. Plus d'argent, plus d'achat. À la fin, on compare les deux équipes.</p></div>
 <div class="panel"><p class="lab" style="margin-top:0">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc(g.names[0])}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc(g.names[1])}" aria-label="Équipe 2"></div>
 <p class="lab">Budget de chaque équipe</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
 <p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div></div>
@@ -379,15 +380,107 @@ ${g.found?`<button class="pri" data-a="qsjNext">Perso suivant</button>`:`<div cl
 <div class="panel"><p class="lab" style="margin-top:0">Qui a trouvé ?</p><div class="row">${S.players.map(p=>`<button class="chip" data-a="qsjWin" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`}
 ${scoreboard()}</div></main>`}
 
+/* --- Enchères à l'aveugle (2 téléphones) --- */
+const B={role:null,code:'',name:store.get('bname',''),view:null,status:'',err:'',peer:null,conn:null,bc:null};
+let H=null;
+const LOCAL=/[?&]local\b/.test(location.search);
+const loadPeer=()=>new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>ko();document.head.appendChild(sc)});
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+function bSend(o){try{if(B.bc)B.bc.postMessage({...o,from:B.role});else if(B.conn&&B.conn.open)B.conn.send(o)}catch(e){}}
+function bClose(){try{B.conn&&B.conn.close()}catch(e){}try{B.peer&&B.peer.destroy()}catch(e){}try{B.bc&&B.bc.close()}catch(e){}Object.assign(B,{role:null,view:null,peer:null,conn:null,bc:null,status:'',err:''});H=null}
+function bOnline(){B.status='ok';if(B.role=='guest')bSend({t:'hello',name:B.name});if(B.role=='host'&&H)hPush();draw()}
+function bLost(){B.status='lost';draw()}
+async function bHost(){bClose();B.role='host';B.code=newCode();H={names:[B.name,''],budget:300,an:'rnd',rounds:10,phase:'lobby',joined:false};
+ B.view=hView(0);S.screen='blind';draw();
+ if(LOCAL){B.bc=new BroadcastChannel('sm-'+B.code);B.bc.onmessage=e=>{if(e.data.from=='guest')hMsg(e.data)};B.status='wait';return draw()}
+ try{await loadPeer()}catch(e){B.err="Ce mode a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";return draw()}
+ const start=()=>{B.peer=new Peer('soireemanga-'+B.code);B.peer.on('open',()=>{B.status='wait';draw()});
+  B.peer.on('connection',c=>{try{B.conn&&B.conn.close()}catch(e){}B.conn=c;c.on('open',()=>{B.status='ok';draw()});c.on('data',hMsg);c.on('close',bLost)});
+  B.peer.on('disconnected',()=>{try{B.peer.reconnect()}catch(e){}});
+  B.peer.on('error',e=>{if(e.type=='unavailable-id'){B.code=newCode();B.peer.destroy();start()}else{B.err='Connexion impossible ('+e.type+'). Vérifie internet et réessaie.';draw()}})};
+ start()}
+async function bJoin(code){bClose();B.role='guest';B.code=code;S.screen='blind';B.status='connecting';draw();
+ if(LOCAL){B.bc=new BroadcastChannel('sm-'+code);B.bc.onmessage=e=>{if(e.data.from=='host'&&e.data.t=='state'){B.view=e.data.v;B.status='ok';draw()}};bSend({t:'hello',name:B.name});return}
+ try{await loadPeer()}catch(e){B.err="Ce mode a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";return draw()}
+ B.peer=new Peer();B.peer.on('open',()=>{const c=B.peer.connect('soireemanga-'+code,{reliable:true});B.conn=c;c.on('open',bOnline);c.on('data',d=>{if(d.t=='state'){B.view=d.v;B.status='ok';draw()}});c.on('close',bLost)});
+ B.peer.on('error',e=>{B.err=e.type=='peer-unavailable'?'Aucune partie avec ce code. Vérifie le code.':'Connexion impossible ('+e.type+'). Vérifie internet et réessaie.';draw()})}
+
+/* l'hôte garde la partie et envoie à chacun ce qu'il a le droit de voir */
+function hView(k){const h=H,rev=h.phase=='reveal'||h.phase=='end';const c=h.chars?h.chars[Math.min(h.round,h.chars.length-1)]:null;
+ return {k,code:B.code,phase:h.phase,names:h.names,joined:h.joined,budget:h.budget,an:h.an,rounds:h.rounds,anime:h.anime,round:h.round,m:h.m,r:h.r,lost:h.lost,price:h.price,lastBy:h.lastBy,turn:h.turn,bids:h.bids,res:h.res,vote:h.vote,seer:h.seer,ch:(h.seer===k||rev)?c:null}}
+function hPush(){B.view=hView(0);bSend({t:'state',v:hView(1)});draw()}
+function hMsg(d){if(d.t=='hello'){H.names[1]=String(d.name||'Adversaire').slice(0,18);H.joined=true;B.status='ok';return hPush()}if(d.t=='act')hAct(1,d)}
+function hNewRound(){const h=H;h.seer=h.round%2;h.turn=h.seer;h.price=0;h.lastBy=null;h.bids=[];h.res=null;h.phase='bid'}
+function hAct(k,d){const h=H;
+ if(d.a=='set'&&k==0&&h.phase=='lobby'){h[d.key]=d.v}
+ if(d.a=='start'&&k==0&&h.joined&&(h.phase=='lobby'||h.phase=='end')){h.anime=h.an=='rnd'?rnd(S.animes):h.an;h.chars=shuffle(AUC[h.anime]).slice(0,h.rounds);h.m=[h.budget,h.budget];h.r=[[],[]];h.round=0;h.vote=null;hNewRound()}
+ if(d.a=='lobby'&&k==0){h.phase='lobby'}
+ if(h.phase=='bid'&&h.turn===k){
+  if(d.a=='raise'){const np=h.price+(+d.v);if(np<=h.m[k]&&+d.v>0){h.price=np;h.lastBy=k;h.bids.push([k,np]);h.turn=1-k}}
+  if(d.a=='stop'&&!(h.lastBy==null&&h.m[k]>=10)){const w=1-k,pay=h.lastBy===w?h.price:0,c=h.chars[h.round];h.m[w]-=pay;h.r[w].push([c,pay]);h.res={w,k,pay,c};h.phase='reveal'}}
+ if(d.a=='next'&&h.phase=='reveal'){h.round++;if(h.round>=h.rounds||h.m.every(x=>x<=0)&&false)h.phase='end';else hNewRound()}
+ if(d.a=='vote'&&h.phase=='end'){h.vote=+d.w}
+ hPush()}
+function bAct(d){if(B.role=='host')hAct(0,d);else bSend({t:'act',...d})}
+
+function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
+ const banner=B.err?`<div class="panel" style="border-color:var(--red)"><p class="bad"><b>${esc(B.err)}</b></p><button data-a="bLeave">Retour</button></div>`:B.status=='lost'?`<div class="panel" style="border-color:var(--red)"><p class="bad"><b>Connexion perdue avec l'autre téléphone.</b></p><button data-a="bLeave">Quitter la partie</button></div>`:'';
+ if(B.err)return `${t}<main class="band"><div class="wrap stack">${banner}</div></main>`;
+ if(!v)return `${t}<main class="band"><div class="wrap stack"><div class="card"><p>Connexion à la partie</p><div class="big">${esc(B.code)}</div><p class="small">Patiente quelques secondes…</p></div></div></main>`;
+ const me=v.k,op=1-me,N=v.names,MN=esc(N[me]||'Toi'),ON=esc(N[op]||'Adversaire');
+ if(v.phase=='lobby'){const host=B.role=='host';return `${t}<main class="band"><div class="wrap stack">${banner}
+  <div class="card"><p>Code de la partie</p><div class="big" style="letter-spacing:.12em">${esc(v.code)}</div><p class="small">${host?(v.joined?`<span class="good"><b>${ON} est connecté.</b></span>`:"L'autre joueur choisit « Rejoindre » et tape ce code."):`Connecté. ${esc(N[0])} règle la partie.`}</p></div>
+  ${host?`<div class="panel"><p class="lab" style="margin-top:0">Budget de chaque joueur</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="bSet" data-key="budget" data-v="${n}" aria-pressed="${v.budget==n}">${M(n)}</button>`).join('')}</div>
+  <p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="bSet" data-key="an" data-v="rnd" aria-pressed="${v.an=='rnd'}">Au hasard</button>${S.animes.map(a=>`<button class="chip" data-a="bSet" data-key="an" data-v="${a}" aria-pressed="${v.an==a}">${animeName(a)}</button>`).join('')}</div>
+  <p class="lab">Nombre de manches</p><div class="row">${[5,10].map(n=>`<button class="chip" data-a="bSet" data-key="rounds" data-v="${n}" aria-pressed="${v.rounds==n}">${n}</button>`).join('')}</div></div>
+  <button class="pri" data-a="bStart" ${v.joined?'':'disabled'}>${v.joined?'Lancer la partie':"En attente de l'autre téléphone…"}</button>`:`<div class="panel"><p>Budget : <b>${M(v.budget)}</b> · ${v.rounds} manches · ${v.an=='rnd'?'animé au hasard':animeName(v.an)}</p></div>`}
+  </div></main>`}
+ const money=`<div class="teams"><div class="team"><h3>${MN} (toi)</h3><div class="money">${M(v.m[me])}</div><p class="small" style="margin:0">${v.r[me].length} perso${v.r[me].length>1?'s':''}</p></div><div class="team b"><h3>${ON}</h3><div class="money">${M(v.m[op])}</div><p class="small" style="margin:0">${v.r[op].length} perso${v.r[op].length>1?'s':''}</p></div></div>`;
+ const rost=k=>`<div class="roster">${v.r[k].map(([n,p])=>`<span>${esc(n)}<small>${p} M</small></span>`).join('')||'<span class="small">Aucun</span>'}</div>`;
+ const rosters=`<div class="teams"><div class="panel"><p class="lab" style="margin-top:0">${MN}</p>${rost(me)}</div><div class="panel"><p class="lab" style="margin-top:0">${ON}</p>${rost(op)}</div></div>`;
+ if(v.phase=='end'){const voted=v.vote!=null;return `${t}<main class="band"><div class="wrap stack">${banner}<div class="card"><p>Fin de la partie · ${animeName(v.anime)}</p><div class="big">${voted?`${esc(N[v.vote])} gagne`:'Qui a la meilleure équipe ?'}</div><p class="small">${voted?'':'Débattez, puis votez.'}</p></div>
+  <div class="teams">${[me,op].map(k=>`<div class="team ${k==op?'b':''}"><h3>${esc(N[k])}</h3><p class="small" style="margin:0">Reste ${M(v.m[k])}</p>${rost(k)}${voted?'':`<button data-a="bVote" data-w="${k}">${esc(N[k])} gagne</button>`}</div>`).join('')}</div>
+  ${B.role=='host'?`<div class="row"><button class="pri" data-a="bStart">Rejouer</button><button data-a="bLobby">Changer les réglages</button></div>`:'<p class="small">L\'hôte peut relancer une partie.</p>'}</div></main>`}
+ const myTurn=v.phase=='bid'&&v.turn==me,lead=v.lastBy;
+ const priceTxt=lead==null?'Aucune offre':`${M(v.price)}`;
+ let act='';
+ if(v.phase=='bid'){act=myTurn?`<div class="panel"><p class="lab" style="margin-top:0">À toi de jouer</p><div class="row">${[10,20,50].map(inc=>`<button class="ink" style="flex:1" data-a="bRaise" data-v="${inc}" ${v.price+inc<=v.m[me]?'':'disabled'}>${lead==null?inc+' M':'+'+inc+' M'}</button>`).join('')}</div>
+  ${lead==null&&v.m[me]>=10?`<p class="small" style="margin-top:10px">Tu vois le perso, c'est toi qui ouvres les enchères.</p></div>`:`<p style="margin-top:12px"><button style="width:100%;border:2px solid var(--red);color:#ff8a7f" data-a="bStop">Je m'arrête</button></p><p class="small">Si tu t'arrêtes, ${ON} remporte le perso${lead===op?` pour ${M(v.price)}`:' gratuitement'}.</p></div>`}`
+  :`<div class="panel"><p><b>${ON}</b> réfléchit…</p><p class="small">Tu verras son offre s'afficher ici.</p></div>`}
+ if(v.phase=='reveal'){const r=v.res,won=r.w==me;act=`<div class="panel"><h2 class="${won?'good':'bad'}">${won?'Tu remportes le perso':`${ON} remporte le perso`}</h2>
+  <p>${esc(N[r.w])} achète <b>${esc(r.c)}</b> pour ${M(r.pay)}.${v.seer!=me?'':''}</p><p class="small">${r.w==v.seer?`${esc(N[r.w])} le voyait depuis le début.`:`${esc(N[r.w])} a acheté à l'aveugle.`}</p></div><button class="pri" data-a="bNext">${v.round+1>=v.rounds?'Voir les équipes':'Manche suivante'}</button>`}
+ return `${t}<main class="band"><div class="wrap stack">${banner}
+  <p class="small">Manche ${v.round+1} sur ${v.rounds} · ${animeName(v.anime)}</p>${money}
+  <div class="card">${v.ch?`<p>${v.phase=='bid'?'Le perso (toi seul le vois)':'Le perso était'}</p><div class="big">${esc(v.ch)}</div>`:`<p>Perso mystère</p><div class="big">? ? ?</div><p class="small">Seul ${ON} le voit. Il peut bluffer.</p>`}${v.phase=='bid'?`<div class="price" style="margin-top:14px">${priceTxt}</div><p>${lead==null?'':`Dernière offre : <b>${lead==me?'toi':ON}</b>`}</p>`:''}
+  ${v.bids.length?`<div class="roster" style="justify-content:center;margin-top:8px">${v.bids.map(([k,p])=>`<span>${k==me?'Toi':ON}<small>${p} M</small></span>`).join('')}</div>`:''}</div>
+  ${act}${rosters}</div></main>`}
+
 function encNextChar(){const g=S.g;g.i++;g.price=0;g.lead=null;g.hist=[];if(g.i>=g.chars.length||g.teams.every(t=>t.m<10)){g.unsold.push(...g.chars.slice(g.i));S.screen='encResult'}}
-const VIEWS={home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+function bMenu(){return `${top("Enchères à l'aveugle")}<main class="band"><div class="wrap stack">
+<div class="panel"><h2>Comment on joue</h2><p>Deux joueurs, un téléphone chacun, le même budget. À chaque manche, un seul joueur voit le perso mis en vente, l'autre ne voit que des points d'interrogation (on alterne à chaque manche). Celui qui voit le perso ouvre les enchères, puis chacun surenchérit à son tour. Celui qui dit « Je m'arrête » laisse le perso à l'autre, qui paie sa dernière offre. Bluffe pour faire payer cher un perso nul. À la fin, on compare les équipes.</p></div>
+<div class="panel"><p class="lab" style="margin-top:0">Ton prénom</p><input id="bname" maxlength="18" value="${esc(B.name)}" placeholder="Ton prénom" autocomplete="off">
+<div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu lances la partie</p><button class="pri" style="width:100%" data-a="bCreate">Créer une partie</button></div>
+<div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="bJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
+<p class="small">Il faut internet sur les deux téléphones.</p></div></main>`}
+const VIEWS={bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
 function draw(){const sy=window.scrollY,same=draw.last==S.screen;$('#app').innerHTML=VIEWS[S.screen]()+'<footer>Soirée Manga · fan-jeu non officiel, sans image officielle.</footer>';window.scrollTo(0,same?sy:0);draw.last=S.screen;
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
 
 /* ---------- Actions ---------- */
 const A={
-home(){stopT();S.screen='home'},
+home(){stopT();bClose();S.screen='home'},
+bMenu(){bClose();S.screen='bMenu'},
+bCreate(){B.name=($('#bname')?.value||'').trim()||'Joueur 1';store.set('bname',B.name);bHost()},
+bJoinGo(){B.name=($('#bname')?.value||'').trim()||'Joueur 2';store.set('bname',B.name);const c=($('#bcode')?.value||'').trim().toUpperCase();if(c.length<4){B.err2='Tape le code à 4 caractères.';return}B.err2='';bJoin(c)},
+bLeave(){bClose();S.screen='bMenu'},
+bSet(d){bAct({a:'set',key:d.key,v:isNaN(+d.v)?d.v:+d.v})},
+bStart(){bAct({a:'start'})},
+bLobby(){bAct({a:'lobby'})},
+bRaise(d){bAct({a:'raise',v:+d.v})},
+bStop(){bAct({a:'stop'})},
+bNext(){bAct({a:'next'})},
+bVote(d){bAct({a:'vote',w:+d.w})},
 open(d){S.g={};const k=d.g;
  if(!S.animes.length){S.animes=['op'];save()}
  if(k=='imp'){S.g={nImp:1,mode:'close',talk:180};S.screen='impSetup'}

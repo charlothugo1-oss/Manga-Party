@@ -1,7 +1,7 @@
 // Service worker : met l'appli en cache pour qu'elle marche hors ligne.
 // Change VERSION à chaque grosse modif pour forcer la mise à jour (le déploiement le fait tout seul).
 const VERSION = 'mp-__BUILD__';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/logo.svg'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/logo.svg', './peerjs.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
