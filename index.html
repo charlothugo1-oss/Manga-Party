@@ -501,6 +501,7 @@ function home(){
 return `<header class="hero">${lines()}<div class="wrap"><div class="brand"><svg class="logo" viewBox="80 80 352 352" aria-hidden="true"><defs><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M96 150q0-50 50-50h220q50 0 50 50v150q0 50-50 50H250l-90 72 14-72h-28q-50 0-50-50z" fill="url(#lgC)"/><path d="M190 200c18-16 50-16 66 4-16 16-50 16-66-4zm76 4c16-20 48-20 66-4-18 20-50 20-66 4z" fill="#0f0d12"/><path d="M150 180c40-34 172-34 212 0" stroke="#0f0d12" stroke-width="14" fill="none" stroke-linecap="round"/></svg><h1>Soirée<br>Manga</h1></div><p>Des jeux de soirée sur tes animés préférés, un défi chaque jour et des tournois entre potes.</p><div class="pills">${Object.keys(ANIME).map(a=>`<span>${ANIME[a].name}</span>`).join('')}</div></div></header>
 <main class="band"><div class="wrap stack">
 ${(()=>{const d=dState(),st=store.get('dstreak',{n:0});return `<div class="grid"><button class="game" style="--c:var(--gold)" data-a="openDaily"><span class="ic" style="font-family:'Dela Gothic One';font-size:24px;color:#141016">${new Date().getDate()}</span><div><b>Défi du jour</b><span>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}. Reviens demain !`:'Raté. Reviens demain !'):'Un perso mystère par jour, 6 essais.'}${st.n?` Série : ${st.n}.`:''}</span></div><i>›</i></button>
+<button class="game" style="--c:var(--teal)" data-a="openRoom"><span class="ic" style="font-family:'Dela Gothic One';font-size:20px;color:#06231d">@</span><div><b>Jouer en ligne</b><span>Chacun sur son téléphone, même à distance.</span></div><i>›</i></button>
 <button class="game" style="--c:#3d8bff" data-a="openT"><span class="ic" style="font-family:'Dela Gothic One';font-size:24px;color:#fff">T</span><div><b>${T&&!T.done?'Reprendre le tournoi':'Mode tournoi'}</b><span>${T&&!T.done?`Manche ${T.i+1} sur ${T.plan.length}.`:'Plusieurs jeux à la suite, un seul classement.'}</span></div><i>›</i></button></div>`})()}
 <p class="sec">Choisis un jeu</p>
 <div class="grid">${GAMES.map(([k,t,d,c])=>`<button class="game" style="--c:${c}" data-a="open" data-g="${k}"><span class="ic">${ICON[k]}</span><div><b>${t}</b><span>${d}</span></div><i>›</i></button>`).join('')}</div>
@@ -753,6 +754,113 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
   ${v.bids.length?`<div class="roster" style="justify-content:center;margin-top:8px">${v.bids.map(([k,p])=>`<span>${k==me?'Toi':ON}<small>${p} M</small></span>`).join('')}</div>`:''}</div>
   ${act}${rosters}</div></main>`}
 
+/* --- Salon en ligne (chacun sur son téléphone) --- */
+const O={role:null,code:'',id:'',v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''};
+let R=null;
+const OG={imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?'};
+function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''});R=null}
+const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";
+async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',nq:10},sc:{}};S.screen='room';rPush();
+ if(LOCAL){O.bc=new BroadcastChannel('smr-'+O.code);O.bc.onmessage=e=>{const d=e.data;if(!d.to&&d.from)rRecv(d.from,d)};O.status='ok';return}
+ try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
+ const start=()=>{O.peer=new Peer('soireemanga-r-'+O.code);O.peer.on('open',()=>{O.status='ok';draw()});
+  O.peer.on('connection',c=>{c.on('open',()=>{O.conns[c.peer]=c});c.on('data',d=>rRecv(c.peer,d));c.on('close',()=>{const p=R&&R.pl.find(x=>x.id==c.peer);if(p){p.on=false;rCheck();rPush()}})});
+  O.peer.on('disconnected',()=>{try{O.peer.reconnect()}catch(e){}});
+  O.peer.on('error',e=>{if(e.type=='unavailable-id'){O.code=newCode();O.peer.destroy();start();rPush()}else if(e.type!='peer-unavailable'){O.err='Connexion impossible ('+e.type+'). Vérifie internet et réessaie.';draw()}})};
+ start()}
+async function oJoin(code){oClose();O.role='guest';O.code=code;O.id='g'+Math.random().toString(36).slice(2,9);S.screen='room';O.status='connecting';draw();
+ const onState=d=>{if(d.t=='state'){O.v=d.v;O.status='ok';draw()}};
+ if(LOCAL){O.bc=new BroadcastChannel('smr-'+code);O.bc.onmessage=e=>{if(e.data.to===O.id)onState(e.data)};O.bc.postMessage({from:O.id,t:'hello',name:B.name});return}
+ try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
+ O.peer=new Peer();O.peer.on('open',()=>{const c=O.peer.connect('soireemanga-r-'+code,{reliable:true});O.conn=c;c.on('open',()=>c.send({t:'hello',name:B.name}));c.on('data',onState);c.on('close',()=>{O.status='lost';draw()})});
+ O.peer.on('error',e=>{O.err=e.type=='peer-unavailable'?'Aucun salon avec ce code. Vérifie le code.':'Connexion impossible ('+e.type+'). Vérifie internet et réessaie.';draw()})}
+function oSendTo(id,o){if(O.bc)O.bc.postMessage({...o,to:id});else{const c=O.conns[id];if(c&&c.open)try{c.send(o)}catch(e){}}}
+function oAct(d){if(O.role=='host')rAct('h',d);else if(O.bc)O.bc.postMessage({from:O.id,t:'act',...d});else if(O.conn&&O.conn.open)O.conn.send({t:'act',...d})}
+
+/* l'hôte garde la partie */
+function rRecv(id,d){if(!R)return;if(d.t=='hello'){let p=R.pl.find(x=>x.id==id);if(!p){p={id,name:String(d.name||'Joueur').slice(0,18),on:true};let n=p.name,i=2;while(R.pl.some(x=>x!==p&&x.name==n))n=p.name+' '+i++;p.name=n;R.pl.push(p)}else p.on=true;rPush();return}if(d.t=='act')rAct(id,d)}
+const rOn=()=>R.pl.filter(p=>p.on);
+const rName=id=>(R.pl.find(p=>p.id==id)||{}).name||'?';
+const rPts=(id,v)=>{const n=rName(id);R.sc[n]=(R.sc[n]||0)+v};
+function rPush(){if(!R)return;for(const p of R.pl){const v=rView(p.id);if(p.id=='h')O.v=v;else if(p.on)oSendTo(p.id,{t:'state',v})}draw()}
+function rStart(){const g=R.game,ids=rOn().map(p=>p.id);
+ if(g=='imp'){if(ids.length<3)return;const c=rnd(cats(1).filter(c=>c.l.length>=2)),[a,b]=shuffle(c.l);R.imp={ids,cat:c,civ:a,imp:b,imps:shuffle(ids).slice(0,Math.min(R.opt.nImp,ids.length-2)),first:rName(rnd(ids)),votes:{},res:null};R.phase='imp'}
+ if(g=='vf'){const qs=shuffle(VF.filter(q=>S.animes.includes(q[0]))).slice(0,R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
+ if(g=='qsj'){const L=LV[R.opt.lvl],pool=QSJ.filter(q=>S.animes.includes(q[0])&&(q[3]||'n')==L.pool),prev=R.qsj&&R.qsj.q;R.qsj={q:rnd(pool.filter(q=>q!==prev))||rnd(pool),k:L.start,tried:{},log:[],found:null,n:(R.qsj?R.qsj.n:0)+1};R.phase='qsjG'}}
+function rImpResolve(){const m=R.imp,t={};for(const v of Object.values(m.votes))t[v]=(t[v]||0)+1;const mx=Math.max(0,...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx);
+ const caught=top.length==1&&m.imps.includes(top[0]);m.res={t,top,caught};if(caught)m.ids.filter(i=>!m.imps.includes(i)).forEach(i=>rPts(i,1));else m.imps.forEach(i=>rPts(i,2));R.phase='impRes'}
+function rVfReveal(){const f=R.vf,q=f.qs[f.i];for(const [id,a] of Object.entries(f.ans))if(a==q[2])rPts(id,1);if(f.first)rPts(f.first,1);R.phase='vfR'}
+function rCheck(){if(!R)return;const on=rOn().map(p=>p.id);
+ if(R.phase=='impVote'&&R.imp.ids.filter(i=>on.includes(i)).every(i=>R.imp.votes[i]))rImpResolve();
+ if(R.phase=='vfQ'&&on.every(i=>R.vf.ans[i]!=null))rVfReveal();
+ if(R.phase=='qsjG'&&on.every(i=>R.qsj.tried[i])){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
+function rAct(id,d){if(!R)return;const H=id=='h',a=d.a;
+ if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby')R.opt[d.k]=isNaN(+d.v)?d.v:+d.v;if(a=='start')rStart();if(a=='lobby')R.phase='lobby';
+  if(a=='toVote'&&R.phase=='imp')R.phase='impVote';if(a=='reveal'&&R.phase=='impVote')rImpResolve();if(a=='reveal'&&R.phase=='vfQ')rVfReveal();
+  if(a=='next'&&R.phase=='vfR'){R.vf.i++;R.vf.ans={};R.vf.first=null;R.phase=R.vf.i>=R.vf.qs.length?'vfEnd':'vfQ'}
+  if(a=='clue'&&R.phase=='qsjG'){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
+ if(a=='vote'&&R.phase=='impVote'&&R.imp.ids.includes(id)&&d.v!=id&&R.imp.ids.includes(d.v))R.imp.votes[id]=d.v;
+ if(a=='ans'&&R.phase=='vfQ'&&R.vf.ans[id]==null){const v=+d.v;R.vf.ans[id]=v;if(v==R.vf.qs[R.vf.i][2]&&!R.vf.first)R.vf.first=id}
+ if(a=='guess'&&R.phase=='qsjG'&&!R.qsj.tried[id]){const t=String(d.v||'').slice(0,40),ok=!!t&&guessOk(t,R.qsj.q[1]);R.qsj.log.push([rName(id),t,ok]);
+  if(ok){const L=LV[R.opt.lvl],p=(L.max+1-R.qsj.k)*L.x;R.qsj.found={n:rName(id),p};rPts(id,p);R.phase='qsjR'}else R.qsj.tried[id]=true}
+ rCheck();rPush()}
+function rView(id){const on=rOn(),v={me:id,host:id=='h',code:O.code,phase:R.phase,game:R.game,opt:R.opt,pl:R.pl.map(p=>({id:p.id,name:p.name,on:p.on})),sc:R.sc,nOn:on.length};
+ if(R.imp&&R.phase.startsWith('imp')){const m=R.imp,inG=m.ids.includes(id),isImp=m.imps.includes(id);v.imp={inG,first:m.first,cat:m.cat.t,an:m.cat.a,card:!inG?null:isImp?(R.opt.mode=='none'?null:m.imp):m.civ,isImp:inG&&isImp,mode:R.opt.mode,ids:m.ids.map(i=>({id:i,name:rName(i)})),voted:Object.keys(m.votes).length,myVote:m.votes[id]||null};
+  if(R.phase=='impRes')Object.assign(v.imp,{imps:m.imps.map(rName),civ:m.civ,impC:m.imp,res:{caught:m.res.caught,t:Object.entries(m.res.t).map(([k,n])=>[rName(k),n])}})}
+ if(R.vf&&R.phase.startsWith('vf')){const f=R.vf,q=f.qs[Math.min(f.i,f.qs.length-1)];v.vf={i:f.i,n:f.qs.length,an:q[0],txt:q[1],my:f.ans[id]??null,count:Object.keys(f.ans).length};if(R.phase=='vfR')Object.assign(v.vf,{truth:q[2],ex:q[3],first:f.first?rName(f.first):null,ok:Object.entries(f.ans).filter(([,a])=>a==q[2]).map(([k])=>rName(k))})}
+ if(R.qsj&&R.phase.startsWith('qsj')){const s=R.qsj,L=LV[R.opt.lvl];v.qsj={an:s.q[0],clues:s.q[2].slice(0,s.k),k:s.k,max:L.max,lvl:L.n,val:(L.max+1-s.k)*L.x,tried:!!s.tried[id],log:s.log,letters:R.opt.lvl=='f'?qName(s.q):null};if(R.phase=='qsjR')Object.assign(v.qsj,{ans:qName(s.q),found:s.found})}
+ return v}
+
+/* écran du salon */
+function roomMenu(){return `${top('Jouer en ligne')}<main class="band"><div class="wrap stack">
+<div class="panel"><h2>Chacun sur son téléphone</h2><p>Crée un salon, donne le code à tes potes (même à distance), et jouez à l'Imposteur, au Vrai ou faux ou au Qui suis-je ? chacun sur son écran. De 2 à 12 joueurs.</p></div>
+<div class="panel"><p class="lab" style="margin-top:0">Ton prénom</p><input id="bname" maxlength="18" value="${esc(B.name)}" placeholder="Ton prénom" autocomplete="off">
+<div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu organises</p><button class="pri" style="width:100%" data-a="oCreate">Créer un salon</button></div>
+<div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="oJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
+<p class="small">Il faut internet sur tous les téléphones. Pour les Enchères à l'aveugle, passe par le jeu Enchères.</p></div></main>`}
+function room(){const t=top('Salon en ligne'),v=O.v;
+ if(O.err)return `${t}<main class="band"><div class="wrap stack"><div class="panel"><p class="bad"><b>${esc(O.err)}</b></p><button data-a="oLeave">Retour</button></div></div></main>`;
+ if(!v)return `${t}<main class="band"><div class="wrap stack"><div class="card"><p>Connexion au salon</p><div class="big">${esc(O.code)}</div><p class="small">Patiente quelques secondes…</p></div></div></main>`;
+ const lost=O.status=='lost'?`<div class="panel"><p class="bad"><b>Connexion perdue avec l'organisateur.</b></p><button data-a="oLeave">Quitter</button></div>`:'';
+ const H=v.host,me=v.pl.find(p=>p.id==v.me)||{name:''};
+ const sc=()=>{const e=v.pl.map(p=>[p.name,v.sc[p.name]||0,p.on]).sort((a,b)=>b[1]-a[1]);return `<div class="panel"><h3>Scores du salon</h3><div class="score" style="margin-top:10px">${e.map(([n,s,on])=>`<div style="${on?'':'opacity:.5'}"><span>${av(n)} ${esc(n)}${n==me.name?' (toi)':''}</span><span>${s}</span></div>`).join('')}</div></div>`};
+ const back=H?`<p><button class="ghost" data-a="oA" data-x="lobby">Retour au salon</button></p>`:'';
+ let body='';
+ if(v.phase=='lobby'){body=`<div class="card"><p>Code du salon</p><div class="big" style="letter-spacing:.12em">${esc(v.code)}</div><p class="small">Les autres choisissent « Jouer en ligne », puis « Rejoindre » avec ce code.</p></div>
+  <div class="panel"><h3>Dans le salon (${v.nOn})</h3><div class="row" style="margin-top:10px">${v.pl.filter(p=>p.on).map(p=>`<span class="chip">${av(p.name)} ${esc(p.name)}</span>`).join('')}</div></div>
+  ${H?`<div class="panel"><p class="lab" style="margin-top:0">Jeu</p><div class="row">${Object.entries(OG).map(([k,n])=>`<button class="chip" data-a="oA" data-x="game" data-v="${k}" aria-pressed="${v.game==k}">${n}</button>`).join('')}</div>
+  ${v.game=='imp'?`<p class="lab">Imposteurs</p><div class="row">${[1,2].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nImp" data-v="${n}" aria-pressed="${v.opt.nImp==n}">${n}</button>`).join('')}</div><p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="close" aria-pressed="${v.opt.mode=='close'}">Un perso proche</button><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="none" aria-pressed="${v.opt.mode=='none'}">Juste la catégorie</button></div>`:''}
+  ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
+  ${v.game=='qsj'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div>`:''}</div>
+  <button class="pri" data-a="oA" data-x="start" ${v.nOn>=(v.game=='imp'?3:2)?'':'disabled'}>${v.nOn>=(v.game=='imp'?3:2)?'Lancer : '+OG[v.game]:`En attente de joueurs (${v.game=='imp'?3:2} minimum)…`}</button>`
+  :`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>. Ça va commencer…</p></div>`}`}
+ if(v.imp&&v.phase.startsWith('imp')){const m=v.imp;
+  if(!m.inG)body=`<div class="panel"><p>Une manche est en cours. Tu joueras à la suivante.</p></div>`;
+  else if(v.phase=='imp')body=`<div class="card">${O.see?(m.isImp&&m.mode=='none'?`<p>Tu es</p><div class="big bad">L'imposteur</div><p>Catégorie : <b>${esc(m.cat)}</b></p>`:`<p>Ton perso</p><div class="big">${esc(m.card)}</div><p><span class="tag">${animeName(m.an)}</span></p>`):`<p>Ton perso est caché</p><div class="big">? ? ?</div>`}
+   <p style="margin-top:12px"><button class="ink" data-a="oSee">${O.see?'Cacher':'Voir mon perso'}</button></p></div><div class="panel"><p><b>${esc(m.first)}</b> commence. Chacun donne un indice sur son perso, sans le nommer. L'imposteur doit se fondre dans la masse.</p></div>
+   ${H?`<button class="pri" data-a="oA" data-x="toVote">Passer au vote</button>`:''}`;
+  else if(v.phase=='impVote')body=`<div class="card"><p>Votez pour l'imposteur</p><div class="big">${m.voted} / ${m.ids.length}</div><p class="small">votes reçus</p></div>
+   <div class="panel"><p class="lab" style="margin-top:0">Ton vote</p><div class="row">${m.ids.filter(p=>p.id!=v.me).map(p=>`<button class="chip" data-a="oA" data-x="vote" data-v="${p.id}" aria-pressed="${m.myVote==p.id}">${av(p.name)} ${esc(p.name)}</button>`).join('')}</div></div>
+   ${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
+  else{const r=m.res,iWin=r.caught!==m.isImp;if(O.fx!=='imp'+m.first+m.civ){O.fx='imp'+m.first+m.civ;if(iWin)setTimeout(celebrate,50);else setTimeout(sfx.end,50)}
+   body=`<div class="card"><p>${m.imps.length>1?'Les imposteurs étaient':"L'imposteur était"}</p><div class="big bad">${m.imps.map(esc).join(' et ')}</div><p style="margin-top:12px"><b class="${r.caught?'good':'bad'}">${r.caught?'Démasqué ! +1 pour les autres.':"Il s'en sort ! +2 pour l'imposteur."}</b></p>
+    <p>Perso des autres : <b>${esc(m.civ)}</b>${m.mode=='close'?` · Imposteur : <b>${esc(m.impC)}</b>`:''}</p><div class="roster" style="justify-content:center">${r.t.map(([n,c])=>`<span>${esc(n)}<small>${c} vote${c>1?'s':''}</small></span>`).join('')}</div></div>
+    ${H?`<button class="pri" data-a="oA" data-x="start">Nouvelle manche</button>`:''}`}}
+ if(v.vf&&v.phase.startsWith('vf')){const f=v.vf;
+  if(v.phase=='vfEnd'){if(O.fx!=='vfEnd'){O.fx='vfEnd';setTimeout(celebrate,50)}body=`<div class="card"><p>Fin de la série</p><div class="big">Bravo à tous !</div></div>${H?`<button class="pri" data-a="oA" data-x="start">Nouvelle série</button>`:''}`}
+  else{body=`<p class="small">Question ${f.i+1} sur ${f.n}</p><div class="card"><span class="tag">${animeName(f.an)}</span><div class="big" style="font-size:clamp(24px,6vw,36px);margin-top:12px">${esc(f.txt)}</div></div>`;
+   if(v.phase=='vfQ')body+=f.my==null?`<div class="vf"><button class="t" data-a="oA" data-x="ans" data-v="1">Vrai</button><button class="f" data-a="oA" data-x="ans" data-v="0">Faux</button></div><p class="small">Le plus rapide à répondre juste gagne 1 point bonus.</p>`:`<div class="panel"><p>Tu as répondu <b>${f.my?'Vrai':'Faux'}</b>. Réponses : ${f.count} / ${v.nOn}</p></div>${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
+   else{const good=f.my==f.truth;if(O.fx!=='vf'+f.i){O.fx='vf'+f.i;setTimeout(good?sfx.ok:sfx.bad,50)}
+    body+=`<div class="panel"><h2 class="${good?'good':'bad'}">${f.my==null?'Pas de réponse':good?'Bonne réponse':'Raté'}</h2><p>C'est <b>${f.truth?'vrai':'faux'}</b>. ${esc(f.ex)}</p><p class="small">${f.ok.length?'Juste : '+f.ok.map(esc).join(', '):'Personne n\'a trouvé.'}${f.first?` · Le plus rapide : <b>${esc(f.first)}</b> (+1 bonus)`:''}</p></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.i+1>=f.n?'Voir la fin':'Question suivante'}</button>`:''}`}}}
+ if(v.qsj&&v.phase.startsWith('qsj')){const s=v.qsj;
+  body=`<p class="small">Niveau ${s.lvl} · indice ${s.k} sur ${s.max}</p><div class="panel"><span class="tag">${animeName(s.an)}</span>${s.clues.map((c,i)=>`<div class="clue"><em>${i+1}</em><span>${esc(c)}</span></div>`).join('')}${s.letters&&v.phase=='qsjG'?`<p class="lab">Le nom : ${s.letters.replace(/[^A-Za-zÀ-ÿ0-9 ]/g,'').length} caractères</p>`:''}</div>`;
+  if(v.phase=='qsjG')body+=s.tried?`<div class="panel"><p>Raté pour cet indice. Attends que les autres proposent.</p></div>`:`<div class="panel"><p class="small" style="margin-top:0">Vaut ${s.val} point${s.val>1?'s':''}. Un essai par indice.</p><form id="oForm" class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="oIn" placeholder="Nom du perso" autocomplete="off" autocapitalize="words" enterkeyhint="send"><button class="pri">Valider</button></form></div>`;
+  else{const k='qsj'+s.ans+s.log.length;if(O.fx!==k){O.fx=k;setTimeout(s.found&&s.found.n==me.name?celebrate:s.found?sfx.ok:sfx.end,50)}
+   body+=`<div class="card"><p>${s.found?`<b class="good">${esc(s.found.n)} a trouvé !</b> +${s.found.p}`:'<b class="bad">Personne n\'a trouvé</b>'}</p><p>C'était</p><div class="big">${esc(s.ans)}</div></div>`}
+  if(s.log.length)body+=`<div class="panel"><p class="lab" style="margin-top:0">Propositions</p><div class="roster">${s.log.slice().reverse().map(([p,t,ok])=>`<span class="${ok?'good':''}">${esc(p)} : ${esc(t)} ${ok?'✓':'✗'}</span>`).join('')}</div></div>`;
+  if(H)body+=v.phase=='qsjG'?`<button data-a="oA" data-x="clue">Indice suivant</button>`:`<button class="pri" data-a="oA" data-x="start">Perso suivant</button>`}
+ return `${t}<main class="band"><div class="wrap stack">${lost}${body}${v.phase!='lobby'?back:''}${sc()}<p><button class="ghost" data-a="oLeave">Quitter le salon</button></p></div></main>`}
+
 function encNextChar(){const g=S.g;g.i++;g.price=0;g.lead=null;g.hist=[];if(g.i>=g.chars.length||g.teams.every(t=>t.m<10)){g.unsold.push(...g.chars.slice(g.i));S.screen='encResult'}}
 function bMenu(){return `${top("Enchères à l'aveugle")}<main class="band"><div class="wrap stack">
 <div class="panel"><h2>Comment on joue</h2><p>Deux joueurs, un téléphone chacun, le même budget. À chaque manche, un seul joueur voit le perso mis en vente, l'autre ne voit que des points d'interrogation (on alterne à chaque manche). Celui qui voit le perso ouvre les enchères, puis chacun surenchérit à son tour. Celui qui dit « Je m'arrête » laisse le perso à l'autre, qui paie sa dernière offre. Bluffe pour faire payer cher un perso nul. À la fin, on compare les équipes.</p></div>
@@ -760,14 +868,20 @@ function bMenu(){return `${top("Enchères à l'aveugle")}<main class="band"><div
 <div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu lances la partie</p><button class="pri" style="width:100%" data-a="bCreate">Créer une partie</button></div>
 <div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="bJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
 <p class="small">Il faut internet sur les deux téléphones.</p></div></main>`}
-const VIEWS={dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+const VIEWS={roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
 function draw(){const sy=window.scrollY,same=draw.last==S.screen;$('#app').innerHTML=VIEWS[S.screen]()+'<footer>Soirée Manga · fan-jeu non officiel, sans image officielle.</footer>';window.scrollTo(0,same?sy:0);draw.last=S.screen;
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
 
 /* ---------- Actions ---------- */
 const A={
-home(){stopT();bClose();S.screen='home'},
+home(){stopT();bClose();oClose();S.screen='home'},
+openRoom(){oClose();S.screen='roomMenu'},
+oCreate(){B.name=($('#bname')?.value||'').trim()||'Joueur 1';store.set('bname',B.name);oHost()},
+oJoinGo(){B.name=($('#bname')?.value||'').trim()||'Joueur';store.set('bname',B.name);const c=($('#bcode')?.value||'').trim().toUpperCase();if(c.length<4){B.err2='Tape le code à 4 caractères.';return}B.err2='';oJoin(c)},
+oLeave(){oClose();S.screen='roomMenu'},
+oSee(){O.see=!O.see},
+oA(d){if(d.x=='start')O.see=false;oAct({a:d.x,v:d.v,k:d.k})},
 bMenu(){bClose();S.screen='bMenu'},
 bCreate(){B.name=($('#bname')?.value||'').trim()||'Joueur 1';store.set('bname',B.name);bHost()},
 bJoinGo(){B.name=($('#bname')?.value||'').trim()||'Joueur 2';store.set('bname',B.name);const c=($('#bcode')?.value||'').trim().toUpperCase();if(c.length<4){B.err2='Tape le code à 4 caractères.';return}B.err2='';bJoin(c)},
@@ -835,7 +949,7 @@ qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='oForm'){const v=$('#oIn').value.trim();if(v)oAct({a:'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=cats();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
 draw();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
