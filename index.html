@@ -96,7 +96,8 @@ input,select{min-height:48px;border:1px solid var(--line);border-radius:14px;pad
 .money{font-family:"Dela Gothic One",sans-serif;font-size:clamp(22px,6vw,30px)}
 .team button{width:100%;min-height:52px;background:color-mix(in srgb,var(--c) 85%,#000);border:0;color:#fff}
 .roster{display:flex;flex-wrap:wrap;gap:6px}
-.roster span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700}
+.roster span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.roster span.empty{background:none;padding:0;font-weight:400}
 .roster span small{color:var(--gold);margin-left:4px}
 .price{font-family:"Dela Gothic One",sans-serif;font-size:clamp(40px,12vw,64px);color:var(--gold);line-height:1}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--s3)}.dots i.on{background:var(--gold)}
@@ -615,16 +616,17 @@ function encSetup(){const g=S.g;const opts=S.animes;return `${top('Enchères')}<
 <p class="lab">Budget de chaque équipe</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
 <p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div></div>
 <button class="pri" data-a="encGo">Lancer la vente aux enchères</button>${scoreboard()}</div></main>`}
+const roster=r=>`<div class="roster" aria-label="Persos achetés">${r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small empty">Aucun perso pour l\'instant</span>'}</div>`;
 function encPlay(){const g=S.g,c=g.chars[g.i];const can=(t,inc)=>g.teams[t].m>=g.price+inc&&g.lead!==t;
 return `${top('Enchères')}<main class="band"><div class="wrap stack">
 <div class="card"><p class="small">Perso ${g.i+1} sur ${g.chars.length} · ${animeName(g.anime)}</p><div class="big" style="margin:10px 0 14px">${esc(c)}</div>
 <div class="price">${g.lead==null?'Mise à 0':M(g.price)}</div><p>${g.lead==null?'Qui ouvre les enchères ?':`Meilleure offre : <b>${esc(g.teams[g.lead].n)}</b>`}</p>
 <div class="dots">${g.chars.map((_,i)=>`<i class="${i<=g.i?'on':''}"></i>`).join('')}</div></div>
-<div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''} ${g.lead===k?'lead':''}"><h3>${esc(t.n)}</h3><div class="money">${M(t.m)}</div><p class="small" style="margin:0">${t.r.length} perso${t.r.length>1?'s':''}</p>
+<div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''} ${g.lead===k?'lead':''}"><h3>${esc(t.n)}</h3><div class="money">${M(t.m)}</div><p class="small" style="margin:0">${t.r.length} perso${t.r.length>1?'s':''} acheté${t.r.length>1?'s':''}</p>
+${roster(t.r)}
 ${[10,50,100].map(inc=>`<button data-a="raise" data-t="${k}" data-v="${inc}" ${can(k,inc)?'':'disabled'}>+${inc} M</button>`).join('')}</div>`).join('')}</div>
 <div class="row"><button class="pri" style="flex:1" data-a="sold" ${g.lead==null?'disabled':''}>${g.lead==null?'Adjugé':`Adjugé à ${esc(g.teams[g.lead].n)} pour ${M(g.price)}`}</button></div>
 <div class="row"><button data-a="unbid" ${g.hist.length?'':'disabled'}>Annuler la dernière offre</button><button data-a="pass">Personne n'en veut</button></div>
-${g.teams.some(t=>t.r.length)?`<div class="teams">${g.teams.map(t=>`<div class="panel"><p class="lab" style="margin-top:0">${esc(t.n)}</p><div class="roster">${t.r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small">Aucun</span>'}</div></div>`).join('')}</div>`:''}
 </div></main>`}
 function encResult(){const g=S.g;return `${top('Enchères')}<main class="band"><div class="wrap stack">
 <div class="card"><p>Fin de la vente</p><div class="big">Quelle équipe est la plus forte ?</div><p class="small">Débattez, puis votez.</p></div>
@@ -791,9 +793,8 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
   <p class="lab">Nombre de manches</p><div class="row">${[5,10].map(n=>`<button class="chip" data-a="bSet" data-key="rounds" data-v="${n}" aria-pressed="${v.rounds==n}">${n}</button>`).join('')}</div></div>
   <button class="pri" data-a="bStart" ${v.joined?'':'disabled'}>${v.joined?'Lancer la partie':"En attente de l'autre téléphone…"}</button>`:`<div class="panel"><p>Budget : <b>${M(v.budget)}</b> · ${v.rounds} manches · ${v.an=='rnd'?'animé au hasard':animeName(v.an)}</p></div>`}
   </div></main>`}
- const money=`<div class="teams"><div class="team"><h3>${MN} (toi)</h3><div class="money">${M(v.m[me])}</div><p class="small" style="margin:0">${v.r[me].length} perso${v.r[me].length>1?'s':''}</p></div><div class="team b"><h3>${ON}</h3><div class="money">${M(v.m[op])}</div><p class="small" style="margin:0">${v.r[op].length} perso${v.r[op].length>1?'s':''}</p></div></div>`;
+ const money=`<div class="teams"><div class="team"><h3>${MN} (toi)</h3><div class="money">${M(v.m[me])}</div><p class="small" style="margin:0">${v.r[me].length} perso${v.r[me].length>1?'s':''} acheté${v.r[me].length>1?'s':''}</p>${roster(v.r[me])}</div><div class="team b"><h3>${ON}</h3><div class="money">${M(v.m[op])}</div><p class="small" style="margin:0">${v.r[op].length} perso${v.r[op].length>1?'s':''} acheté${v.r[op].length>1?'s':''}</p>${roster(v.r[op])}</div></div>`;
  const rost=k=>`<div class="roster">${v.r[k].map(([n,p])=>`<span>${esc(n)}<small>${p} M</small></span>`).join('')||'<span class="small">Aucun</span>'}</div>`;
- const rosters=`<div class="teams"><div class="panel"><p class="lab" style="margin-top:0">${MN}</p>${rost(me)}</div><div class="panel"><p class="lab" style="margin-top:0">${ON}</p>${rost(op)}</div></div>`;
  if(v.phase=='end'){const voted=v.vote!=null;if(voted&&!B.fxv){B.fxv=1;setTimeout(celebrate,50);rec("Enchères à l'aveugle",N[v.vote],v.r[v.vote].length+' persos achetés')}if(!voted)B.fxv=0;return `${t}<main class="band"><div class="wrap stack">${banner}<div class="card"><p>Fin de la partie · ${animeName(v.anime)}</p><div class="big">${voted?`${esc(N[v.vote])} gagne`:'Qui a la meilleure équipe ?'}</div><p class="small">${voted?'':'Débattez, puis votez.'}</p></div>
   <div class="teams">${[me,op].map(k=>`<div class="team ${k==op?'b':''}"><h3>${esc(N[k])}</h3><p class="small" style="margin:0">Reste ${M(v.m[k])}</p>${rost(k)}${voted?'':`<button data-a="bVote" data-w="${k}">${esc(N[k])} gagne</button>`}</div>`).join('')}</div>
   ${B.role=='host'?`<div class="row"><button class="pri" data-a="bStart">Rejouer</button><button data-a="bLobby">Changer les réglages</button></div>`:'<p class="small">L\'hôte peut relancer une partie.</p>'}</div></main>`}
@@ -809,7 +810,7 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
   <p class="small">Manche ${v.round+1} sur ${v.rounds} · ${animeName(v.anime)}</p>${money}
   <div class="card">${v.ch?`<p>${v.phase=='bid'?'Le perso (toi seul le vois)':'Le perso était'}</p><div class="big">${esc(v.ch)}</div>`:`<p>Perso mystère</p><div class="big">? ? ?</div><p class="small">Seul ${ON} le voit. Il peut bluffer.</p>`}${v.phase=='bid'?`<div class="price" style="margin-top:14px">${priceTxt}</div><p>${lead==null?'':`Dernière offre : <b>${lead==me?'toi':ON}</b>`}</p>`:''}
   ${v.bids.length?`<div class="roster" style="justify-content:center;margin-top:8px">${v.bids.map(([k,p])=>`<span>${k==me?'Toi':ON}<small>${p} M</small></span>`).join('')}</div>`:''}</div>
-  ${act}${rosters}</div></main>`}
+  ${act}</div></main>`}
 
 /* --- Salon en ligne (chacun sur son téléphone) --- */
 const O={role:null,code:'',id:'',v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''};
