@@ -500,6 +500,136 @@ QSJ.push(
 ['bl','Tessai|Tessai Tsukabishi',["J'étais chef du corps des démons.","Je maîtrise le kido à la perfection.","Je porte des lunettes et des tresses.","Je travaille dans la boutique d'Urahara."],'i']
 );
 
+/* ---------- Mode Très difficile (pour chaque animé) ----------
+   imp : duos piège pour l'Imposteur [perso A, perso B, catégorie]
+   auc : persos méconnus pour les Enchères
+   cats : catégories pointues pour le Chrono */
+const HARD={
+op:{imp:[["Ace","Sabo","Les frères jurés de Luffy"],["Kizaru","Aokiji","Les amiraux de la Marine"],["Kaido","Big Mom","Les Empereurs"],["Kuro","Jango","L'équipage du Chat noir"],["Rob Lucci","Kaku","Les agents du CP9"],["Katakuri","Smoothie","Les Commandants Sweet de Big Mom"],["King","Queen","Les Calamités de Kaido"],["Marco","Joz","Les commandants de Barbe Blanche"]],
+ auc:L("Kuro,Arlong,Enel,Wapol,Hody Jones,Caesar Clown,Vergo,Monet,Bellamy,Foxy,Absalom,Gecko Moria,Kaku,Jabra,Smoothie,Cracker,Perospero,Jack,Queen,X Drake,Urouge,Capone Bege,Basil Hawkins,Scratchmen Apoo,Pell,Kureha,Sentomaru,Hiluluk"),
+ cats:[{t:"Le CP9 au complet",l:L("Rob Lucci,Kaku,Jabra,Blueno,Kalifa,Kumadori,Fukuro,Spandam")},
+  {t:"La Pire Génération",l:L("Luffy,Zoro,Trafalgar Law,Eustass Kid,Killer,Jewelry Bonney,Capone Bege,Basil Hawkins,X Drake,Urouge,Scratchmen Apoo,Barbe Noire")},
+  {t:"Les agents de Baroque Works",l:L("Crocodile,Miss All Sunday (Robin),Mr 1,Miss Doublefinger,Mr 2 (Bon Clay),Mr 3,Miss Goldenweek,Mr 4,Miss Merry Christmas,Mr 5,Miss Valentine")}]},
+na:{imp:[["Hashirama","Tobirama","Les frères Senju"],["Sakon","Ukon","Les jumeaux d'Oto"],["Kinkaku","Ginkaku","Les frères d'or et d'argent"],["Kakuzu","Hidan","Le duo immortel de l'Akatsuki"],["Inoichi","Shikaku","Les pères du trio Ino-Shika-Cho"],["Izumo","Kotetsu","Les gardiens de la porte de Konoha"],["Shisui","Itachi","Les prodiges Uchiha"],["Deidara","Sasori","Les artistes de l'Akatsuki"]],
+ auc:L("Shisui,Danzo,Kimimaro,Tayuya,Kidomaru,Jirobo,Sakon,Haku,Kinkaku,Ginkaku,Mû,Gengetsu,Chiyo,Yamato,Sai,Torune,Hanzo,Mangetsu,Yugito Nii,Roshi,Han,Utakata,Darui,Omoi,Karui,Kurotsuchi"),
+ cats:[{t:"Les Quatre d'Oto et Kimimaro",l:L("Tayuya,Sakon,Ukon,Kidomaru,Jirobo,Kimimaro")},
+  {t:"Les ninjas de Kumo",l:L("A (Raikage),Killer Bee,Darui,C,Omoi,Karui,Samui,Atsui,Yugito Nii,Mabui")},
+  {t:"La Racine de Danzo",l:L("Danzo,Sai,Torune,Fu,Shin,Yamato")}]},
+db:{imp:[["Goten","Trunks","Les enfants Saiyans"],["C-17","C-18","Les jumeaux cyborgs"],["Cooler","Freezer","La famille de Freezer"],["Kibito","Kaio Shin","Le Kaio Shin et son garde"],["Beerus","Champa","Les dieux de la destruction jumeaux"],["Whis","Vados","Les anges"],["Recoome","Barta","Le commando Ginyu"],["Bardock","Raditz","La famille saiyan de Goku"]],
+ auc:L("Bardock,Turles,Slug,Cooler,Janemba,Hildegarn,Bojack,Zarbon,Dodoria,Recoome,Barta,Jeece,Guldo,C-13,C-19,Kibito,Chaozu,Yajirobé,Garlic Jr,Paragus,Cabba,Caulifla,Kale,Hit,Toppo,Dyspo,Vados,Champa"),
+ cats:[{t:"L'univers 11 au Tournoi du pouvoir",l:L("Jiren,Toppo,Dyspo,Kahseral,Cocotte,Tupper,Zoiray,Vuon,Kettol,Kunshi")},
+  {t:"Les sbires de Freezer",l:L("Zarbon,Dodoria,Kiwi,Appule,Ginyu,Recoome,Barta,Jeece,Guldo,Sorbet,Tagoma,Shisami")}]},
+ds:{imp:[["Daki","Gyutaro","Le frère et la sœur démons"],["Muichiro Tokito","Yuichiro Tokito","Les jumeaux Tokito"],["Kokushibo","Yoriichi","Les frères Tsugikuni"],["Sabito","Makomo","Les élèves d'Urokodaki"],["Kanae Kocho","Shinobu Kocho","Les sœurs Kocho"],["Sanemi","Genya","Les frères Shinazugawa"],["Enmu","Rui","Les Lunes inférieures"],["Kaigaku","Zenitsu","Les élèves de Jigoro"]],
+ auc:L("Sabito,Makomo,Kanae Kocho,Yoriichi,Kaigaku,Nakime,Susamaru,Yahaba,Kyogai,Jigoro Kuwajima,Haganezuka,Murata,Aoi Kanzaki,Yushiro,Kagaya Ubuyashiki,Kiriya Ubuyashiki,Rokuro,Mukago,Wakuraba,Kamanue,Kotetsu,Goto"),
+ cats:[{t:"Les démons de second plan",l:L("Susamaru,Yahaba,Kyogai,Démon aux mains,Kamanue,Rokuro,Wakuraba,Mukago,Enmu,Rui,Nakime")},
+  {t:"Les seconds rôles du camp des pourfendeurs",l:L("Murata,Aoi Kanzaki,Kiyo,Sumi,Naho,Goto,Haganezuka,Kotetsu,Sabito,Makomo,Kanae Kocho,Jigoro Kuwajima")}]},
+jjk:{imp:[["Mai Zen'in","Maki Zen'in","Les jumelles Zen'in"],["Jogo","Hanami","Les fléaux de catastrophe"],["Choso","Eso","Les frères Peintures de mort"],["Satoru Gojo","Suguru Geto","Les deux plus forts du lycée"],["Mei Mei","Ui Ui","Le frère et la sœur exorcistes"],["Naoya Zen'in","Naobito Zen'in","Les chefs du clan Zen'in"],["Aoi Todo","Yuji Itadori","Les meilleurs amis selon Todo"]],
+ auc:L("Ui Ui,Naobito,Ogi Zen'in,Eso,Kechizu,Dagon,Higuruma,Kashimo,Ishigori,Takako Uro,Yorozu,Junpei,Kirara,Rika,Miguel,Utahime,Gakuganji,Ijichi,Yaga,Momo Nishimiya,Arata Nitta,Takaba"),
+ cats:[{t:"Les joueurs du Jeu d'extermination",l:L("Hiromi Higuruma,Hajime Kashimo,Ryu Ishigori,Takako Uro,Reggie Star,Hana Kurusu,Charles Bernard,Yorozu,Kurourushi,Remi,Fumihiko Takaba,Kinji Hakari")},
+  {t:"Le clan Zen'in",l:L("Naobito,Naoya,Ogi,Jinichi,Maki,Mai,Toji,Megumi")}]},
+mha:{imp:[["Mirio Togata","Tamaki Amajiki","Les Big Three"],["Present Mic","Eraser Head","Les profs amis d'enfance"],["Shinso","Monoma","Les rivaux venus d'autres classes"],["Dabi","Endeavor","Les maîtres des flammes"],["Overhaul","Chronostasis","Les Huit Préceptes de la Mort"],["Mt. Lady","Midnight","Les héroïnes pros"],["Twice","Mr. Compress","La Ligue des super-vilains"]],
+ auc:L("Overhaul,Chronostasis,Mr. Compress,Spinner,Magne,Muscular,Moonfish,Kurogiri,Gentle Criminal,La Brava,Lady Nagant,Re-Destro,Monoma,Kendo,Tetsutetsu,Nejire Hado,Tamaki,Fat Gum,Ryukyu,Edgeshot,Gang Orca,Rock Lock,Star and Stripe,Nana Shimura"),
+ cats:[{t:"La classe 1-B",l:L("Neito Monoma,Itsuka Kendo,Tetsutetsu,Ibara Shiozaki,Pony Tsunotori,Yosetsu Awase,Juzo Honenuki,Kinoko Komori,Reiko Yanagi,Setsuna Tokage,Kosei Tsuburaba,Hiryu Rin,Jurota Shishida,Kojiro Bondo,Nirengeki Shoda,Togaru Kamakiri,Manga Fukidashi,Sen Kaibara,Shihai Kuroiro,Yui Kodai")},
+  {t:"Les Huit Préceptes de la Mort",l:L("Overhaul,Chronostasis,Mimic,Rappa,Tengai,Nemoto,Tabe,Sakaki,Hojo,Setsuno")}]},
+snk:{imp:[["Reiner","Bertolt","Les infiltrés de Mahr"],["Marco Bott","Jean Kirschtein","La 104e brigade"],["Porco Galliard","Marcel Galliard","Les frères Galliard"],["Grisha Jäger","Zeke","Les Jäger de Mahr"],["Historia Reiss","Frieda Reiss","Les sœurs Reiss"],["Kenny Ackerman","Livaï","Les Ackerman"],["Petra Ral","Oluo Bozado","L'escouade Livaï"],["Falco","Gabi","Les candidats guerriers"]],
+ auc:L("Marco Bott,Petra Ral,Oluo Bozado,Gunther Schultz,Erd Jinn,Moblit,Mike Zacharias,Nanaba,Dot Pixis,Darius Zackly,Rod Reiss,Frieda Reiss,Marcel Galliard,Lara Tybur,Willy Tybur,Theo Magath,Colt Grice,Udo,Zofia,Carla Jäger,Dina Fritz,Kiyomi Azumabito,Hitch,Marlo,Nile Dawk"),
+ cats:[{t:"La première escouade Livaï",l:L("Livaï,Petra Ral,Oluo Bozado,Gunther Schultz,Erd Jinn,Eren Jäger")},
+  {t:"La 104e brigade d'entraînement",l:L("Eren,Mikasa,Armin,Jean,Connie,Sasha,Historia,Ymir,Reiner,Bertolt,Annie,Marco Bott,Thomas Wagner,Mina Carolina,Franz,Hannah,Samuel,Daz")},
+  {t:"Le sang royal (Reiss, Fritz, Tybur)",l:L("Rod Reiss,Frieda Reiss,Uri Reiss,Historia Reiss,Willy Tybur,Lara Tybur,Ymir Fritz,Karl Fritz,Dina Fritz,Zeke")}]},
+hxh:{imp:[["Kirua","Alluka","Les enfants Zoldik"],["Feitan","Phinks","Les araignées de la Brigade"],["Shaiapouf","Menthuthuyoupi","Les gardes royaux de Meruem"],["Knuckle","Shoot","Les disciples de Morel"],["Wing","Biscuit","Les maîtres de Nen"],["Ging","Kite","Les chasseurs mentors"],["Netero","Zeno","Les vieux maîtres légendaires"],["Pariston","Cheadle","Le Zodiaque des Hunters"]],
+ auc:L("Alluka,Kalluto,Milluki,Kikyo,Shalnark,Kortopi,Bonolenov,Franklin,Shizuku,Pakunoda,Knuckle,Shoot,Morel,Knov,Palm,Ikalgo,Meleoron,Welfin,Pariston,Cheadle,Mizaistom,Gotoh,Canary,Tsubone,Komugi,Pokkle"),
+ cats:[{t:"Le Zodiaque de l'association",l:L("Cheadle,Pariston,Mizaistom,Kanzai,Pyon,Botobai,Geru,Saccho,Gel,Saiyu,Cluck,Ging")},
+  {t:"L'examen de Hunter de Gon",l:L("Gon,Kirua,Kurapika,Léorio,Hisoka,Illumi,Tompa,Pokkle,Hanzo,Bodoro,Ponzu,Satotz,Menchi,Buhara,Lippo,Netero")}]},
+bl:{imp:[["Ulquiorra","Grimmjow","Les Espada"],["Byakuya","Rukia","Les Kuchiki"],["Gin Ichimaru","Kaname Tosen","Les capitaines traîtres"],["Ukitake","Kyoraku","Les vieux amis capitaines"],["Kisuke Urahara","Mayuri Kurotsuchi","Les savants du Gotei 13"],["Yoruichi","Soi Fon","Les forces spéciales"],["Ikkaku","Yumichika","La 11e division"],["Uryu Ishida","Ryuken Ishida","Les Quincy Ishida"]],
+ auc:L("Ikkaku,Yumichika,Yachiru,Rangiku,Momo Hinamori,Izuru Kira,Shuhei Hisagi,Nanao,Isane,Hanataro,Nemu,Omaeda,Iba,Kaien Shiba,Ganju,Kukaku,Szayel Aporro,Aaroniero,Zommari,Nnoitra,Yammy,Baraggan,Harribel,Wonderweiss,Ryuken,Haschwalth,Bazz-B,Bambietta"),
+ cats:[{t:"Les vice-capitaines du Gotei 13",l:L("Sasakibe,Omaeda,Izuru Kira,Isane Kotetsu,Momo Hinamori,Renji,Iba,Nanao Ise,Shuhei Hisagi,Rangiku,Yachiru,Nemu,Kaien Shiba")},
+  {t:"Les Sternritter de Yhwach",l:L("Haschwalth,Bazz-B,As Nodt,Bambietta,Candice,Liltotto,Meninas,Giselle,Askin Nakk Le Vaar,Gremmy,Mask De Masculine,Lille Barro,Pernida,Gerard Valkyrie,Quilge Opie,Cang Du")}]}
+};
+/* Vrai ou faux, très difficile : 5e valeur 'x' */
+VF.push(
+['op',"Brook a mangé le fruit Yomi Yomi.",1,"C'est ce fruit qui a ramené son âme dans son corps après sa mort.",'x'],
+['op',"Après Alabasta, la prime de Luffy passe à 100 millions de berrys.",1,"Elle était de 30 millions après Arlong.",'x'],
+['op',"Le Vogue Merry a été construit par Usopp.",0,"Il a été conçu par Merry, le majordome de Kaya, qui l'a offert à l'équipage.",'x'],
+['op',"Zoro possède le Haki des rois.",1,"Il le révèle à Onigashima, contre Kaido.",'x'],
+['op',"Dans Baroque Works, Robin s'appelait Miss Valentine.",0,"Elle était Miss All Sunday, la partenaire de Crocodile.",'x'],
+['op',"Le fruit de Kaido le transforme en dragon.",1,"C'est l'Uo Uo, modèle Seiryu : un dragon azur.",'x'],
+['op',"Jinbe faisait partie des grands corsaires.",1,"Il a renoncé à son titre pour défendre Barbe Blanche.",'x'],
+['op',"Pell et Chaka sont des gardes du royaume de Drum.",0,"Ce sont les gardes royaux d'Alabasta.",'x'],
+['na',"Le nom de famille de Kurenai est Yuhi.",1,"Kurenai Yuhi, la sensei de l'équipe 8.",'x'],
+['na',"Haku maîtrise une technique héréditaire de glace.",1,"Le Hyôton, qui a valu à son clan d'être persécuté.",'x'],
+['na',"Sasori a été vaincu par Kankuro.",0,"Il a été vaincu par Sakura et sa grand-mère Chiyo.",'x'],
+['na',"Asuma a été tué par Hidan.",1,"Shikamaru le vengera ensuite.",'x'],
+['na',"Minato était surnommé l'Éclair jaune de Konoha.",1,"Grâce à sa technique du Dieu du tonnerre volant (Hiraishin).",'x'],
+['na',"Danzo avait des Sharingan greffés sur son bras droit.",1,"Il cachait aussi l'œil de Shisui sous ses bandages.",'x'],
+['na',"Kidomaru est un ninja de Suna.",0,"Il fait partie des Quatre d'Oto, au service d'Orochimaru.",'x'],
+['db',"La mère de Goku s'appelle Gine.",1,"Elle apparaît dans Dragon Ball Super et dans Dragon Ball Minus.",'x'],
+['db',"Yamcha a été tué par Nappa.",0,"Il a été tué par un Saibaiman qui s'est fait exploser sur lui.",'x'],
+['db',"Jackie Chun a battu Goku en finale de son premier championnat du monde.",1,"Jackie Chun, c'était Tortue Géniale déguisé.",'x'],
+['db',"Cell a absorbé C-16.",0,"Il a absorbé C-17 et C-18. C-16, lui, a été détruit.",'x'],
+['db',"Les boucles d'oreilles Potara appartiennent aux Kaio Shin.",1,"Deux personnes qui les portent fusionnent.",'x'],
+['db',"Hit est un tueur à gages de l'univers 7.",0,"Hit vient de l'univers 6.",'x'],
+['db',"Le Kaio du Nord vit avec un singe nommé Bubbles.",1,"Et avec un criquet, Gregory.",'x'],
+['ds',"Tanjiro a d'abord appris le souffle de l'eau.",1,"Auprès d'Urokodaki, avant la danse du dieu du feu.",'x'],
+['ds',"Kokushibo est le frère jumeau de Yoriichi.",1,"Son nom humain était Michikatsu Tsugikuni.",'x'],
+['ds',"Doma a tué les deux sœurs Kocho.",1,"Kanae d'abord, puis Shinobu, qui l'avait empoisonné de l'intérieur.",'x'],
+['ds',"Kaigaku, l'ancien camarade de Zenitsu, est devenu un démon.",1,"Il remplace Gyutaro comme Lune supérieure n°6.",'x'],
+['ds',"Le messager de Zenitsu est un moineau, pas un corbeau.",1,"Il s'appelle Chuntaro.",'x'],
+['ds',"Giyu Tomioka a réussi l'épreuve finale grâce à son seul talent.",0,"Sabito l'a sauvé, et Giyu ne se sent pas digne d'être pilier.",'x'],
+['jjk',"Toji est né dans le clan Zen'in.",1,"Il a pris le nom Fushiguro en se mariant.",'x'],
+['jjk',"Nobara Kugisaki a grandi à Tokyo.",0,"Elle vient de la campagne et est montée à Tokyo pour y échapper.",'x'],
+['jjk',"Mahoraga est le shikigami le plus puissant des Dix Ombres.",1,"Personne ne l'avait jamais dompté.",'x'],
+['jjk',"Junpei Yoshino a été transformé par Mahito.",1,"Mahito a métamorphosé son âme sous les yeux de Yuji.",'x'],
+['jjk',"Yuta Okkotsu était hanté par son amie d'enfance, Rika.",1,"Rika Orimoto est devenue un fléau après sa mort.",'x'],
+['jjk',"La technique d'Aoi Todo s'appelle Boogie Woogie.",1,"Il échange des places en frappant dans ses mains.",'x'],
+['jjk',"Toji Fushiguro a tué Gojo quand ils se sont battus au lycée.",0,"Toji a failli le tuer, mais Gojo a survécu et l'a vaincu.",'x'],
+['mha',"Eri peut remonter le temps d'un corps.",1,"Son Alter, Rembobinage, a rendu son Alter à Mirio.",'x'],
+['mha',"All Might est le 8e détenteur du One For All.",1,"Deku en est le 9e.",'x'],
+['mha',"Le vrai nom de Twice est Jin Bubaigawara.",1,"Il crée des doubles de ce qu'il connaît.",'x'],
+['mha',"Hawks a infiltré la Ligue des super-vilains comme agent double.",1,"Pour la Commission de sécurité publique.",'x'],
+['mha',"Gran Torino a transmis le One For All à All Might.",0,"C'est Nana Shimura, la 7e détentrice. Gran Torino était son ami.",'x'],
+['mha',"Shinso était d'abord en filière générale.",1,"Il a été transféré dans le cursus héroïque grâce au festival sportif.",'x'],
+['mha',"Momo Yaoyorozu crée des objets à partir de ses lipides.",1,"Elle doit connaître la structure de l'objet.",'x'],
+['snk',"Livaï a été élevé un temps par Kenny Ackerman.",1,"Kenny l'a recueilli enfant dans la ville souterraine.",'x'],
+['snk',"Ymir, l'amie d'Historia, a dévoré Marcel Galliard.",1,"C'est ainsi qu'elle a obtenu le Titan Mâchoire.",'x'],
+['snk',"Sasha Braus est tuée par Gabi.",1,"Gabi lui tire dessus dans le dirigeable, après le raid sur Mahr.",'x'],
+['snk',"Erwin Smith a succédé à Keith Shadis à la tête du bataillon.",1,"Shadis est ensuite devenu instructeur des recrues.",'x'],
+['snk',"Le Titan Féminin appartient à Pieck.",0,"C'est Annie Leonhart. Pieck détient le Titan Charrette.",'x'],
+['snk',"Grisha Jäger a pris le Titan Originel à Frieda Reiss.",1,"Il l'a ensuite transmis à Eren.",'x'],
+['hxh',"Kurapika est le dernier survivant du clan Kurta.",1,"Son clan a été massacré par la Brigade fantôme.",'x'],
+['hxh',"Kirua est de type Transformation.",1,"Il transforme son aura en électricité.",'x'],
+['hxh',"Gon est de type Émission.",0,"Gon est de type Renforcement.",'x'],
+['hxh',"Hisoka était un vrai membre loyal de la Brigade fantôme.",0,"Son tatouage était faux : il voulait juste affronter Chrollo.",'x'],
+['hxh',"Komugi, la championne de Gungi, est aveugle.",1,"Meruem devient obsédé par elle.",'x'],
+['hxh',"Netero portait une bombe dans son corps, la Rose miniature.",1,"Elle explose à sa mort, face à Meruem.",'x'],
+['bl',"Le bankai d'Ichigo s'appelle Tensa Zangetsu.",1,"Il l'a obtenu en trois jours avec l'aide d'Urahara.",'x'],
+['bl',"Ulquiorra est l'Espada numéro 4.",1,"Il est le seul à avoir une seconde forme libérée.",'x'],
+['bl',"Kenpachi Zaraki connaît le nom de son sabre depuis toujours.",0,"Il n'apprend le nom de Nozarashi que pendant la guerre contre les Quincy.",'x'],
+['bl',"Isshin Kurosaki a été capitaine du Gotei 13.",1,"Capitaine de la 10e division, sous le nom d'Isshin Shiba.",'x'],
+['bl',"Le bankai de Byakuya s'appelle Senbonzakura Kageyoshi.",1,"Des milliers de lames comme des pétales de cerisier.",'x'],
+['bl',"Gin Ichimaru était loyal à Aizen jusqu'au bout.",0,"Il voulait le tuer pour venger Rangiku.",'x']
+);
+/* Qui suis-je, niveau Impossible : persos très secondaires en plus */
+QSJ.push(
+['ds','Sabito',["J'ai été formé par un vieil homme masqué.","Je porte un masque de renard avec une cicatrice.","Je suis mort pendant l'épreuve finale, face au démon aux mains.","J'ai entraîné Tanjiro près d'un rocher, avec Makomo."],'i'],
+['ds','Kaigaku',["J'étais l'élève de Jigoro Kuwajima.","Je méprisais mon camarade peureux.","Je n'ai jamais su faire la première technique du souffle de la foudre.","Je suis devenu la Lune supérieure n°6."],'i'],
+['jjk','Junpei|Junpei Yoshino',["J'étais harcelé au lycée.","J'adore les films d'horreur.","Ma mère a été tuée par un doigt de Sukuna posé chez moi.","Mahito m'a manipulé, puis transformé."],'i'],
+['jjk','Choso',["Je suis né d'une Peinture de mort.","Je manipule mon propre sang.","Kenjaku est un peu mon père.","Je me considère comme le grand frère de Yuji."],'i'],
+['mha','Eri',["J'ai été enfermée par les Huit Préceptes.","J'ai une petite corne sur le front.","Mon Alter remonte le temps des corps.","Mirio m'a sauvée."],'i'],
+['mha','Fat Gum|Taishiro Toyomitsu',["Je suis un héros du Kansai.","J'absorbe les coups avec ma graisse.","J'ai pris Kirishima en stage.","Je fonds quand je libère l'énergie que j'ai encaissée."],'i'],
+['snk','Marco|Marco Bott',["J'étais dans la 104e brigade.","Je voulais rejoindre les Brigades spéciales pour servir le roi.","J'avais des taches de rousseur.","Reiner, Bertolt et Annie m'ont laissé me faire dévorer."],'i'],
+['snk','Petra|Petra Ral',["J'avais écrit à mon père que je voulais tout donner à mon capitaine.","J'étais dans l'escouade spéciale de Livaï.","J'ai surveillé Eren dans le vieux château.","Le Titan Féminin m'a écrasée contre un arbre."],'i'],
+['hxh','Komugi',["Je suis aveugle.","Je viens d'un pays pauvre, l'Est Gorteau.","Je suis championne du monde de Gungi.","Le roi des fourmis-chimères est fasciné par moi."],'i'],
+['hxh','Pokkle',["J'ai réussi l'examen de Hunter la même année que Gon.","Je me bats à l'arc.","J'étudiais les bêtes rares.","J'ai fini dévoré par les fourmis-chimères."],'i'],
+['bl','Kaien|Kaien Shiba',["J'étais vice-capitaine de la 13e division.","Je ressemble trait pour trait à Ichigo.","Un Hollow, Metastacia, a pris possession de mon corps.","Rukia m'a transpercé pour me libérer."],'i'],
+['bl','Hanataro|Hanataro Yamada',["Je suis le 7e siège de la 4e division.","Je soigne les blessés et je nettoie les égouts.","Je suis très timide.","J'ai aidé Ichigo à sauver Rukia."],'i']
+);
+const hardCats=()=>S.animes.filter(a=>HARD[a]).flatMap(a=>HARD[a].cats.map(c=>({...c,a,x:1})));
+const hardPair=()=>{const a=rnd(S.animes.filter(a=>HARD[a])),p=rnd(HARD[a].imp);return {t:p[2],a,l:[p[0],p[1]],x:1}};
+const vfPool=x=>VF.filter(q=>S.animes.includes(q[0])&&(q[4]=='x')==!!x);
+/* Sélecteur Normal / Très difficile, le même dans tous les jeux */
+const hardRow=(on,attrs,note)=>`<p class="lab">Difficulté</p><div class="row"><button class="chip" ${attrs} data-v="0" aria-pressed="${!on}">Normal</button><button class="chip" ${attrs} data-v="1" aria-pressed="${!!on}">Très difficile</button></div>${on&&note?`<p class="small">${note}</p>`:''}`;
+const HN={imp:"Deux persos presque jumeaux (frères, même équipe, même rôle). Bluff garanti.",enc:"Persos secondaires et méconnus : il faut connaître l'animé par cœur.",chr:"Catégories pointues : sous-groupes, seconds rôles, listes complètes.",vf:"Des questions de vrais fans, sur des détails de l'histoire."};
+
 /* ---------- État ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}}};
 const S={screen:'home',players:store.get('players',['Hugo','Joueur 2','Joueur 3']),animes:store.get('animes2',Object.keys(ANIME)),scores:{},g:{}};
@@ -575,10 +705,11 @@ function impSetup(){const g=S.g;return `${top('Imposteur')}<main class="band"><d
 <div class="panel"><h2>Comment on joue</h2><p>Chacun regarde son perso en secret. Tous ont le même, sauf l'imposteur qui a un perso proche (même catégorie) ou rien du tout. Chacun dit un mot sur son perso, puis on vote.</p>
 <p class="lab">Nombre d'imposteurs</p><div class="row">${[1,2,3].map(n=>`<button class="chip" data-a="set" data-k="nImp" data-v="${n}" aria-pressed="${g.nImp==n}" ${n>=S.players.length-1?'disabled':''}>${n}</button>`).join('')}</div>
 <p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="set" data-k="mode" data-v="close" aria-pressed="${g.mode=='close'}">Un perso proche</button><button class="chip" data-a="set" data-k="mode" data-v="none" aria-pressed="${g.mode=='none'}">Juste la catégorie</button></div>
+${hardRow(g.x,'data-a="set" data-k="x"',HN.imp)}
 <p class="lab">Temps de discussion</p><div class="row">${[0,120,180,300].map(n=>`<button class="chip" data-a="set" data-k="talk" data-v="${n}" aria-pressed="${g.talk==n}">${n?n/60+' min':'Sans chrono'}</button>`).join('')}</div>
 </div>${S.players.length<3?'<p class="bad"><b>Il faut au moins 3 joueurs.</b> Ajoute-les depuis l\'accueil.</p>':''}
 <button class="pri" data-a="impStart" ${S.players.length<3?'disabled':''}>Distribuer les persos</button></div></main>`}
-function impDeal(){const g=S.g,cs=cats(1).filter(c=>c.l.length>=2),c=rnd(cs),[a,b]=shuffle(c.l);const imps=shuffle(S.players.map((_,i)=>i)).slice(0,g.nImp);Object.assign(g,{cat:c,civ:a,imp:b,imps,turn:0,shown:false,first:rnd(S.players)});S.screen='impReveal'}
+function impDeal(){const g=S.g,cs=cats(1).filter(c=>c.l.length>=2),c=g.x?hardPair():rnd(cs),[a,b]=shuffle(c.l);const imps=shuffle(S.players.map((_,i)=>i)).slice(0,g.nImp);Object.assign(g,{cat:c,civ:a,imp:b,imps,turn:0,shown:false,first:rnd(S.players)});S.screen='impReveal'}
 function impReveal(){const g=S.g,p=S.players[g.turn],isImp=g.imps.includes(g.turn);
 const inner=!g.shown?`<p>Passe le téléphone à</p><div class="big">${esc(p)}</div><p class="small">Les autres, regardez ailleurs.</p><p><button class="pri" data-a="impShow">Voir mon perso</button></p>`
 :`<p>${esc(p)}, ton perso est</p>${isImp&&g.mode=='none'?`<div class="big bad">Imposteur</div><p>Catégorie : <b>${esc(g.cat.t)}</b> (${animeName(g.cat.a)})</p>`:`<div class="big">${esc(isImp?g.imp:g.civ)}</div><p><span class="tag">${animeName(g.cat.a)}</span></p>`}<p><button class="ink" data-a="impNext">${g.turn<S.players.length-1?'Cacher et passer':'Cacher et commencer'}</button></p>`;
@@ -588,7 +719,7 @@ function impTalk(){const g=S.g;return `${top('Imposteur')}<main class="band"><di
 <button class="pri" data-a="impEnd">Révéler l'imposteur</button></div></main>`}
 function impResult(){const g=S.g;return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><div class="card">
 <p>${g.imps.length>1?'Les imposteurs étaient':"L'imposteur était"}</p><div class="big bad">${g.imps.map(i=>esc(S.players[i])).join(' et ')}</div>
-<p style="margin-top:14px">Perso des autres : <b>${esc(g.civ)}</b>${g.mode=='close'?` · Perso de l'imposteur : <b>${esc(g.imp)}</b>`:''}</p><p class="small">${esc(g.cat.t)} · ${animeName(g.cat.a)}</p></div>
+<p style="margin-top:14px">Perso des autres : <b>${esc(g.civ)}</b>${g.mode=='close'?` · Perso de l'imposteur : <b>${esc(g.imp)}</b>`:''}</p><p class="small">${esc(g.cat.t)} · ${animeName(g.cat.a)}${g.x?' · Très difficile':''}</p></div>
 <div class="panel"><h3>Qui gagne ?</h3><div class="row"><button class="chip" data-a="impWin" data-v="civ">L'imposteur a été démasqué</button><button class="chip" data-a="impWin" data-v="imp">L'imposteur s'en sort</button></div><p class="small">Démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur.</p></div>
 ${scoreboard()}${T?(g.scored?tBtn():''):'<button class="pri" data-a="impStart">Nouvelle manche</button>'}</div></main>`}
 
@@ -614,7 +745,8 @@ function encSetup(){const g=S.g;const opts=S.animes;return `${top('Enchères')}<
 <div class="panel"><h2>Sur un téléphone</h2><p>Deux équipes, le même budget. Dix persos du même animé passent un par un. Les équipes surenchérissent, celle qui remporte un perso paie son prix. Plus d'argent, plus d'achat. À la fin, on compare les deux équipes.</p></div>
 <div class="panel"><p class="lab" style="margin-top:0">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc(g.names[0])}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc(g.names[1])}" aria-label="Équipe 2"></div>
 <p class="lab">Budget de chaque équipe</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
-<p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div></div>
+<p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div>
+${hardRow(g.x,'data-a="set" data-k="x"',HN.enc)}</div>
 <button class="pri" data-a="encGo">Lancer la vente aux enchères</button>${scoreboard()}</div></main>`}
 const roster=r=>`<div class="roster" aria-label="Persos achetés">${r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small empty">Aucun perso pour l\'instant</span>'}</div>`;
 function encPlay(){const g=S.g,c=g.chars[g.i];const can=(t,inc)=>g.teams[t].m>=g.price+inc&&g.lead!==t;
@@ -635,26 +767,27 @@ ${g.unsold.length?`<p class="small">Invendus : ${g.unsold.map(esc).join(', ')}</
 ${scoreboard()}<button class="pri" data-a="encAgain">Nouvelle vente</button></div></main>`}
 
 /* --- Chrono --- */
-function chrSetup(){const g=S.g;if(!g.cat)g.cat=rnd(cats());const c=g.cat,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';return `${top('Chrono 1 minute')}<main class="band"><div class="wrap stack">
+const chrPool=()=>S.g.x?hardCats():cats();
+function chrSetup(){const g=S.g;if(!g.cat||!!g.cat.x!=!!g.x){g.cat=rnd(chrPool());g.best=[]}const c=g.cat,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';return `${top('Chrono 1 minute')}<main class="band"><div class="wrap stack">
 <div class="card"><p>Au tour de</p><div class="big">${esc(p)}</div><p style="margin-top:12px"><span class="tag">${animeName(c.a)}</span></p><h2 style="margin-top:6px">${esc(c.t)}</h2><p><button class="ghost" data-a="chrNew">Autre catégorie</button></p></div>
-<div class="panel"><p class="lab" style="margin-top:0">Choisir une catégorie précise</p><select id="catSel"><option value="">Au hasard</option>${cats().map((x,i)=>`<option value="${i}" ${x.t==c.t&&x.a==c.a?'selected':''}>${animeName(x.a)} · ${esc(x.t)}</option>`).join('')}</select><p class="small">Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.</p></div>
+<div class="panel">${hardRow(g.x,'data-a="set" data-k="x"',HN.chr)}<p class="lab">Choisir une catégorie précise</p><select id="catSel" aria-label="Catégorie"><option value="">Au hasard</option>${chrPool().map((x,i)=>`<option value="${i}" ${x.t==c.t&&x.a==c.a?'selected':''}>${animeName(x.a)} · ${esc(x.t)}</option>`).join('')}</select><p class="small">Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.</p></div>
 <button class="pri" data-a="chrGo">Lancer les 60 secondes</button>${g.best.length?`<div class="panel"><h3>Résultats sur cette catégorie</h3><div class="score">${g.best.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div></div>`:''}</div></main>`}
 function chrResult(){const g=S.g,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';if(!g.scored){g.scored=1;g.best.push([p,g.n]);pts(p,g.n);rec('Chrono 1 minute',p,g.n+' noms · '+g.cat.t);if(g.n)confetti()}
 return `${top('Chrono 1 minute')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${esc(p)}</p><div class="big">${g.n} nom${g.n>1?'s':''}</div><p class="small">${esc(g.cat.t)}</p></div>
 ${missedList()}${T&&g.turn>=S.players.length-1?tBtn():`<div class="row"><button class="pri" data-a="chrNext">Joueur suivant, même catégorie</button><button data-a="chrNew2">Nouvelle catégorie</button></div>`}${scoreboard()}</div></main>`}
 
 /* --- Vrai ou faux --- */
-function vfDeal(){const g=S.g;g.qs=shuffle(VF.filter(q=>S.animes.includes(q[0]))).slice(0,10);g.i=0;g.ans=null;g.ok=0;g.turn=0}
-function vfPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Vrai ou faux')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${scoreboard()}${T?tBtn():'<button class="pri" data-a="vfAgain">Nouvelle série</button>'}</div></main>`;
+function vfDeal(){const g=S.g;g.qs=shuffle(vfPool(g.x)).slice(0,10);g.i=0;g.ans=null;g.ok=0;g.turn=0}
+function vfPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Vrai ou faux')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${T?'':`<div class="panel">${hardRow(g.x,'data-a="vfX"',HN.vf)}</div>`}${scoreboard()}${T?tBtn():'<button class="pri" data-a="vfAgain">Nouvelle série</button>'}</div></main>`;
 const q=g.qs[g.i],p=S.players.length?S.players[g.turn%S.players.length]:'';
-return `${top('Vrai ou faux')}<main class="band"><div class="wrap stack"><p class="small">Question ${g.i+1} sur ${g.qs.length}${p?` · au tour de <b>${esc(p)}</b>`:''}</p>
+return `${top('Vrai ou faux')}<main class="band"><div class="wrap stack">${g.i==0&&g.ans==null&&!T?`<div class="panel">${hardRow(g.x,'data-a="vfX"',HN.vf)}</div>`:''}<p class="small">Question ${g.i+1} sur ${g.qs.length}${p?` · au tour de <b>${esc(p)}</b>`:''}${g.x?' · Très difficile':''}</p>
 <div class="card"><span class="tag">${animeName(q[0])}</span><div class="big" style="font-size:clamp(24px,6vw,36px);margin-top:12px">${esc(q[1])}</div></div>
 ${g.ans==null?`<div class="vf"><button class="t" data-a="vf" data-v="1">Vrai</button><button class="f" data-a="vf" data-v="0">Faux</button></div>`
 :`<div class="panel"><h2 class="${g.ans==q[2]?'good':'bad'}">${g.ans==q[2]?'Bonne réponse':'Raté'}</h2><p>C'est <b>${q[2]?'vrai':'faux'}</b>. ${esc(q[3])}</p></div><button class="pri" data-a="vfNext">Question suivante</button>`}
 </div></main>`}
 
 /* --- Qui suis-je --- */
-const LV={f:{n:'Facile',d:"Persos principaux. Tu commences avec 2 indices et tu vois le nombre de lettres.",start:2,max:4,x:1,pool:'n'},m:{n:'Medium',d:"Persos principaux, 4 indices, du plus dur au plus facile.",start:1,max:4,x:1,pool:'n'},h:{n:'Hardcore',d:"Persos secondaires. Points doublés.",start:1,max:4,x:2,pool:'h'},i:{n:'Impossible',d:"Persos très secondaires, et seulement 3 indices : le plus facile n'est jamais donné. Points triplés.",start:1,max:3,x:3,pool:'i'}};
+const LV={f:{n:'Facile',d:"Persos principaux. Tu commences avec 2 indices et tu vois le nombre de lettres.",start:2,max:4,x:1,pool:'n'},m:{n:'Medium',d:"Persos principaux, 4 indices, du plus dur au plus facile.",start:1,max:4,x:1,pool:'n'},h:{n:'Hardcore',d:"Persos secondaires. Points doublés.",start:1,max:4,x:2,pool:'h'},i:{n:'Impossible',d:"Le mode très difficile. Persos très secondaires, et seulement 3 indices : le plus facile n'est jamais donné. Points triplés.",start:1,max:3,x:3,pool:'i'}};
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
 function guessOk(g,ans){const x=norm(g),xs=x.replace(/ /g,'');if(xs.length<2)return false;
@@ -719,9 +852,10 @@ function tSetup(){const g=S.g,P=S.players,okImp=P.length>=3;return `${top('Tourn
  <div class="panel"><h2>Mode tournoi</h2><p>Plusieurs jeux à la suite. Après chaque manche, le 1er gagne 5 points, le 2e 3 points, le 3e 2 points et les autres 1 point. Le meilleur total remporte le tournoi.</p></div>
  <div class="panel"><p class="lab" style="margin-top:0">Joueurs</p><div class="row">${P.map(p=>`<span class="chip">${av(p)} ${esc(p)}</span>`).join('')||'<span class="small">Ajoute des joueurs depuis l\'accueil.</span>'}</div>
  <p class="lab">Nombre de manches</p><div class="row">${[3,4,5,6].map(n=>`<button class="chip" data-a="set" data-k="tn" data-v="${n}" aria-pressed="${g.tn==n}">${n}</button>`).join('')}</div>
+ ${hardRow(g.x,'data-a="set" data-k="x"',"Toutes les manches passent en très difficile (Qui suis-je en Impossible).")}
  <p class="lab">Jeux du tournoi</p><div class="row">${Object.entries(TG).map(([k,n])=>`<button class="chip" data-a="tTog" data-k="${k}" aria-pressed="${g.tg.includes(k)}" ${k=='imp'&&!okImp?'disabled':''}>${n}</button>`).join('')}</div>${okImp?'':'<p class="small">L\'Imposteur demande au moins 3 joueurs.</p>'}</div>
  <button class="pri" data-a="tStart" ${P.length>=2&&g.tg.length?'':'disabled'}>${P.length>=2?'Lancer le tournoi':'Il faut au moins 2 joueurs'}</button></div></main>`}
-function tIntro(){const k=T.plan[T.i];return `${top('Tournoi')}<main class="band"><div class="wrap stack"><div class="card"><p>Manche ${T.i+1} sur ${T.plan.length}</p><div class="big">${TG[k]}</div><p>${TR[k]}</p><div class="dots">${T.plan.map((_,i)=>`<i class="${i<=T.i?'on':''}"></i>`).join('')}</div></div>
+function tIntro(){const k=T.plan[T.i];return `${top('Tournoi')}<main class="band"><div class="wrap stack"><div class="card"><p>Manche ${T.i+1} sur ${T.plan.length}</p><div class="big">${TG[k]}</div><p>${T.x&&k=='qsj'?TR.qsj.replace('Medium','Impossible'):TR[k]}${T.x?' <b>Très difficile.</b>':''}</p><div class="dots">${T.plan.map((_,i)=>`<i class="${i<=T.i?'on':''}"></i>`).join('')}</div></div>
  <button class="pri" data-a="tGo">C'est parti</button>${tTable()}</div></main>`}
 const tTable=()=>{const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]);return `<div class="panel"><h3>Classement du tournoi</h3><div class="score" style="margin-top:10px">${e.map(([n,v],i)=>`<div><span>${i+1}. ${av(n)} ${esc(n)}</span><span>${v} pts</span></div>`).join('')}</div></div>`};
 const tBtn=()=>`<button class="pri" data-a="tEndRound">${T.i+1>=T.plan.length?'Résultats du tournoi':'Fin de la manche'}</button>`;
@@ -731,10 +865,10 @@ function tStand(){const last=T.i+1>=T.plan.length,r=T.lastRound||[];return `${to
 function tFinal(){const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]),pod=e.slice(0,3);return `${top('Tournoi')}<main class="band"><div class="wrap stack"><div class="card"><p>Vainqueur du tournoi</p><div class="big">${esc(e[0][0])}</div>
  <div class="podium">${[1,0,2].filter(i=>pod[i]).map(i=>`<div class="pd p${i}">${av(pod[i][0])}<b>${esc(pod[i][0])}</b><span>${pod[i][1]} pts</span><i>${i+1}</i></div>`).join('')}</div></div>${tTable()}<button class="pri" data-a="tQuit">Terminer</button></div></main>`}
 function tLaunch(){const k=T.plan[T.i],P=S.players;T.snap={...S.scores};tSave();
- if(k=='vf'){S.g={};vfDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='vfPlay'}
- if(k=='qsj'){S.g={seen:[],start:0,lvl:'m',tcount:0};qsjDeal();S.screen='qsjPlay'}
- if(k=='chr'){S.g={turn:0,best:[]};S.screen='chrSetup'}
- if(k=='imp'){S.g={nImp:1,mode:'close',talk:120};impDeal();S.screen='impReveal'}}
+ if(k=='vf'){S.g={x:T.x};vfDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='vfPlay'}
+ if(k=='qsj'){S.g={seen:[],start:0,lvl:T.x?'i':'m',tcount:0};qsjDeal();S.screen='qsjPlay'}
+ if(k=='chr'){S.g={turn:0,best:[],x:T.x};S.screen='chrSetup'}
+ if(k=='imp'){S.g={nImp:1,mode:'close',talk:120,x:T.x};impDeal();S.screen='impReveal'}}
 function tScore(){const d=T.players.map(p=>[p,(S.scores[p]||0)-(T.snap[p]||0)]).sort((a,b)=>b[1]-a[1]);const pr=[5,3,2];let rank=0;
  T.lastRound=d.map(([n,v],i)=>{if(i>0&&v<d[i-1][1])rank=i;const p=v>0?(pr[rank]||1):0;T.pts[n]=(T.pts[n]||0)+p;return [n,v,p]});tSave()}
 
@@ -765,13 +899,13 @@ async function bJoin(code){bClose();B.role='guest';B.code=code;S.screen='blind';
 
 /* l'hôte garde la partie et envoie à chacun ce qu'il a le droit de voir */
 function hView(k){const h=H,rev=h.phase=='reveal'||h.phase=='end';const c=h.chars?h.chars[Math.min(h.round,h.chars.length-1)]:null;
- return {k,code:B.code,phase:h.phase,names:h.names,joined:h.joined,budget:h.budget,an:h.an,rounds:h.rounds,anime:h.anime,round:h.round,m:h.m,r:h.r,lost:h.lost,price:h.price,lastBy:h.lastBy,turn:h.turn,bids:h.bids,res:h.res,vote:h.vote,seer:h.seer,ch:(h.seer===k||rev)?c:null}}
+ return {k,x:h.x,code:B.code,phase:h.phase,names:h.names,joined:h.joined,budget:h.budget,an:h.an,rounds:h.rounds,anime:h.anime,round:h.round,m:h.m,r:h.r,lost:h.lost,price:h.price,lastBy:h.lastBy,turn:h.turn,bids:h.bids,res:h.res,vote:h.vote,seer:h.seer,ch:(h.seer===k||rev)?c:null}}
 function hPush(){B.view=hView(0);bSend({t:'state',v:hView(1)});draw()}
 function hMsg(d){if(d.t=='hello'){H.names[1]=String(d.name||'Adversaire').slice(0,18);H.joined=true;B.status='ok';return hPush()}if(d.t=='act')hAct(1,d)}
 function hNewRound(){const h=H;h.seer=h.round%2;h.turn=h.seer;h.price=0;h.lastBy=null;h.bids=[];h.res=null;h.phase='bid'}
 function hAct(k,d){const h=H;
  if(d.a=='set'&&k==0&&h.phase=='lobby'){h[d.key]=d.v}
- if(d.a=='start'&&k==0&&h.joined&&(h.phase=='lobby'||h.phase=='end')){h.anime=h.an=='rnd'?rnd(S.animes):h.an;h.chars=shuffle(AUC[h.anime]).slice(0,h.rounds);h.m=[h.budget,h.budget];h.r=[[],[]];h.round=0;h.vote=null;hNewRound()}
+ if(d.a=='start'&&k==0&&h.joined&&(h.phase=='lobby'||h.phase=='end')){h.anime=h.an=='rnd'?rnd(S.animes):h.an;h.chars=shuffle((h.x?HARD[h.anime].auc:AUC[h.anime])).slice(0,h.rounds);h.m=[h.budget,h.budget];h.r=[[],[]];h.round=0;h.vote=null;hNewRound()}
  if(d.a=='lobby'&&k==0){h.phase='lobby'}
  if(h.phase=='bid'&&h.turn===k){
   if(d.a=='raise'){const np=h.price+(+d.v);if(np<=h.m[k]&&+d.v>0){h.price=np;h.lastBy=k;h.bids.push([k,np]);h.turn=1-k}}
@@ -790,7 +924,8 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
   <div class="card"><p>Code de la partie</p><div class="big" style="letter-spacing:.12em">${esc(v.code)}</div><p class="small">${host?(v.joined?`<span class="good"><b>${ON} est connecté.</b></span>`:"L'autre joueur choisit « Rejoindre » et tape ce code."):`Connecté. ${esc(N[0])} règle la partie.`}</p></div>
   ${host?`<div class="panel"><p class="lab" style="margin-top:0">Budget de chaque joueur</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="bSet" data-key="budget" data-v="${n}" aria-pressed="${v.budget==n}">${M(n)}</button>`).join('')}</div>
   <p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="bSet" data-key="an" data-v="rnd" aria-pressed="${v.an=='rnd'}">Au hasard</button>${S.animes.map(a=>`<button class="chip" data-a="bSet" data-key="an" data-v="${a}" aria-pressed="${v.an==a}">${animeName(a)}</button>`).join('')}</div>
-  <p class="lab">Nombre de manches</p><div class="row">${[5,10].map(n=>`<button class="chip" data-a="bSet" data-key="rounds" data-v="${n}" aria-pressed="${v.rounds==n}">${n}</button>`).join('')}</div></div>
+  <p class="lab">Nombre de manches</p><div class="row">${[5,10].map(n=>`<button class="chip" data-a="bSet" data-key="rounds" data-v="${n}" aria-pressed="${v.rounds==n}">${n}</button>`).join('')}</div>
+  ${hardRow(v.x,'data-a="bSet" data-key="x"',HN.enc)}</div>
   <button class="pri" data-a="bStart" ${v.joined?'':'disabled'}>${v.joined?'Lancer la partie':"En attente de l'autre téléphone…"}</button>`:`<div class="panel"><p>Budget : <b>${M(v.budget)}</b> · ${v.rounds} manches · ${v.an=='rnd'?'animé au hasard':animeName(v.an)}</p></div>`}
   </div></main>`}
  const money=`<div class="teams"><div class="team"><h3>${MN} (toi)</h3><div class="money">${M(v.m[me])}</div><p class="small" style="margin:0">${v.r[me].length} perso${v.r[me].length>1?'s':''} acheté${v.r[me].length>1?'s':''}</p>${roster(v.r[me])}</div><div class="team b"><h3>${ON}</h3><div class="money">${M(v.m[op])}</div><p class="small" style="margin:0">${v.r[op].length} perso${v.r[op].length>1?'s':''} acheté${v.r[op].length>1?'s':''}</p>${roster(v.r[op])}</div></div>`;
@@ -818,7 +953,7 @@ let R=null;
 const OG={imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?'};
 function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''});R=null}
 const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";
-async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',nq:10},sc:{}};S.screen='room';rPush();
+async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',nq:10,x:0},sc:{}};S.screen='room';rPush();
  if(LOCAL){O.bc=new BroadcastChannel('smr-'+O.code);O.bc.onmessage=e=>{const d=e.data;if(!d.to&&d.from)rRecv(d.from,d)};O.status='ok';return}
  try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
  const start=()=>{O.peer=new Peer('soireemanga-r-'+O.code);O.peer.on('open',()=>{O.status='ok';draw()});
@@ -842,8 +977,8 @@ const rName=id=>(R.pl.find(p=>p.id==id)||{}).name||'?';
 const rPts=(id,v)=>{const n=rName(id);R.sc[n]=(R.sc[n]||0)+v};
 function rPush(){if(!R)return;for(const p of R.pl){const v=rView(p.id);if(p.id=='h')O.v=v;else if(p.on)oSendTo(p.id,{t:'state',v})}draw()}
 function rStart(){const g=R.game,ids=rOn().map(p=>p.id);
- if(g=='imp'){if(ids.length<3)return;const c=rnd(cats(1).filter(c=>c.l.length>=2)),[a,b]=shuffle(c.l);R.imp={ids,cat:c,civ:a,imp:b,imps:shuffle(ids).slice(0,Math.min(R.opt.nImp,ids.length-2)),first:rName(rnd(ids)),votes:{},res:null};R.phase='imp'}
- if(g=='vf'){const qs=shuffle(VF.filter(q=>S.animes.includes(q[0]))).slice(0,R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
+ if(g=='imp'){if(ids.length<3)return;const c=R.opt.x?hardPair():rnd(cats(1).filter(c=>c.l.length>=2)),[a,b]=shuffle(c.l);R.imp={ids,cat:c,civ:a,imp:b,imps:shuffle(ids).slice(0,Math.min(R.opt.nImp,ids.length-2)),first:rName(rnd(ids)),votes:{},res:null};R.phase='imp'}
+ if(g=='vf'){const qs=shuffle(vfPool(R.opt.x)).slice(0,R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
  if(g=='qsj'){const L=LV[R.opt.lvl],pool=QSJ.filter(q=>S.animes.includes(q[0])&&(q[3]||'n')==L.pool),prev=R.qsj&&R.qsj.q;R.qsj={q:rnd(pool.filter(q=>q!==prev))||rnd(pool),k:L.start,tried:{},log:[],found:null,n:(R.qsj?R.qsj.n:0)+1};R.phase='qsjG'}}
 function rImpResolve(){const m=R.imp,t={};for(const v of Object.values(m.votes))t[v]=(t[v]||0)+1;const mx=Math.max(0,...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx);
  const caught=top.length==1&&m.imps.includes(top[0]);m.res={t,top,caught};if(caught)m.ids.filter(i=>!m.imps.includes(i)).forEach(i=>rPts(i,1));else m.imps.forEach(i=>rPts(i,2));R.phase='impRes'}
@@ -888,6 +1023,7 @@ function room(){const t=top('Salon en ligne'),v=O.v;
   <div class="panel"><h3>Dans le salon (${v.nOn})</h3><div class="row" style="margin-top:10px">${v.pl.filter(p=>p.on).map(p=>`<span class="chip">${av(p.name)} ${esc(p.name)}</span>`).join('')}</div></div>
   ${H?`<div class="panel"><p class="lab" style="margin-top:0">Jeu</p><div class="row">${Object.entries(OG).map(([k,n])=>`<button class="chip" data-a="oA" data-x="game" data-v="${k}" aria-pressed="${v.game==k}">${n}</button>`).join('')}</div>
   ${v.game=='imp'?`<p class="lab">Imposteurs</p><div class="row">${[1,2].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nImp" data-v="${n}" aria-pressed="${v.opt.nImp==n}">${n}</button>`).join('')}</div><p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="close" aria-pressed="${v.opt.mode=='close'}">Un perso proche</button><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="none" aria-pressed="${v.opt.mode=='none'}">Juste la catégorie</button></div>`:''}
+  ${v.game=='imp'||v.game=='vf'?hardRow(v.opt.x,'data-a="oA" data-x="opt" data-k="x"',HN[v.game]):''}
   ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
   ${v.game=='qsj'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div>`:''}</div>
   <button class="pri" data-a="oA" data-x="start" ${v.nOn>=(v.game=='imp'?3:2)?'':'disabled'}>${v.nOn>=(v.game=='imp'?3:2)?'Lancer : '+OG[v.game]:`En attente de joueurs (${v.game=='imp'?3:2} minimum)…`}</button>`
@@ -971,7 +1107,7 @@ dShare(){const d=dState(),n=dayNum(today())-dayNum('2026-12-11')+1;const t=`Soir
 openT(){if(T&&!T.done){if(T.screen=='game')T.screen='tIntro';S.screen=T.screen||'tIntro'}else{S.g={tn:4,tg:['vf','qsj','chr'].concat(S.players.length>=3?['imp']:[])};S.screen='tSetup'}},
 tTog(d){const g=S.g;g.tg=g.tg.includes(d.k)?g.tg.filter(x=>x!=d.k):[...g.tg,d.k]},
 tStart(){const g=S.g;let plan=[];while(plan.length<g.tn)plan=plan.concat(shuffle(g.tg));plan=plan.slice(0,g.tn);for(let i=1;i<plan.length;i++)if(plan[i]==plan[i-1]){const j=plan.findIndex((x,k)=>k>i&&x!=plan[i]);if(j>0)[plan[i],plan[j]]=[plan[j],plan[i]]}
- T={players:S.players.slice(),plan,i:0,pts:{},done:false,screen:'tIntro'};tSave();S.screen='tIntro'},
+ T={players:S.players.slice(),plan,i:0,pts:{},done:false,screen:'tIntro',x:g.x?1:0};tSave();S.screen='tIntro'},
 tGo(){stopT();T.screen='game';tLaunch()},
 tEndRound(){stopT();tScore();T.screen='tStand';tSave();S.screen='tStand'},
 tNext(){T.i++;T.screen='tIntro';tSave();S.screen='tIntro'},
@@ -985,7 +1121,7 @@ impShow(){S.g.shown=true},
 impNext(){const g=S.g;g.shown=false;if(g.turn<S.players.length-1)g.turn++;else S.screen='impTalk'},
 impEnd(){stopT();S.screen='impResult'},
 impWin(d){const g=S.g;if(g.scored)return;g.scored=1;celebrate();rec('Imposteur',d.v=='civ'?'':g.imps.map(i=>S.players[i]).join(' et '),d.v=='civ'?"L'imposteur a été démasqué":"L'imposteur s'en sort");if(d.v=='civ')S.players.forEach((p,i)=>{if(!g.imps.includes(i))pts(p,1)});else g.imps.forEach(i=>pts(S.players[i],2))},
-encGo(){const g=S.g;g.names=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.names);g.anime=g.an=='rnd'?rnd(S.animes):g.an;g.chars=shuffle(AUC[g.anime]).slice(0,10);g.teams=g.names.map(n=>({n,m:g.budget,r:[]}));g.i=0;g.price=0;g.lead=null;g.hist=[];g.unsold=[];g.voted=0;S.screen='encPlay'},
+encGo(){const g=S.g;g.names=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.names);g.anime=g.an=='rnd'?rnd(S.animes):g.an;g.chars=shuffle((g.x?HARD[g.anime].auc:AUC[g.anime])).slice(0,10);g.teams=g.names.map(n=>({n,m:g.budget,r:[]}));g.i=0;g.price=0;g.lead=null;g.hist=[];g.unsold=[];g.voted=0;S.screen='encPlay'},
 raise(d){const g=S.g,t=+d.t,inc=+d.v;if(g.teams[t].m<g.price+inc||g.lead===t)return;g.hist.push([g.price,g.lead]);g.price+=inc;g.lead=t;beep(760,.08)},
 unbid(){const g=S.g,h=g.hist.pop();if(h)[g.price,g.lead]=h},
 sold(){const g=S.g,t=g.teams[g.lead];t.m-=g.price;t.r.push([g.chars[g.i],g.price]);sfx.gavel();stamp('Adjugé !');encNextChar()},
@@ -997,20 +1133,21 @@ minus(){S.g.n=Math.max(0,S.g.n-1)},
 hit(d){const g=S.g,i=+d.i,k=g.hit.indexOf(i);if(k<0){g.hit.push(i);g.n++;beep(990,.06);if(g.target&&g.n>=g.target)return finishChallenge()}else{g.hit.splice(k,1);g.n=Math.max(0,g.n-1)}},
 finish(){finishChallenge()},
 toggleList(){S.g.list=!S.g.list},
-chrNew(){S.g.cat=rnd(cats().filter(c=>c!==S.g.cat));S.g.best=[]},
+chrNew(){S.g.cat=rnd(chrPool().filter(c=>c.t!==S.g.cat.t))||S.g.cat;S.g.best=[]},
 chrGo(){S.screen='chrPlay';S.g.scored=0;startChallenge(60,0)},
 chrNext(){S.g.turn++;S.screen='chrSetup'},
-chrNew2(){S.g.turn++;S.g.cat=rnd(cats().filter(c=>c!==S.g.cat));S.g.best=[];S.screen='chrSetup'},
+chrNew2(){S.g.turn++;S.g.cat=rnd(chrPool().filter(c=>c.t!==S.g.cat.t))||S.g.cat;S.g.best=[];S.screen='chrSetup'},
 vf(d){const g=S.g,q=g.qs[g.i];g.ans=+d.v;if(g.ans==q[2]){g.ok++;sfx.ok();if(S.players.length){const p=S.players[g.turn%S.players.length];pts(p,1);g.pp=g.pp||{};g.pp[p]=(g.pp[p]||0)+1}}else beep(220,.25)},
 vfNext(){const g=S.g;g.i++;g.ans=null;g.turn++;if(g.i>=g.qs.length){const e=Object.entries(g.pp||{}).sort((a,b)=>b[1]-a[1]);rec('Vrai ou faux',e[0]?e[0][0]:'',g.ok+' / '+g.qs.length+' bonnes réponses');celebrate()}},
 vfAgain(){vfDeal()},
+vfX(d){S.g.x=+d.v;vfDeal()},
 qsjLvl(d){S.g.lvl=d.v;qsjDeal();S.screen='qsjPlay'},
 qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='oForm'){const v=$('#oIn').value.trim();if(v)oAct({a:'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
-document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=cats();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
+document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=chrPool();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
 draw();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
