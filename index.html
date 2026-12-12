@@ -166,10 +166,22 @@ body.hasnav #app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 input::placeholder{color:#8f889b}
 @media(max-width:420px){.teams{gap:8px}.team{padding:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tip{display:block;margin:6px auto 0;background:none;border:0;min-height:44px;padding:8px 6px;color:var(--orange);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.tip:hover{color:var(--gold)}
+#tipDlg{max-width:min(420px,calc(100vw - 32px));width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);color:var(--ink);padding:22px}
+#tipDlg::backdrop{background:rgba(0,0,0,.65)}
+#tipDlg h2{margin:0 0 6px;font-size:22px}
+#tipDlg .iban{display:block;margin:14px 0 6px;padding:12px 14px;border-radius:14px;background:var(--s2);font:700 17px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;user-select:all}
+#tipDlg .row{justify-content:flex-end;margin-top:14px}
 </style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
+<dialog id="tipDlg" aria-labelledby="tipT"><h2 id="tipT">Offre un verre au créateur</h2>
+<p class="small" style="margin:0">Le jeu est gratuit et sans pub. Si tu veux remercier le créateur, tu peux faire un petit virement, du montant que tu veux. Merci !</p>
+<span class="lab" style="display:block;margin-bottom:0">IBAN</span><code class="iban" id="tipIban">FR76 4061 8802 6400 0402 7735 363</code>
+<p class="small" id="tipMsg" role="status" style="margin:0;min-height:1.5em"></p>
+<div class="row"><button class="ghost" id="tipClose">Fermer</button><button class="ink" id="tipCopy">Copier l'IBAN</button></div></dialog>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -688,7 +700,7 @@ function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done;
 <div class="tiles">${tiles.map(x=>`<button class="tile" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}><span class="ic">${x.ic}</span><b>${x.t}</b><span>${x.ds}</span></button>`).join('')}</div>
 <h2 class="sec">Chacun sur son téléphone</h2>
 <button class="game" style="--c:var(--teal)" data-a="openRoom"><span class="ic">${ICON.on}</span><div><b>Jouer en ligne</b><span>Imposteur, Vrai ou faux et Qui suis-je, même à distance.</span></div><i aria-hidden="true">›</i></button>
-${scoreboard()}</div></main>${nav()}`}
+${scoreboard()}<button class="tip" id="tipOpen">Le jeu te plaît ? Offre un verre au créateur</button></div></main>${nav()}`}
 function settings(){return `<header class="appbar">${LOGO}<div><h1>Réglages</h1><p>Joueurs, animés et sons</p></div></header>
 <main class="band"><div class="wrap stack">
 <div class="panel"><h3>Joueurs</h3><p class="small">Ils servent pour les tours de jeu et les scores.</p><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
@@ -1148,6 +1160,10 @@ qsjNext(){qsjDeal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='oForm'){const v=$('#oIn').value.trim();if(v)oAct({a:'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=chrPool();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
+document.addEventListener('click',e=>{const d=$('#tipDlg');if(!d)return;const id=e.target.id;
+ if(e.target.closest('#tipOpen')){$('#tipMsg').textContent='';d.showModal?d.showModal():d.setAttribute('open','')}
+ else if(id=='tipClose'||e.target===d&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(d.getBoundingClientRect())){d.close?d.close():d.removeAttribute('open')}
+ else if(id=='tipCopy'){const v='FR7640618802640004027735363',m=$('#tipMsg'),ok=()=>m.textContent='IBAN copié !',ko=()=>{m.textContent='Sélectionne l\'IBAN ci-dessus pour le copier.';getSelection().selectAllChildren($('#tipIban'))};try{navigator.clipboard.writeText(v).then(ok,ko)}catch(x){ko()}}});
 draw();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
