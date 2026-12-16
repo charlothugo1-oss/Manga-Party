@@ -1271,7 +1271,12 @@ ${g.ans==null?`<div class="vf"><button class="t" data-a="vf" data-v="1">Vrai</bu
 </div></main>`}
 
 /* --- Qui suis-je --- */
-const LV={f:{n:'Facile',d:"Persos principaux. Tu commences avec 2 indices et tu vois le nombre de lettres.",start:2,max:4,x:1,pool:'n'},m:{n:'Moyen',d:"Persos principaux, 4 indices, du plus dur au plus facile.",start:1,max:4,x:1,pool:'n'},h:{n:'Hardcore',d:"Persos secondaires. Points doublés.",start:1,max:4,x:2,pool:'h'},i:{n:'Impossible',d:"Le mode très difficile. Persos très secondaires, et seulement 3 indices : le plus facile n'est jamais donné. Points triplés.",start:1,max:3,x:3,pool:'i'}};
+const LV={f:{n:'Facile',d:"Persos principaux. Tu commences avec 2 indices et tu vois le nombre de lettres.",start:2,max:4,x:1,pool:'n'},m:{n:'Moyen',d:"Persos principaux, 4 indices, du plus dur au plus facile.",start:1,max:4,x:1,pool:'n'},h:{n:'Hardcore',d:"Persos secondaires. Points doublés.",start:1,max:4,x:2,pool:'h'},i:{n:'Impossible',d:"Le mode très difficile. Persos très secondaires et seulement 2 indices, les plus durs. Points x4.",start:1,max:2,x:4,pool:'i'}};
+/* Qui suis-je : persos d'un animé précis (an) ou de tous les animés cochés ('all') */
+const qsjOf=an=>QSJ.filter(q=>an&&an!='all'?q[0]==an:S.animes.includes(q[0]));
+const qsjPool=(an,lv)=>{const all=qsjOf(an),p=all.filter(q=>(q[3]||'n')==LV[lv].pool);return p.length?p:all.length?all:QSJ};
+const qsjAnimes=()=>Object.keys(ANIME).filter(a=>QSJ.some(q=>q[0]==a));
+const qsjAnRow=(cur,attr)=>`<div class="row"><button class="chip" ${attr} data-v="all" aria-pressed="${!cur||cur=='all'}">Tous les animés</button>${qsjAnimes().map(a=>`<button class="chip" ${attr} data-v="${a}" aria-pressed="${cur==a}">${animeName(a)}</button>`).join('')}</div>`;
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
 function guessOk(g,ans){const x=norm(g),xs=x.replace(/ /g,'');if(xs.length<2)return false;
@@ -1279,11 +1284,12 @@ function guessOk(g,ans){const x=norm(g),xs=x.replace(/ /g,'');if(xs.length<2)ret
   return xs==ns||lev(xs,ns)<=tol||(i==0&&last.length>=3&&last!=n&&(x==last||lev(x,last)<=(last.length<=4?0:1)))})}
 const qName=q=>q[1].split('|')[0];
 const qPlayers=()=>S.players.length?S.players:['Joueur'];
-function qsjDeal(){const g=S.g,L=LV[g.lvl];const pool=QSJ.filter(q=>S.animes.includes(q[0])&&(q[3]||'n')==L.pool);const q=pickFresh('qsj',pool,q=>q[1],1)[0];
+function qsjDeal(){const g=S.g,L=LV[g.lvl];const pool=qsjPool(g.an,g.lvl);const q=pickFresh('qsj',pool,q=>q[1],1)[0];
  if(g.tcount!=null)g.tcount++;Object.assign(g,{q,k:L.start,tried:0,turn:g.start%qPlayers().length,found:null,over:false,log:[]});g.start++}
-function qsjSetup(){const g=S.g;return `${top('Qui suis-je ?')}<main class="band"><div class="wrap stack">
+function qsjSetup(){const g=S.g,mine=qsjOf(g.an),nb=k=>mine.filter(q=>(q[3]||'n')==LV[k].pool).length;return `${top('Qui suis-je ?')}<main class="band"><div class="wrap stack">
 <div class="panel"><h2>Comment on joue</h2><p>Chacun son tour, un joueur tape le nom du perso qu'il pense avoir trouvé. Si c'est faux, on passe au joueur suivant. Si personne n'a trouvé, un nouvel indice apparaît. Plus tu trouves tôt, plus ça rapporte.</p></div>
-<div class="stack">${Object.entries(LV).map(([k,l],i)=>`<button class="game" style="--c:${['var(--teal)','var(--gold)','var(--orange)','var(--red)'][i]}" data-a="qsjLvl" data-v="${k}"><span class="ic" style="font-family:'Bricolage Grotesque';font-size:26px;color:#fff">${i+1}</span><div><b>${l.n}</b><span>${l.d}</span></div><i>›</i></button>`).join('')}</div>
+<div class="panel"><h3>Choisis l'animé</h3><p class="small">Le perso à trouver viendra seulement de cet animé.</p>${qsjAnRow(g.an,'data-a="qsjAn"')}</div>
+<div class="stack">${Object.entries(LV).map(([k,l],i)=>`<button class="game" style="--c:${['var(--teal)','var(--gold)','var(--orange)','var(--red)'][i]}" data-a="qsjLvl" data-v="${k}" ${nb(k)?'':'disabled'}><span class="ic" style="font-family:'Bricolage Grotesque';font-size:26px;color:#fff">${i+1}</span><div><b>${l.n}</b><span>${nb(k)?l.d+' '+nb(k)+' perso'+(nb(k)>1?'s':'')+'.':'Aucun perso à ce niveau pour cet animé.'}</span></div><i>›</i></button>`).join('')}</div>
 ${scoreboard()}</div></main>`}
 function qsjPlay(){const g=S.g,q=g.q,L=LV[g.lvl],P=qPlayers(),val=(L.max+1-g.k)*L.x,cur=P[g.turn],name=qName(q);
  const letters=g.lvl=='f'?`<p class="lab">Le nom : ${name.split('').map(ch=>/[A-Za-zÀ-ÿ0-9]/.test(ch)?'_':ch==' '?'&nbsp;&nbsp;':esc(ch)).join(' ')} (${name.replace(/[^A-Za-zÀ-ÿ0-9]/g,'').length} lettres)</p>`:'';
@@ -1614,7 +1620,7 @@ let R=null;
 const OG={imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?',rk:'Classement de la table'};
 function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''});R=null}
 const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";
-async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',nq:10,d:S.lvl},sc:{}};S.screen='room';rPush();
+async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',an:store.get('qsjAn','all'),nq:10,d:S.lvl},sc:{}};S.screen='room';rPush();
  if(LOCAL){O.bc=new BroadcastChannel('smr-'+O.code);O.bc.onmessage=e=>{const d=e.data;if(!d.to&&d.from)rRecv(d.from,d)};O.status='ok';return}
  try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
  const start=()=>{O.peer=new Peer('soireemanga-r-'+O.code);O.peer.on('open',()=>{O.status='ok';draw()});
@@ -1642,7 +1648,7 @@ function rStart(){const g=R.game,ids=rOn().map(p=>p.id);
 
  if(g=='rk'){if(ids.length<2)return;R.rk={...rkDeal(),ids};R.phase='rkP'}
  if(g=='vf'){const qs=pickFresh('vf',vfPool(R.opt.d),q=>q[1],R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
- if(g=='qsj'){const L=LV[R.opt.lvl],pool=QSJ.filter(q=>S.animes.includes(q[0])&&(q[3]||'n')==L.pool),prev=R.qsj&&R.qsj.q;R.qsj={q:pickFresh('qsj',pool.filter(q=>q!==prev).length?pool.filter(q=>q!==prev):pool,q=>q[1],1)[0],k:L.start,tried:{},log:[],found:null,n:(R.qsj?R.qsj.n:0)+1};R.phase='qsjG'}}
+ if(g=='qsj'){const L=LV[R.opt.lvl],pool=qsjPool(R.opt.an,R.opt.lvl),prev=R.qsj&&R.qsj.q;R.qsj={q:pickFresh('qsj',pool.filter(q=>q!==prev).length?pool.filter(q=>q!==prev):pool,q=>q[1],1)[0],k:L.start,tried:{},log:[],found:null,n:(R.qsj?R.qsj.n:0)+1};R.phase='qsjG'}}
 function rImpResolve(){const m=R.imp,t={};for(const v of Object.values(m.votes))t[v]=(t[v]||0)+1;const mx=Math.max(0,...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx);
  const caught=top.length==1&&m.imps.includes(top[0]);m.res={t,top,caught};if(caught)m.ids.filter(i=>!m.imps.includes(i)).forEach(i=>rPts(i,1));else m.imps.forEach(i=>rPts(i,2));R.phase='impRes'}
 function rVfReveal(){const f=R.vf,q=f.qs[f.i];for(const [id,a] of Object.entries(f.ans))if(a==q[2])rPts(id,1);if(f.first)rPts(f.first,1);R.phase='vfR'}
@@ -1653,7 +1659,7 @@ function rCheck(){if(!R)return;const on=rOn().map(p=>p.id);
  if(R.phase=='vfQ'&&on.every(i=>R.vf.ans[i]!=null))rVfReveal();
  if(R.phase=='qsjG'&&on.every(i=>R.qsj.tried[i])){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
 function rAct(id,d){if(!R)return;const H=id=='h',a=d.a;
- if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby')R.opt[d.k]=isNaN(+d.v)?d.v:+d.v;if(a=='start')rStart();if(a=='lobby')R.phase='lobby';
+ if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby'){R.opt[d.k]=d.k=='an'?(ANIME[d.v]?d.v:'all'):isNaN(+d.v)?d.v:+d.v;if(d.k=='an')store.set('qsjAn',R.opt.an)}if(a=='start')rStart();if(a=='lobby')R.phase='lobby';
   if(a=='toVote'&&R.phase=='imp')R.phase='impVote';if(a=='reveal'&&R.phase=='impVote')rImpResolve();if(a=='reveal'&&R.phase=='vfQ')rVfReveal();if(a=='reveal'&&R.phase=='rkP')rkReveal();
   if(a=='next'&&R.phase=='vfR'){R.vf.i++;R.vf.ans={};R.vf.first=null;R.phase=R.vf.i>=R.vf.qs.length?'vfEnd':'vfQ'}
   if(a=='clue'&&R.phase=='qsjG'){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
@@ -1693,9 +1699,9 @@ function room(){const t=top('Salon en ligne'),v=O.v;
   ${v.game=='imp'?`<p class="lab">Imposteurs</p><div class="row">${[1,2].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nImp" data-v="${n}" aria-pressed="${v.opt.nImp==n}">${n}</button>`).join('')}</div><p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="close" aria-pressed="${v.opt.mode=='close'}">Un perso proche</button><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="none" aria-pressed="${v.opt.mode=='none'}">Juste la catégorie</button></div>`:''}
   ${v.game=='imp'||v.game=='vf'||v.game=='rk'?lvlRow(v.opt.d,'data-a="oA" data-x="opt" data-k="d"',v.game=='rk'?HN.enc:HN[v.game],v.game=='vf'):''}${v.game=='rk'?'<p class="small">Chacun classe en secret 5 persos selon un thème (le plus fort, le préféré…). Ensuite, on découvre les classements de tout le monde côte à côte pour débattre. +1 pour celui qui est le plus proche de l\'avis de la table.</p>':''}
   ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
-  ${v.game=='qsj'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div>`:''}</div>
+  ${v.game=='qsj'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div><p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`:''}</div>
   <button class="pri" data-a="oA" data-x="start" ${v.nOn>=(v.game=='imp'?3:2)?'':'disabled'}>${v.nOn>=(v.game=='imp'?3:2)?'Lancer : '+OG[v.game]:`En attente de joueurs (${v.game=='imp'?3:2} minimum)…`}</button>`
-  :`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>. Ça va commencer…</p></div>`}`}
+  :`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>${v.game=='qsj'?` (${v.opt.an&&ANIME[v.opt.an]?animeName(v.opt.an):'tous les animés'})`:''}. Ça va commencer…</p></div>`}`}
  if(v.imp&&v.phase.startsWith('imp')){const m=v.imp;
   if(!m.inG)body=`<div class="panel"><p>Une manche est en cours. Tu joueras à la suivante.</p></div>`;
   else if(v.phase=='imp')body=`<div class="card">${O.see?(m.isImp&&m.mode=='none'?`<p>Tu es</p><div class="big bad">L'imposteur</div><p>Catégorie : <b>${esc(m.cat)}</b></p>`:`<p>Ton perso</p><div class="big">${esc(m.card)}</div><p><span class="tag">${animeName(m.an)}</span></p>`):`<p>Ton perso est caché</p><div class="big">? ? ?</div>`}
@@ -1771,7 +1777,7 @@ open(d){S.g={};const k=d.g;
  if(k=='enc'){const o=store.get('teams',['Équipe rouge','Équipe bleue']);S.g={names:o,budget:300,an:'rnd',d:S.lvl};S.screen='encSetup'}
  if(k=='chr'){S.g={turn:0,best:[],d:S.lvl};S.screen='chrSetup'}
  if(k=='vf'){S.g={d:S.lvl};vfDeal();S.screen='vfPlay'}
- if(k=='qsj'){S.g={seen:[],start:0};S.screen='qsjSetup'}
+ if(k=='qsj'){const an=store.get('qsjAn','all');S.g={seen:[],start:0,an:ANIME[an]?an:'all'};S.screen='qsjSetup'}
  if(k=='pd'){S.g={d:S.lvl,start:0};S.screen='pdSetup'}
  if(k=='mi'){S.g={names:store.get('teams',['Équipe rouge','Équipe bleue']),rounds:3,d:S.lvl};S.screen='miSetup'}},
 anime(d){const a=d.k;S.animes=S.animes.includes(a)?S.animes.filter(x=>x!=a):[...S.animes,a];if(!S.animes.length)S.animes=[a];save()},
@@ -1847,6 +1853,7 @@ rkReset(){O.rk=[]},
 rkSend(){if((O.rk||[]).length==5){oAct({a:'rank',v:O.rk.join(',')})}return 'nodraw'},
 vfX(d){S.g.d=d.v;S.lvl=d.v;store.set('lvl',d.v);vfDeal()},
 qsjLvl(d){S.g.lvl=d.v;qsjDeal();S.screen='qsjPlay'},
+qsjAn(d){S.g.an=ANIME[d.v]?d.v:'all';store.set('qsjAn',S.g.an)},
 qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
