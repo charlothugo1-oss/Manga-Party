@@ -7,6 +7,15 @@ Jeux de soirée sur les mangas et animés (One Piece, Naruto, Dragon Ball Z), à
 - **Chrono 1 minute** : un maximum de noms en 60 secondes.
 - **Vrai ou faux** : des affirmations sur les animés.
 - **Qui suis-je ?** : quatre indices, du plus dur au plus facile.
+- **Mot interdit** : fais deviner un perso sans dire les mots interdits.
+- **Pendu manga** : trouve le perso lettre par lettre.
+- **Blind test fredonné** : un joueur fredonne un opening, les autres trouvent l'animé.
+- **Qui a dit ça ?** : retrouve le perso derrière une réplique culte.
+- **Tu préfères ?** : des dilemmes manga, la majorité gagne.
+- **Draft d'équipe** : chacun choisit ses persos à tour de rôle, puis on vote pour la meilleure équipe.
+- **Tournoi** (aussi en ligne), **mode solo**, **défi du jour** et **jeu en ligne** (chacun sur son téléphone).
+
+Chaque jeu explique ses règles en 3 étapes (bouton « ? » en haut à droite pendant la partie).
 
 Appli web en HTML/CSS/JS pur, installable sur l'écran d'accueil (PWA) et jouable hors ligne.
 
