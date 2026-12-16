@@ -216,6 +216,9 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 #sheet h2{font-size:24px;margin-bottom:4px}#sheet .row{margin-top:16px}#sheet .row button{flex:1}
 .cd{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(15,19,48,.92);backdrop-filter:blur(6px)}.cd b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(120px,40vw,220px);color:var(--gold);line-height:1;animation:cdIn .7s cubic-bezier(.2,1.3,.4,1) both}.cd p{position:absolute;bottom:18%;margin:0;font-weight:700;color:var(--muted)}
 @keyframes cdIn{0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.6}}
+.tp{display:grid;gap:10px;margin-top:12px}.tp>div{border-radius:18px;padding:18px 14px;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(20px,5vw,26px);line-height:1.2}.tp .t{background:var(--teal);color:#06231d}.tp .f{background:#d93a42;color:#fff}.tp b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;color:var(--muted)}
+.opts small{display:block;font-family:"DM Sans",sans-serif;font-size:13px;opacity:.8;margin-top:2px}.opts.dr button{font-size:18px;min-height:64px;line-height:1.15}
+.panel.lead{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:11px}}form.row button{flex:none}
 </style>
 </head>
@@ -411,7 +414,11 @@ const GAMES=[
 ['vf','Vrai ou faux',"Testez vos connaissances.",'var(--teal)'],
 ['qsj','Qui suis-je ?',"Devinez le perso avec des indices.",'var(--pink)'],
 ['mi','Mot interdit',"Fais deviner sans les mots interdits.",'#8b5cf6'],
-['pd','Pendu manga',"Trouve le perso lettre par lettre.",'#22c55e']
+['pd','Pendu manga',"Trouve le perso lettre par lettre.",'#22c55e'],
+['bt','Blind test fredonné',"Fredonne l'opening, les autres trouvent l'animé.",'#f472b6'],
+['qd','Qui a dit ça ?',"Retrouve qui a dit la réplique culte.",'#38bdf8'],
+['tp','Tu préfères ?',"Des dilemmes manga, la majorité gagne.",'#a3e635'],
+['dr',"Draft d'équipe","Choisissez vos persos à tour de rôle.",'#fb923c']
 ];
 /* Persos mis aux enchères (les plus connus de chaque animé) */
 const AUC={
@@ -1127,8 +1134,12 @@ pd:{t:'Pendu manga',s:["Trouvez le perso mystère lettre par lettre, chacun son 
 t:{t:'Tournoi',s:["Plusieurs jeux s'enchaînent, choisis lesquels et combien de manches.","Après chaque manche : 5 points au 1er, 3 au 2e, 2 au 3e, 1 aux autres.","Le meilleur total remporte le tournoi."],x:"Tu peux quitter et reprendre le tournoi plus tard depuis l'accueil."},
 on:{t:'Jouer en ligne',s:["Un joueur crée un salon et donne le code à 4 lettres.","Les autres tapent ce code sur leur téléphone, même à distance.","L'organisateur choisit le jeu, puis chacun joue sur son écran."],x:"Il faut internet sur tous les téléphones. De 2 à 12 joueurs."},
 b:{t:"Enchères à l'aveugle",s:["Deux joueurs, un téléphone chacun, le même budget.","À chaque manche, un seul voit le perso en vente : il peut bluffer.","Celui qui dit « Je m'arrête » laisse le perso à l'autre, qui paie sa dernière offre."],x:"On alterne celui qui voit le perso à chaque manche."},
+bt:{t:'Blind test fredonné',s:["Un joueur voit un opening en secret et le fredonne, sans les paroles.","Les autres crient le nom de l'animé avant la fin du chrono.","Celui qui trouve gagne 1 point, et celui qui fredonne aussi."],x:"Tu ne connais pas la chanson ? Change-la avant de lancer le chrono."},
+qd:{t:'Qui a dit ça ?',s:["Une réplique culte s'affiche.","Le joueur dont c'est le tour choisit le perso qui l'a dite, parmi 4.","Bonne réponse : +1 point. Puis on passe le téléphone."],x:"10 répliques par partie."},
+tp:{t:'Tu préfères ?',s:["Un dilemme manga s'affiche : deux choix.","Tout le monde vote à main levée en même temps.","Touche ceux qui ont choisi le 1er choix : la majorité gagne 1 point."],x:"Parfait pour débattre entre deux autres jeux."},
+dr:{t:"Draft d'équipe",s:["Une liste de persos s'affiche.","Chacun son tour choisit un perso pour son équipe (l'ordre s'inverse à chaque tour).","À la fin, la table vote pour la meilleure équipe : +2 points."],x:"Pense aux combats : force, pouvoirs, entente entre les persos."},
 solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, survie, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"Au contre-la-montre, une erreur enlève 3 secondes."}};
-const SCR_RULE={impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo'};
+const SCR_RULE={impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo',btSetup:'bt',btReady:'bt',btSing:'bt',btRes:'bt',qdPlay:'qd',tpPlay:'tp',drSetup:'dr',drPlay:'dr',drEnd:'dr',impVote:'imp'};
 const ruleKey=()=>SCR_RULE[S.screen]||'';
 const PLAYED=store.get('played',{});
 const played=k=>{if(!PLAYED[k]){PLAYED[k]=1;store.set('played',PLAYED)}};
@@ -1147,7 +1158,8 @@ const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small"
 const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="home" data-ok="1">Quitter</button></div>`;
 /* Une partie est-elle en cours ? (pour demander avant de quitter) */
 function inGame(){const g=S.g||{},sc=S.screen;
- if(['impReveal','impTalk','encPlay','chrPlay','miReady','miPlay','miTurn'].includes(sc))return true;
+ if(['impReveal','impTalk','impVote','encPlay','chrPlay','miReady','miPlay','miTurn','btSing','drPlay'].includes(sc))return true;
+ if(sc=='qdPlay')return g.qs&&g.i<g.qs.length&&(g.i>0||g.ans!=null);
  if(sc=='vfPlay')return g.qs&&g.i<g.qs.length&&(g.i>0||g.ans!=null);
  if(sc=='qsjPlay')return !(g.found||g.over)&&(g.log||[]).length>0;
  if(sc=='pdPlay')return !g.over&&(g.got||[]).length+(g.bad||[]).length>0;
@@ -1172,6 +1184,10 @@ const LOGO=`<svg class="logo" viewBox="80 80 352 352" aria-hidden="true"><path d
 ICON.mi='<svg viewBox="0 0 40 40"><path d="M6 8h28a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H18l-8 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="20" cy="18.5" r="7" fill="none" stroke="var(--c)" stroke-width="3"/><path d="M15 23.5l10-10" stroke="var(--c)" stroke-width="3"/></svg>';
 ICON.solo='<svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="7" fill="#fff"/><path d="M7 36c1-9 6-13 13-13s12 4 13 13z" fill="#fff"/><path d="M31 4l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#fff"/></svg>';
 ICON.pd='<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 36h16M11 36V5h16v5"/><circle cx="27" cy="14" r="4"/><path d="M27 18v9M27 21l-5 4M27 21l5 4M27 27l-4 6M27 27l4 6"/></svg>';
+ICON.bt='<svg viewBox="0 0 40 40"><path d="M15 8l18-4v22" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="11" cy="29" rx="6" ry="5" fill="#fff"/><ellipse cx="28" cy="26" rx="6" ry="5" fill="#fff"/><path d="M15 29V8" stroke="#fff" stroke-width="3.5"/></svg>';
+ICON.qd='<svg viewBox="0 0 40 40"><path d="M5 9a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H17l-8 7v-7a4 4 0 0 1-4-4z" fill="#fff"/><path d="M12 13h4v4l-2 4M22 13h4v4l-2 4" stroke="var(--c)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+ICON.tp='<svg viewBox="0 0 40 40"><rect x="3" y="9" width="15" height="22" rx="4" fill="#fff"/><rect x="22" y="9" width="15" height="22" rx="4" fill="#fff" opacity=".7"/><text x="20" y="25" font-size="11" text-anchor="middle" font-family="Bricolage Grotesque" fill="var(--c)">ou</text></svg>';
+ICON.dr='<svg viewBox="0 0 40 40"><rect x="4" y="10" width="14" height="20" rx="3" fill="#fff" transform="rotate(-12 11 20)"/><rect x="13" y="8" width="14" height="20" rx="3" fill="#fff" opacity=".85"/><rect x="22" y="10" width="14" height="20" rx="3" fill="#fff" opacity=".7" transform="rotate(12 29 20)"/></svg>';
 ICON.tr='<svg viewBox="0 0 40 40"><path d="M12 7h16v8a8 8 0 0 1-16 0z" fill="#fff"/><path d="M12 9H7v3a6 6 0 0 0 6 6M28 9h5v3a6 6 0 0 1-6 6" fill="none" stroke="#fff" stroke-width="3"/><rect x="18" y="22" width="4" height="7" fill="#fff"/><rect x="12" y="29" width="16" height="4" rx="2" fill="#fff"/></svg>';
 ICON.on='<svg viewBox="0 0 40 40"><rect x="6" y="5" width="13" height="23" rx="3" fill="#fff"/><rect x="21" y="12" width="13" height="23" rx="3" fill="#fff" opacity=".75"/><path d="M15 32c3 3 8 3 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
 function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done;
@@ -1259,11 +1275,12 @@ const inner=!g.shown?`<p>Passe le téléphone à</p><div class="big">${esc(p)}</
 return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><p class="small">Joueur ${g.turn+1} sur ${S.players.length}</p><div class="card">${inner}</div></div></main>`}
 function impTalk(){const g=S.g;return `${top('Imposteur')}<main class="band"><div class="wrap stack">
 <div class="card"><p>C'est <b>${esc(g.first)}</b> qui commence.</p><p>Chacun dit un mot ou un indice sur son perso, sans le nommer. Puis votez pour l'imposteur.</p>${g.talk?`<div class="timer" id="tm"></div>`:''}</div>
-<button class="pri" data-a="impEnd">Révéler l'imposteur</button></div></main>`}
+<div class="cta"><button class="pri" data-a="impVoteGo">Passer au vote</button></div><p style="text-align:center;margin:0"><button class="ghost" data-a="impEnd">Révéler sans voter</button></p></div></main>`}
 function impResult(){const g=S.g;return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><div class="card">
 <p>${g.imps.length>1?'Les imposteurs étaient':"L'imposteur était"}</p><div class="big bad">${g.imps.map(i=>esc(S.players[i])).join(' et ')}</div>
 <p style="margin-top:14px">Perso des autres : <b>${esc(g.civ)}</b>${g.mode=='close'?` · Perso de l'imposteur : <b>${esc(g.imp)}</b>`:''}</p><p class="small">${esc(g.cat.t)} · ${animeName(g.cat.a)} · ${DL[dOf(g.d)]}</p></div>
-<div class="panel"><h3>Qui gagne ?</h3><div class="row"><button class="chip" data-a="impWin" data-v="civ">L'imposteur a été démasqué</button><button class="chip" data-a="impWin" data-v="imp">L'imposteur s'en sort</button></div><p class="small">Démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur.</p></div>
+${g.votes?`<div class="card fb"><p><b class="${g.caught?'good':'bad'}">${g.caught?'Démasqué ! +1 pour chaque joueur normal.':"L'imposteur s'en sort ! +2 pour lui."}</b></p><div class="roster" style="justify-content:center">${Object.entries(g.votes).sort((a,b)=>b[1]-a[1]).map(([i,n])=>`<span>${esc(S.players[i])}<small>${n} vote${n>1?'s':''}</small></span>`).join('')}</div></div>`:''}
+${g.votes?'':`<div class="panel"><h3>Qui gagne ?</h3><div class="row"><button class="chip" data-a="impWin" data-v="civ">L'imposteur a été démasqué</button><button class="chip" data-a="impWin" data-v="imp">L'imposteur s'en sort</button></div><p class="small">Démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur.</p></div>`}
 ${scoreboard()}${T?(g.scored?tBtn():''):'<button class="pri" data-a="impStart">Nouvelle manche</button>'}</div></main>`}
 
 /* --- Défi chronométré (Chrono) --- */
@@ -1290,13 +1307,14 @@ ${howTo('enc')}
 <div class="panel"><p class="lab" style="margin-top:0">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc(g.names[0])}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc(g.names[1])}" aria-label="Équipe 2"></div>
 <p class="lab">Budget de chaque équipe</p><div class="row">${[100,200,300,400,500].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
 <p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Au hasard</button>${opts.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div>
+<p class="lab">Chrono par perso</p><div class="row">${[0,10,15].map(n=>`<button class="chip" data-a="set" data-k="tm" data-v="${n}" aria-pressed="${(g.tm||0)==n}">${n?n+' s':'Sans chrono'}</button>`).join('')}</div><p class="small">${g.tm?`Chaque offre relance le chrono. À zéro, le perso part à la meilleure offre.`:'Vous décidez vous-mêmes quand adjuger.'}</p>
 ${lvlRow(g.d,'data-a="set" data-k="d"',HN.enc)}</div>
 <div class="cta"><button class="pri" data-a="encGo">Lancer la vente aux enchères</button></div>${scoreboard()}</div></main>`}
 const roster=r=>`<div class="roster" aria-label="Persos achetés">${r.map(([n,v])=>`<span>${esc(n)}<small>${v} M</small></span>`).join('')||'<span class="small empty">Aucun perso pour l\'instant</span>'}</div>`;
 function encPlay(){const g=S.g,c=g.chars[g.i];const can=(t,inc)=>g.teams[t].m>=g.price+inc&&g.lead!==t;
 return `${top('Enchères')}<main class="band"><div class="wrap stack">
 <div class="card"><p class="small">Perso ${g.i+1} sur ${g.chars.length} · ${animeName(g.anime)}</p><div class="big" style="margin:10px 0 14px">${esc(c)}</div>
-<div class="price">${g.lead==null?'Mise à 0':M(g.price)}</div><p>${g.lead==null?'Qui ouvre les enchères ?':`Meilleure offre : <b>${esc(g.teams[g.lead].n)}</b>`}</p>
+${g.tm?`<div class="timer" id="tm" style="font-size:clamp(40px,12vw,60px)">${Math.max(0,Math.ceil((g.end-Date.now())/1000))}</div><div class="bar" style="margin:6px 0 12px"><i id="tb" style="width:${Math.max(0,(g.end-Date.now())/(g.dur*10))}%"></i></div>`:''}<div class="price">${g.lead==null?'Mise à 0':M(g.price)}</div><p>${g.lead==null?'Qui ouvre les enchères ?':`Meilleure offre : <b>${esc(g.teams[g.lead].n)}</b>`}</p>
 <div class="dots">${g.chars.map((_,i)=>`<i class="${i<=g.i?'on':''}"></i>`).join('')}</div></div>
 <div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''} ${g.lead===k?'lead':''}"><h3>${esc(t.n)}</h3><div class="money">${M(t.m)}</div><p class="small" style="margin:0">${t.r.length} perso${t.r.length>1?'s':''} acheté${t.r.length>1?'s':''}</p>
 ${roster(t.r)}
@@ -1396,8 +1414,8 @@ function dTry(txt){const d=dState();if(d.done)return;const q=dailyQ(),ok=guessOk
 
 /* --- Tournoi --- */
 let T=store.get('tourney',null);
-const TG={vf:'Vrai ou faux',qsj:'Qui suis-je ?',chr:'Chrono 1 minute',imp:'Imposteur'};
-const TR={vf:"Chacun répond à son tour à des questions vrai ou faux.",qsj:"Trois persos à deviner, chacun son tour (niveau Moyen).",chr:"Chaque joueur a 60 secondes pour citer un maximum de noms.",imp:"Une manche d'Imposteur. Démasquez-le !"};
+const TG={vf:'Vrai ou faux',qsj:'Qui suis-je ?',qd:'Qui a dit ça ?',chr:'Chrono 1 minute',imp:'Imposteur'};
+const TR={qd:"Chacun son tour, retrouve qui a dit la réplique culte.",vf:"Chacun répond à son tour à des questions vrai ou faux.",qsj:"Trois persos à deviner, chacun son tour (niveau Moyen).",chr:"Chaque joueur a 60 secondes pour citer un maximum de noms.",imp:"Une manche d'Imposteur. Démasquez-le !"};
 const tSave=()=>store.set('tourney',T);
 if(T&&!T.d)T.d=dOf(T.x);
 const tQ=()=>({f:'f',m:'m',x:'i',z:'i'})[dOf(T.d)];
@@ -1420,6 +1438,7 @@ function tLaunch(){const k=T.plan[T.i],P=S.players;T.snap={...S.scores};tSave();
  if(k=='vf'){S.g={d:T.d};vfDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='vfPlay'}
  if(k=='qsj'){S.g={seen:[],start:0,lvl:tQ(),tcount:0};qsjDeal();S.screen='qsjPlay'}
  if(k=='chr'){S.g={turn:0,best:[],d:T.d};S.screen='chrSetup'}
+ if(k=='qd'){S.g={};qdDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='qdPlay'}
  if(k=='imp'){S.g={nImp:P.length>=7?2:1,mode:'close',talk:120,d:T.d,hint:1};impDeal();S.screen='impReveal'}}
 function tScore(){const d=T.players.map(p=>[p,(S.scores[p]||0)-(T.snap[p]||0)]).sort((a,b)=>b[1]-a[1]);const pr=[5,3,2];let rank=0;
  T.lastRound=d.map(([n,v],i)=>{if(i>0&&v<d[i-1][1])rank=i;const p=v>0?(pr[rank]||1):0;T.pts[n]=(T.pts[n]||0)+p;return [n,v,p]});tSave()}
@@ -1570,24 +1589,26 @@ function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main
 
 
 /* ---------- Le Pendu manga ---------- */
+const pdP=()=>S.g.team?S.g.tn:qPlayers();
 const PD_MAX=7,pdN=c=>norm(c).replace(/ /g,'');
 function pdDeal(){const g=S.g,d=dOf(g.d),lv=d=='z'?['i']:d=='x'?['h','i']:d=='m'?['n','h']:['n'];const pool=QSJ.filter(q=>S.animes.includes(q[0])&&lv.includes(q[3]||'n'));
- g.q=pickFresh('pendu',pool.length?pool:QSJ,q=>q[1],1)[0];g.word=qName(g.q);g.got=[];g.bad=[];g.err=0;g.clue=0;g.won=null;g.over=false;g.turn=(g.start||0)%qPlayers().length;g.start=(g.start||0)+1;g.log=[]}
+ g.q=pickFresh('pendu',pool.length?pool:QSJ,q=>q[1],1)[0];g.word=qName(g.q);g.got=[];g.bad=[];g.err=0;g.clue=0;g.won=null;g.over=false;g.turn=(g.start||0)%pdP().length;g.start=(g.start||0)+1;g.log=[]}
 const pdLetters=g=>[...new Set(pdN(g.word).replace(/[^a-z0-9]/g,'').split(''))];
 const pdDone=g=>pdLetters(g).every(l=>g.got.includes(l));
 function pdWin(p){const g=S.g,L=Math.max(1,PD_MAX-g.err)*({x:2,z:3}[dOf(g.d)]||1);g.won=p;g.pts=L;g.over=true;pts(p,L);celebrate();rec('Pendu manga',p,g.word+' · +'+L+' pts')}
 function pdLose(){const g=S.g;g.over=true;sfx.end();buzz([300,100,300]);rec('Pendu manga','',g.word+' · personne n\'a trouvé')}
-function pdLetter(l){const g=S.g,P=qPlayers();if(g.over||g.got.includes(l)||g.bad.includes(l))return;const p=P[g.turn];
+function pdLetter(l){const g=S.g,P=pdP();if(g.over||g.got.includes(l)||g.bad.includes(l))return;const p=P[g.turn];
  if(pdLetters(g).includes(l)){g.got.push(l);sfx.ok();if(pdDone(g))pdWin(p)}else{g.bad.push(l);g.err++;sfx.bad();buzz(120);g.turn=(g.turn+1)%P.length;if(g.err>=PD_MAX)pdLose()}}
-function pdGuess(t){const g=S.g,P=qPlayers();if(g.over||!t)return;const p=P[g.turn];g.log.push([p,t]);
+function pdGuess(t){const g=S.g,P=pdP();if(g.over||!t)return;const p=P[g.turn];g.log.push([p,t]);
  if(guessOk(t,g.q[1])){g.got=pdLetters(g);pdWin(p)}else{g.err=Math.min(PD_MAX,g.err+2);sfx.bad();buzz(160);g.turn=(g.turn+1)%P.length;if(g.err>=PD_MAX)pdLose()}}
 const pdSvg=e=>{const parts=['<path d="M10 92h50M22 92V8h40v12"/>','<circle cx="62" cy="28" r="8"/>','<path d="M62 36v26"/>','<path d="M62 44l-12 10"/>','<path d="M62 44l12 10"/>','<path d="M62 62l-10 16"/>','<path d="M62 62l10 16"/>'];
  return `<svg class="pdsvg" viewBox="0 0 100 100" aria-label="${e} erreur${e>1?'s':''} sur ${PD_MAX}" fill="none" stroke-linecap="round" stroke-width="4">${parts.map((x,i)=>i==0?x.replace('<path','<path stroke="var(--muted)"'):i<=e?x.replace(/<(path|circle)/,`<$1 stroke="${e>=PD_MAX?'var(--red)':'var(--ink)'}"`):x.replace(/<(path|circle)/,'<$1 stroke="var(--s3)"')).join('')}</svg>`};
 function pdSetup(){const g=S.g;return `${top('Pendu manga')}<main class="band"><div class="wrap stack">
-${howTo('pd')}${who()}
+${howTo('pd')}<div class="panel"><p class="lab" style="margin-top:0">Mode de jeu</p><div class="row"><button class="chip" data-a="set" data-k="team" data-v="0" aria-pressed="${!g.team}">Chacun pour soi</button><button class="chip" data-a="set" data-k="team" data-v="1" aria-pressed="${!!g.team}">2 équipes</button></div>
+${g.team?`<p class="lab">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc((g.names||[])[0]||'Équipe rouge')}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc((g.names||[])[1]||'Équipe bleue')}" aria-label="Équipe 2"></div><p class="small">Les équipes jouent chacune leur tour. Une bonne lettre fait rejouer l'équipe.</p>`:''}</div>${g.team?'':who()}
 <div class="panel">${lvlRow(g.d,'data-a="set" data-k="d"',{f:"Persos principaux, l'animé est affiché.",m:"Persos principaux et secondaires, l'animé est affiché.",x:"Persos secondaires, animé caché. Points doublés.",z:"Persos très secondaires, animé caché, aucun indice. Points triplés."},1)}</div>
 <div class="cta"><button class="pri" data-a="pdGo">Commencer</button></div>${scoreboard()}</div></main>`}
-function pdPlay(){const g=S.g,P=qPlayers(),d=dOf(g.d),show=g.over;
+function pdPlay(){const g=S.g,P=pdP(),d=dOf(g.d),show=g.over;
  const word=g.word.split('').map(ch=>{const n=pdN(ch);return !n?(ch==' '?'<i class="sp"></i>':`<b class="pun">${esc(ch)}</b>`):`<b class="${show&&!g.got.includes(n)?'miss':''}">${show||g.got.includes(n)?esc(ch.toUpperCase()):''}</b>`}).join('');
  return `${top('Pendu manga')}<main class="band"><div class="wrap stack">
 <div class="card"><div class="row" style="justify-content:space-between"><span class="tag">${(d=='x'||d=='z')&&!g.over?'Animé caché':animeName(g.q[0])}</span><span class="small">Vies : ${PD_MAX-g.err}</span></div>${pdSvg(g.err)}<div class="pdword">${word}</div>
@@ -1677,7 +1698,7 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
 /* --- Salon en ligne (chacun sur son téléphone) --- */
 const O={role:null,code:'',id:'',v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''};
 let R=null;
-const OG={imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?',rk:'Classement de la table'};
+const OG={tour:'Tournoi',imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?',rk:'Classement de la table'};
 function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''});R=null}
 const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";
 async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:'vf',opt:{nImp:1,mode:'close',lvl:'m',an:store.get('qsjAn','all'),nq:10,d:S.lvl},sc:{}};S.screen='room';rPush();
@@ -1703,11 +1724,17 @@ const rOn=()=>R.pl.filter(p=>p.on);
 const rName=id=>(R.pl.find(p=>p.id==id)||{}).name||'?';
 const rPts=(id,v)=>{const n=rName(id);R.sc[n]=(R.sc[n]||0)+v};
 function rPush(){if(!R)return;for(const p of R.pl){const v=rView(p.id);if(p.id=='h')O.v=v;else if(p.on)oSendTo(p.id,{t:'state',v})}draw()}
-function rStart(){const g=R.game,ids=rOn().map(p=>p.id);
+/* Tournoi en ligne : plusieurs jeux à la suite, 5/3/2/1 points par manche */
+function rStart(){if(R.game!='tour'){R.tour=null;return rStartG(R.game)}const n=rOn().length;if(n<2)return;
+ if(!R.tour||R.phase=='tourEnd'||R.phase=='lobby')R.tour={plan:['vf','qsj'].concat(n>=3?['imp']:[],['rk']),i:0,pts:{},last:null};
+ rStartG(R.tour.plan[R.tour.i])}
+function rTourEnd(){const t=R.tour,names=rOn().map(p=>p.name),d=names.map(n=>[n,(R.sc[n]||0)-(t.snap[n]||0)]).sort((a,b)=>b[1]-a[1]),pr=[5,3,2];let rank=0;
+ t.last=d.map(([n,v],i)=>{if(i>0&&v<d[i-1][1])rank=i;const p=v>0?(pr[rank]||1):0;t.pts[n]=(t.pts[n]||0)+p;return [n,v,p]});t.i++;R.phase=t.i>=t.plan.length?'tourEnd':'tourStand'}
+function rStartG(g){const ids=rOn().map(p=>p.id),tr=R.tour;if(tr)tr.snap={...R.sc};
  if(g=='imp'){if(ids.length<3)return;const {c,a,b}=dealPair(R.opt.d);R.imp={ids,cat:c,civ:a,imp:b,imps:shuffle(ids).slice(0,Math.min(R.opt.nImp,ids.length-2)),first:rName(rnd(ids)),votes:{},res:null};R.phase='imp'}
 
  if(g=='rk'){if(ids.length<2)return;R.rk={...rkDeal(),ids};R.phase='rkP'}
- if(g=='vf'){const qs=pickFresh('vf',vfPool(R.opt.d),q=>q[1],R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
+ if(g=='vf'){const qs=pickFresh('vf',vfPool(R.opt.d),q=>q[1],tr?5:R.opt.nq);R.vf={qs,i:0,ans:{},first:null};R.phase='vfQ'}
  if(g=='qsj'){const L=LV[R.opt.lvl],pool=qsjPool(R.opt.an,R.opt.lvl),prev=R.qsj&&R.qsj.q;R.qsj={q:pickFresh('qsj',pool.filter(q=>q!==prev).length?pool.filter(q=>q!==prev):pool,q=>q[1],1)[0],k:L.start,tried:{},log:[],found:null,n:(R.qsj?R.qsj.n:0)+1};R.phase='qsjG'}}
 function rImpResolve(){const m=R.imp,t={};for(const v of Object.values(m.votes))t[v]=(t[v]||0)+1;const mx=Math.max(0,...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx);
  const caught=top.length==1&&m.imps.includes(top[0]);m.res={t,top,caught};if(caught)m.ids.filter(i=>!m.imps.includes(i)).forEach(i=>rPts(i,1));else m.imps.forEach(i=>rPts(i,2));R.phase='impRes'}
@@ -1719,7 +1746,8 @@ function rCheck(){if(!R)return;const on=rOn().map(p=>p.id);
  if(R.phase=='vfQ'&&on.every(i=>R.vf.ans[i]!=null))rVfReveal();
  if(R.phase=='qsjG'&&on.every(i=>R.qsj.tried[i])){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
 function rAct(id,d){if(!R)return;const H=id=='h',a=d.a;
- if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby'){R.opt[d.k]=d.k=='an'?(ANIME[d.v]?d.v:'all'):isNaN(+d.v)?d.v:+d.v;if(d.k=='an')store.set('qsjAn',R.opt.an)}if(a=='start')rStart();if(a=='lobby')R.phase='lobby';
+ if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby'){R.opt[d.k]=d.k=='an'?(ANIME[d.v]?d.v:'all'):isNaN(+d.v)?d.v:+d.v;if(d.k=='an')store.set('qsjAn',R.opt.an)}if(a=='start')rStart();if(a=='lobby'){R.phase='lobby';R.tour=null}
+  if(a=='tnext'&&R.tour&&['vfEnd','qsjR','impRes','rkR'].includes(R.phase))rTourEnd();if(a=='tgo'&&R.tour&&R.phase=='tourStand')rStartG(R.tour.plan[R.tour.i]);
   if(a=='toVote'&&R.phase=='imp')R.phase='impVote';if(a=='reveal'&&R.phase=='impVote')rImpResolve();if(a=='reveal'&&R.phase=='vfQ')rVfReveal();if(a=='reveal'&&R.phase=='rkP')rkReveal();
   if(a=='next'&&R.phase=='vfR'){R.vf.i++;R.vf.ans={};R.vf.first=null;R.phase=R.vf.i>=R.vf.qs.length?'vfEnd':'vfQ'}
   if(a=='clue'&&R.phase=='qsjG'){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
@@ -1730,6 +1758,7 @@ function rAct(id,d){if(!R)return;const H=id=='h',a=d.a;
   if(ok){const L=LV[R.opt.lvl],p=(L.max+1-R.qsj.k)*L.x;R.qsj.found={n:rName(id),p};rPts(id,p);R.phase='qsjR'}else R.qsj.tried[id]=true}
  rCheck();rPush()}
 function rView(id){const on=rOn(),v={me:id,host:id=='h',code:O.code,phase:R.phase,game:R.game,opt:R.opt,pl:R.pl.map(p=>({id:p.id,name:p.name,on:p.on})),sc:R.sc,nOn:on.length};
+ if(R.tour){const t=R.tour;v.tour={i:t.i,n:t.plan.length,cur:OG[t.plan[Math.min(t.i,t.plan.length-1)]],next:t.i<t.plan.length?OG[t.plan[t.i]]:'',plan:t.plan.map(k=>OG[k]),pts:Object.entries(t.pts).sort((a,b)=>b[1]-a[1]),last:t.last}}
  if(R.imp&&R.phase.startsWith('imp')){const m=R.imp,inG=m.ids.includes(id),isImp=m.imps.includes(id);v.imp={inG,first:m.first,cat:m.cat.t,an:m.cat.a,card:!inG?null:isImp?(R.opt.mode=='none'?null:m.imp):m.civ,isImp:inG&&isImp,mode:R.opt.mode,ids:m.ids.map(i=>({id:i,name:rName(i)})),voted:Object.keys(m.votes).length,myVote:m.votes[id]||null};
   if(R.phase=='impRes')Object.assign(v.imp,{imps:m.imps.map(rName),civ:m.civ,impC:m.imp,res:{caught:m.res.caught,t:Object.entries(m.res.t).map(([k,n])=>[rName(k),n])}})}
  if(R.vf&&R.phase.startsWith('vf')){const f=R.vf,q=f.qs[Math.min(f.i,f.qs.length-1)];v.vf={i:f.i,n:f.qs.length,an:q[0],txt:q[1],my:f.ans[id]??null,count:Object.keys(f.ans).length};if(R.phase=='vfR')Object.assign(v.vf,{truth:q[2],ex:q[3],first:f.first?rName(f.first):null,ok:Object.entries(f.ans).filter(([,a])=>a==q[2]).map(([k])=>rName(k))})}
@@ -1740,7 +1769,7 @@ function rView(id){const on=rOn(),v={me:id,host:id=='h',code:O.code,phase:R.phas
 
 /* écran du salon */
 function roomMenu(){return `${top('Jouer en ligne')}<main class="band"><div class="wrap stack">
-${howTo('on')}<p class="small" style="margin:0">Jeux en ligne : Imposteur, Vrai ou faux, Qui suis-je ? et Classement de la table.</p>
+${howTo('on')}<p class="small" style="margin:0">Jeux en ligne : Tournoi, Imposteur, Vrai ou faux, Qui suis-je ? et Classement de la table.</p>
 <div class="panel"><p class="lab" style="margin-top:0">Ton prénom</p><input id="bname" maxlength="18" value="${esc(B.name)}" placeholder="Ton prénom" autocomplete="off">
 <div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu organises</p><button class="pri" style="width:100%" data-a="oCreate">Créer un salon</button></div>
 <div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="oJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
@@ -1757,9 +1786,9 @@ function room(){const t=top('Salon en ligne'),v=O.v;
   <div class="panel"><h3>Dans le salon (${v.nOn})</h3><div class="row" style="margin-top:10px">${v.pl.filter(p=>p.on).map(p=>`<span class="chip">${av(p.name)} ${esc(p.name)}</span>`).join('')}</div></div>
   ${H?`<div class="panel"><p class="lab" style="margin-top:0">Jeu</p><div class="row">${Object.entries(OG).map(([k,n])=>`<button class="chip" data-a="oA" data-x="game" data-v="${k}" aria-pressed="${v.game==k}">${n}</button>`).join('')}</div>
   ${v.game=='imp'?`<p class="lab">Imposteurs</p><div class="row">${[1,2].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nImp" data-v="${n}" aria-pressed="${v.opt.nImp==n}">${n}</button>`).join('')}</div><p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="close" aria-pressed="${v.opt.mode=='close'}">Un perso proche</button><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="none" aria-pressed="${v.opt.mode=='none'}">Juste la catégorie</button></div>`:''}
-  ${v.game=='imp'||v.game=='vf'||v.game=='rk'?lvlRow(v.opt.d,'data-a="oA" data-x="opt" data-k="d"',v.game=='rk'?HN.enc:HN[v.game],v.game=='vf'):''}${v.game=='rk'?'<p class="small">Chacun classe en secret 5 persos selon un thème (le plus fort, le préféré…). Ensuite, on découvre les classements de tout le monde côte à côte pour débattre. +1 pour celui qui est le plus proche de l\'avis de la table.</p>':''}
+  ${v.game=='imp'||v.game=='vf'||v.game=='rk'||v.game=='tour'?lvlRow(v.opt.d,'data-a="oA" data-x="opt" data-k="d"',v.game=='rk'?HN.enc:HN[v.game]||null,v.game=='vf'):''}${v.game=='tour'?`<p class="small">Enchaîne Vrai ou faux (5 questions), Qui suis-je ?, Imposteur (dès 3 joueurs) et Classement de la table. Après chaque manche : 5 points au 1er, 3 au 2e, 2 au 3e, 1 aux autres.</p>`:''}${v.game=='rk'?'<p class="small">Chacun classe en secret 5 persos selon un thème (le plus fort, le préféré…). Ensuite, on découvre les classements de tout le monde côte à côte pour débattre. +1 pour celui qui est le plus proche de l\'avis de la table.</p>':''}
   ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
-  ${v.game=='qsj'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div><p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`:''}</div>
+  ${v.game=='qsj'||v.game=='tour'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div><p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`:''}</div>
   <button class="pri" data-a="oA" data-x="start" ${v.nOn>=(v.game=='imp'?3:2)?'':'disabled'}>${v.nOn>=(v.game=='imp'?3:2)?'Lancer : '+OG[v.game]:`En attente de joueurs (${v.game=='imp'?3:2} minimum)…`}</button>`
   :`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>${v.game=='qsj'?` (${v.opt.an&&ANIME[v.opt.an]?animeName(v.opt.an):'tous les animés'})`:''}. Ça va commencer…</p></div>`}`}
  if(v.imp&&v.phase.startsWith('imp')){const m=v.imp;
@@ -1775,7 +1804,7 @@ function room(){const t=top('Salon en ligne'),v=O.v;
     <p>Perso des autres : <b>${esc(m.civ)}</b>${m.mode=='close'?` · Imposteur : <b>${esc(m.impC)}</b>`:''}</p><div class="roster" style="justify-content:center">${r.t.map(([n,c])=>`<span>${esc(n)}<small>${c} vote${c>1?'s':''}</small></span>`).join('')}</div></div>
     ${H?`<button class="pri" data-a="oA" data-x="start">Nouvelle manche</button>`:''}`}}
  if(v.vf&&v.phase.startsWith('vf')){const f=v.vf;
-  if(v.phase=='vfEnd'){if(O.fx!=='vfEnd'){O.fx='vfEnd';setTimeout(celebrate,50)}body=`<div class="card"><p>Fin de la série</p><div class="big">Bravo à tous !</div></div>${H?`<button class="pri" data-a="oA" data-x="start">Nouvelle série</button>`:''}`}
+  if(v.phase=='vfEnd'){if(O.fx!=='vfEnd'){O.fx='vfEnd';setTimeout(celebrate,50)}body=`<div class="card"><p>Fin de la série</p><div class="big">Bravo à tous !</div></div>${H&&!v.tour?`<button class="pri" data-a="oA" data-x="start">Nouvelle série</button>`:''}`}
   else{body=`<p class="small">Question ${f.i+1} sur ${f.n}</p><div class="card"><span class="tag">${animeName(f.an)}</span><div class="big" style="font-size:clamp(24px,6vw,36px);margin-top:12px">${esc(f.txt)}</div></div>`;
    if(v.phase=='vfQ')body+=f.my==null?`<div class="vf"><button class="t" data-a="oA" data-x="ans" data-v="1">Vrai</button><button class="f" data-a="oA" data-x="ans" data-v="0">Faux</button></div><p class="small">Le plus rapide à répondre juste gagne 1 point bonus.</p>`:`<div class="panel"><p>Tu as répondu <b>${f.my?'Vrai':'Faux'}</b>. Réponses : ${f.count} / ${v.nOn}</p></div>${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
    else{const good=f.my==f.truth;if(O.fx!=='vf'+f.i){O.fx='vf'+f.i;setTimeout(good?sfx.ok:sfx.bad,50)}
@@ -1797,6 +1826,11 @@ function room(){const t=top('Salon en ligne'),v=O.v;
    body=head+`<div class="panel"><h3>L'avis de la table</h3><ol class="rank">${k.table.map(c=>`<li>${esc(k.chars[c])}</li>`).join('')}</ol>${k.close?`<p class="small">Le plus proche de la table : <b>${esc(k.close)}</b> (+1)${k.orig&&k.orig!=k.close?` · Le plus original : <b>${esc(k.orig)}</b>`:''}</p>`:''}</div>
     <div class="rkgrid">${k.all.map(([n,r])=>`<div class="panel"><h3>${av(n)} ${esc(n)}${n==me.name?' (toi)':''}</h3><ol class="rank">${r.map(c=>`<li>${esc(k.chars[c])}</li>`).join('')}</ol></div>`).join('')}</div>
     <p class="small">Débattez ! Qui a le classement le plus fou ?</p>${H?`<button class="pri" data-a="oA" data-x="start">Nouveau classement</button>`:''}`}}
+ if(v.tour&&v.phase!='lobby'){const tt=v.tour,tab=`<div class="panel"><h3>Classement du tournoi</h3><div class="score" style="margin-top:10px">${(tt.pts.length?tt.pts:v.pl.filter(p=>p.on).map(p=>[p.name,0])).map(([n,p],i)=>`<div><span>${i+1}. ${av(n)} ${esc(n)}</span><span>${p} pts</span></div>`).join('')}</div></div>`;
+  if(v.phase=='tourStand'||v.phase=='tourEnd'){const end=v.phase=='tourEnd';if(end&&O.fx!=='tourEnd'){O.fx='tourEnd';setTimeout(celebrate,50)}
+   body=`<div class="card"><p>${end?'Vainqueur du tournoi':`Manche ${tt.i} sur ${tt.n} terminée`}</p><div class="big">${end?esc((tt.pts[0]||['?'])[0]):'+'+((tt.last||[]).find(x=>x[0]==me.name)||[0,0,0])[2]+' pts pour toi'}</div>${tt.last?`<div class="score" style="margin-top:12px">${tt.last.map(([n,d,p])=>`<div><span>${av(n)} ${esc(n)} <small class="small">(${d} pt${d>1?'s':''} dans le jeu)</small></span><span>+${p}</span></div>`).join('')}</div>`:''}</div>
+    ${tab}${H?(end?`<button class="pri" data-a="oA" data-x="start">Nouveau tournoi</button>`:`<button class="pri" data-a="oA" data-x="tgo">Manche suivante : ${esc(tt.next)}</button>`):`<div class="panel"><p class="small" style="margin:0">${end?'Bravo à tous !':'L\'organisateur lance la manche suivante…'}</p></div>`}`}
+  else{body=`<div class="panel"><div class="row" style="justify-content:space-between"><b>Tournoi · manche ${tt.i+1} sur ${tt.n}</b><span class="small">${esc(tt.cur)}</span></div>${H&&['vfEnd','qsjR','impRes','rkR'].includes(v.phase)?`<button class="pri" style="width:100%;margin-top:10px" data-a="oA" data-x="tnext">Fin de la manche</button>`:''}</div>`+body}}
  return `${t}<main class="band"><div class="wrap stack">${lost}${body}${v.phase!='lobby'?back:''}${sc()}<p><button class="ghost" data-a="oLeave">Quitter le salon</button></p></div></main>`}
 
 function encNextChar(){const g=S.g;g.i++;g.price=0;g.lead=null;g.hist=[];if(g.i>=g.chars.length||g.teams.every(t=>t.m<10)){g.unsold.push(...g.chars.slice(g.i));S.screen='encResult'}}
@@ -1806,7 +1840,116 @@ ${howTo('b')}
 <div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu lances la partie</p><button class="pri" style="width:100%" data-a="bCreate">Créer une partie</button></div>
 <div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="bJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
 <p class="small">Il faut internet sur les deux téléphones.</p></div></main>`}
-const VIEWS={pdSetup,pdPlay,solo,soloPlay,soloEnd:soloEnd_v,miSetup,miReady,miPlay,miTurn,miEnd,about,settings,roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+
+/* ================= Nouveaux jeux ================= */
+/* --- Blind test fredonné : [animé, titre, artiste] --- */
+const OPN=[
+['op','We Are!','Hiroshi Kitadani'],['op','We Go!','Hiroshi Kitadani'],['op','Hope','Namie Amuro'],['op','Over the Top','Hiroshi Kitadani'],
+['na','Haruka Kanata','Asian Kung-Fu Generation'],['na','Blue Bird','Ikimono-gakari'],['na','Silhouette','KANA-BOON'],['na','GO!!!','FLOW'],
+['db','Cha-La Head-Cha-La','Hironobu Kageyama'],
+['ds','Gurenge','LiSA'],['ds','Zankyou Sanka','Aimer'],
+['jjk','Kaikai Kitan','Eve'],['jjk','Specialz','King Gnu'],
+['mha','The Day','Porno Graffitti'],['mha','Peace Sign','Kenshi Yonezu'],
+['snk','Guren no Yumiya','Linked Horizon'],['snk','Shinzou wo Sasageyo!','Linked Horizon'],['snk','My War','Shinsei Kamattechan'],['snk','The Rumbling','SiM'],
+['hxh','Departure!','Masatoshi Ono'],
+['bl','Asterisk','Orange Range'],['bl','Scar','Tatsuya Kitani'],
+['dn','The World','Nightmare'],['dn',"What's up, people?!",'Maximum the Hormone'],
+['fma','Again','YUI'],['fma','Golden Time Lover','Sukima Switch'],['fma','Melissa','Porno Graffitti'],
+['ft','Snow Fairy','Funkist'],
+['csm','Kick Back','Kenshi Yonezu'],
+['hq','Imagination','SPYAIR'],['hq','Fly High!!','Burnout Syndromes'],
+['opm','The Hero!!','JAM Project']];
+const btPool=()=>{const p=OPN.filter(o=>S.animes.includes(o[0]));return p.length?p:OPN};
+const btPick=()=>{const g=S.g;g.song=pickFresh('bt',btPool().filter(o=>o!==g.song),o=>o[1],1)[0]||rnd(btPool())};
+function btSetup(){const g=S.g;return `${top('Blind test fredonné')}<main class="band"><div class="wrap stack">${howTo('bt')}${who(2)}
+<div class="panel"><p class="lab" style="margin-top:0">Temps pour faire deviner</p><div class="row">${[30,45,60].map(n=>`<button class="chip" data-a="set" data-k="dur" data-v="${n}" aria-pressed="${g.durSel==n}">${n} s</button>`).join('')}</div><p class="small">${btPool().length} génériques avec les animés cochés.</p></div>
+<div class="cta"><button class="pri" data-a="btGo" ${S.players.length<2?'disabled':''}>Commencer</button></div>${scoreboard()}</div></main>`}
+const btSinger=()=>S.players[S.g.turn%Math.max(1,S.players.length)]||'Joueur';
+function btReady(){const g=S.g;return `${top('Blind test fredonné')}<main class="band"><div class="wrap stack">
+<div class="card"><p>Passe le téléphone à</p><div class="big">${esc(btSinger())}</div><p class="small">C'est toi qui fredonnes. Les autres, ne regardez pas l'écran.</p><p><button class="pri" data-a="btSee">Voir ma chanson</button></p></div>${scoreboard()}</div></main>`}
+function btSing(){const g=S.g,o=g.song,left=g.end?Math.max(0,Math.ceil((g.end-Date.now())/1000)):g.dur;
+ const others=S.players.filter(p=>p!=btSinger());
+ return `${top('Blind test fredonné')}<main class="band"><div class="wrap stack">
+<div class="card"><span class="tag">${animeName(o[0])}</span><div class="big" style="margin-top:10px">${esc(o[1])}</div><p>${esc(o[2])}</p>${g.end?'':`<p class="small">Fredonne l'opening (sans les paroles !). Les autres doivent trouver l'animé.</p><p><button class="ghost" data-a="btSwap">Je ne la connais pas, autre chanson</button></p>`}</div>
+${g.end?`<div class="timer ${left<=10?'low':''}" id="tm" style="font-size:clamp(56px,16vw,88px)">${g.out?'0':left}</div><div class="bar"><i id="tb" style="width:${g.out?0:Math.max(0,(g.end-Date.now())/(g.dur*10))}%"></i></div>
+<div class="panel"><p class="lab" style="margin-top:0">${g.out?'Temps écoulé ! Quelqu\'un a trouvé ?':'Qui a trouvé ?'}</p><div class="opts two">${others.map(p=>`<button data-a="btWin" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div><p style="margin-top:10px"><button data-a="btWin" data-v="">Personne n'a trouvé</button></p></div>`
+:`<div class="cta"><button class="pri" data-a="btStart">Lancer le chrono (${g.dur} s)</button></div>`}</div></main>`}
+function btRes(){const g=S.g,o=g.song;return `${top('Blind test fredonné')}<main class="band tone"><div class="wrap stack">
+<div class="card"><p>${g.win?`<b class="good">${esc(g.win)} a trouvé !</b> +1 pour ${esc(g.win)} et +1 pour ${esc(btSinger())}`:'<b class="bad">Personne n\'a trouvé</b>'}</p><div class="big">${animeName(o[0])}</div><p>« ${esc(o[1])} » · ${esc(o[2])}</p></div>
+<div class="cta"><button class="pri" data-a="btNext">Au tour de ${esc(S.players[(g.turn+1)%Math.max(1,S.players.length)]||'Joueur')}</button></div>${scoreboard()}</div></main>`}
+
+/* --- Qui a dit ça ? : [animé, réplique, perso] --- */
+const QD=[
+['op',"Le roi des pirates, ce sera moi !",'Luffy'],['op',"Rien… Il ne s'est rien passé.",'Zoro'],['op',"Le One Piece existe !",'Barbe Blanche'],['op',"Merci… de m'avoir aimé.",'Ace'],['op',"J'ai misé ce bras sur l'avenir.",'Shanks'],['op',"Un cuisinier ne frappe jamais une femme, même s'il doit en mourir.",'Sanji'],
+['na',"Je ne reviens jamais sur ma parole, c'est ça mon nindô !",'Naruto'],['na',"Pardonne-moi, Sasuke… C'est la dernière fois.",'Itachi'],['na',"Que le monde connaisse la douleur.",'Pain'],['na',"Pff… Quelle galère.",'Shikamaru'],
+['db',"Son niveau de puissance dépasse les 8000 !",'Vegeta'],['db',"Mon niveau de puissance est de 530 000.",'Freezer'],['db',"Je suis un Saiyan élevé sur Terre !",'Goku'],
+['dn',"Je suis la justice !",'Light'],['dn',"Je suis L.",'L'],['dn',"Les humains sont vraiment intéressants.",'Ryuk'],
+['snk',"Je les exterminerai tous, jusqu'au dernier !",'Eren'],['snk',"Offrez vos cœurs !",'Erwin'],
+['jjk',"Rassure-toi, je suis le plus fort.",'Gojo'],['jjk',"Apprends à rester à ta place.",'Sukuna'],
+['mha',"Tout va bien ! Pourquoi ? Parce que je suis là !",'All Might'],
+['ds',"Garde la tête haute et que ton cœur s'embrase !",'Rengoku'],
+['fma',"Toutes les femmes officiers porteront des mini-jupes !",'Roy Mustang'],
+['opm',"Cent pompes, cent abdos, cent squats et dix kilomètres de course. Tous les jours !",'Saitama'],
+['bl',"Depuis quand as-tu l'illusion que je n'utilisais pas Kyoka Suigetsu ?",'Aizen'],['bl',"Je veux juste me battre contre des types forts.",'Kenpachi'],
+['ft',"Je suis tout feu tout flamme !",'Natsu'],['ft',"Aye !",'Happy']];
+const qdNames=a=>[...new Set([...MI.filter(c=>c.a==a).map(c=>c.n),...QD.filter(q=>q[0]==a).map(q=>q[2])])];
+function qdDeal(){const g=S.g;const pool=QD.filter(q=>S.animes.includes(q[0]));g.qs=pickFresh('qd',pool.length>=5?pool:QD,q=>q[1],10).map(q=>{const opts=shuffle([q[2],...shuffle(qdNames(q[0]).filter(n=>n!=q[2])).slice(0,3)]);return {a:q[0],txt:q[1],opts,ans:opts.indexOf(q[2])}});g.i=0;g.ans=null;g.ok=0;g.turn=0;g.pp={}}
+function qdPlay(){const g=S.g;if(g.i>=g.qs.length)return `${top('Qui a dit ça ?')}<main class="band tone"><div class="wrap stack"><div class="card"><p>Partie terminée</p><div class="big">${g.ok} / ${g.qs.length}</div><p class="small">bonnes réponses au total</p></div>${scoreboard()}${T?tBtn():'<div class="cta"><button class="pri" data-a="qdAgain">Nouvelle série</button></div>'}</div></main>`;
+ const q=g.qs[g.i],p=S.players.length?S.players[g.turn%S.players.length]:'',done=g.ans!=null;
+ return `${top('Qui a dit ça ?')}<main class="band"><div class="wrap stack">${g.i==0&&!done&&!T?howTo('qd'):''}<p class="small">Réplique ${g.i+1} sur ${g.qs.length}${p?` · au tour de <b>${esc(p)}</b>`:''}</p>
+<div class="card"><span class="tag">${animeName(q.a)}</span><div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">« ${esc(q.txt)} »</div></div>
+<div class="opts two">${q.opts.map((o,i)=>`<button data-a="qdAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):''}" ${done?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+${done?`<div class="panel fb"><h2 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?'Bonne réponse':'Raté'}</h2><p>C'est <b>${esc(q.opts[q.ans])}</b> qui le dit.</p></div><button class="pri" data-a="qdNext">${g.i+1>=g.qs.length?'Voir le résultat':'Réplique suivante'}</button>`:''}</div></main>`}
+
+/* --- Tu préfères ? --- */
+const TPQ=[
+["Avoir le fruit du Gomu Gomu","Avoir le Sharingan"],["Être dans l'équipage de Luffy","Être dans l'équipe 7 de Kakashi"],["Avoir Gojo comme prof","Avoir All Might comme prof"],
+["Manger chez Sanji tous les jours","Manger les ramen d'Ichiraku tous les jours"],["Avoir un Death Note","Avoir les Dragon Balls une seule fois"],["Vivre dans les murs de Paradis","Vivre à Konoha"],
+["Pouvoir voler comme Goku","Pouvoir te téléporter comme Minato"],["Avoir Pochita comme animal","Avoir Happy comme animal"],["Être un Pilier de Demon Slayer","Être un capitaine du Gotei 13"],
+["Affronter Sukuna","Affronter Madara"],["Avoir la force de Saitama mais être chauve","Garder tes cheveux et rester normal"],["Être l'élève de Jiraiya","Être l'élève de Tortue Géniale"],
+["Faire équipe avec Kirua","Faire équipe avec Zoro (qui se perd tout le temps)"],["Avoir l'alchimie sans cercle","Avoir le Bankai"],["Devoir fuir Makima","Devoir fuir Muzan"],
+["Être le rival de Bakugo","Être le rival de Vegeta"],["Avoir la Nen de Gon","Avoir la magie de Natsu"],["Partir à l'aventure sur Grand Line","Passer l'examen des Hunters"],
+["Avoir L comme coloc","Avoir Ryuk comme coloc"],["Jouer au volley avec Hinata","Faire un 1 contre 1 avec Isagi"],["Revivre ton anime préféré pour la première fois","Avoir une saison inédite de ton anime préféré"],
+["Ne regarder que des openings","Ne regarder que des épisodes sans opening"],["Avoir l'armure d'Alphonse","Avoir le bras automail d'Edward"],["Être Hokage","Être roi des pirates"],
+["Avoir l'Infini de Gojo","Avoir la Super Régénération d'un titan"],["Vivre dans le monde de One Piece","Vivre dans le monde de Naruto"],["Combattre aux côtés de Livaï","Combattre aux côtés de Rengoku"],
+["Être immortel comme Hidan","Être le plus fort mais t'ennuyer comme Saitama"],["Ne plus jamais voir de filler","Avoir tous les animés en version doublée parfaite"],["Avoir un Stand de JoJo","Avoir un Alter de My Hero Academia"]];
+function tpDeal(){const g=S.g;g.q=pickFresh('tp',TPQ,q=>q[0],1)[0];g.a=[];g.res=null;g.n=(g.n||0)+1}
+function tpPlay(){const g=S.g,q=g.q,P=S.players;
+ return `${top('Tu préfères ?')}<main class="band"><div class="wrap stack">${g.n==1&&!g.res?howTo('tp'):''}
+<div class="card"><p>Tu préfères…</p><div class="tp"><div class="t">${esc(q[0])}</div><b>ou</b><div class="f">${esc(q[1])}</div></div></div>
+${g.res?`<div class="card fb"><p>${g.res.w==null?'<b>Égalité !</b> Personne ne marque.':`La majorité a choisi <b>${esc(q[g.res.w])}</b>. +1 pour ${g.res.who.map(esc).join(', ')}.`}</p><p class="small">${g.res.na} pour le 1er choix · ${g.res.nb} pour le 2e</p></div><div class="cta"><button class="pri" data-a="tpNext">Question suivante</button></div>`
+:`<div class="panel"><p class="lab" style="margin-top:0">Votez à main levée, puis touchez ceux qui ont choisi « ${esc(q[0])} »</p><div class="row">${P.map(p=>`<button class="chip" data-a="tpTog" data-v="${esc(p)}" aria-pressed="${g.a.includes(p)}">${av(p)} ${esc(p)}</button>`).join('')}</div><p class="small">Les autres ont choisi « ${esc(q[1])} ». La majorité gagne 1 point.</p></div>
+<div class="cta"><button class="pri" data-a="tpShow" ${P.length<2?'disabled':''}>Voir le résultat</button></div><p style="text-align:center;margin:0"><button class="ghost" data-a="tpNext">Passer sans compter les points</button></p>`}
+${scoreboard()}</div></main>`}
+
+/* --- Draft d'équipe --- */
+function drSetup(){const g=S.g;return `${top("Draft d'équipe")}<main class="band"><div class="wrap stack">${howTo('dr')}${who(2)}
+<div class="panel"><p class="lab" style="margin-top:0">Persos par équipe</p><div class="row">${[3,4,5].map(n=>`<button class="chip" data-a="set" data-k="per" data-v="${n}" aria-pressed="${g.per==n}">${n}</button>`).join('')}</div>
+<p class="lab">Animé des persos</p><div class="row"><button class="chip" data-a="set" data-k="an" data-v="mix" aria-pressed="${g.an=='mix'}">Tous mélangés</button><button class="chip" data-a="set" data-k="an" data-v="rnd" aria-pressed="${g.an=='rnd'}">Un au hasard</button>${S.animes.map(a=>`<button class="chip" data-a="set" data-k="an" data-v="${a}" aria-pressed="${g.an==a}">${animeName(a)}</button>`).join('')}</div>
+${lvlRow(g.d,'data-a="set" data-k="d"',HN.enc)}</div>
+<div class="cta"><button class="pri" data-a="drGo" ${S.players.length<2?'disabled':''}>Lancer le draft</button></div>${scoreboard()}</div></main>`}
+const drWho=g=>{const n=g.order.length,r=Math.floor(g.pick/n),i=g.pick%n;return g.order[r%2?n-1-i:i]};
+function drPlay(){const g=S.g,cur=drWho(g);return `${top("Draft d'équipe")}<main class="band"><div class="wrap stack">
+<div class="card"><p class="small">Choix ${g.pick+1} sur ${g.order.length*g.per}${g.an!='mix'?' · '+animeName(g.anime):''}</p><p>Au tour de</p><div class="big">${esc(cur)}</div><p class="small">Choisis un perso pour ton équipe.</p></div>
+<div class="opts two dr">${g.pool.map((c,i)=>g.taken[i]?`<button disabled class="dim">${esc(c.n)}<small>${esc(g.taken[i])}</small></button>`:`<button data-a="drPick" data-v="${i}">${esc(c.n)}${g.an=='mix'?`<small>${animeName(c.a)}</small>`:''}</button>`).join('')}</div>
+${drTeams(g)}</div></main>`}
+const drTeams=g=>`<div class="rkgrid">${g.order.map(p=>`<div class="panel ${drWho(g)==p&&!g.done?'lead':''}"><h3>${av(p)} ${esc(p)}</h3><div class="roster" style="margin-top:8px">${(g.teams[p]||[]).map(c=>`<span>${esc(c.n)}</span>`).join('')||'<span class="small empty">Aucun perso</span>'}</div></div>`).join('')}</div>`;
+function drEnd(){const g=S.g;return `${top("Draft d'équipe")}<main class="band"><div class="wrap stack">
+<div class="card"><p>Draft terminé</p><div class="big">Qui a la meilleure équipe ?</div><p class="small">Débattez, puis votez à main levée.</p></div>${drTeams(g)}
+${g.voted?`<div class="card fb"><p>Victoire de</p><div class="big">${esc(g.voted)}</div><p class="small">+2 points</p></div><div class="cta"><button class="pri" data-a="drAgain">Nouveau draft</button></div>`:`<div class="panel"><p class="lab" style="margin-top:0">L'équipe gagnante</p><div class="opts two">${g.order.map(p=>`<button data-a="drWin" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`}${scoreboard()}</div></main>`}
+
+/* --- Imposteur : vote secret sur le téléphone --- */
+function impVote(){const g=S.g,P=S.players,v=P[g.vi];return `${top('Imposteur')}<main class="band tone"><div class="wrap stack"><p class="small">Vote ${g.vi+1} sur ${P.length}</p>
+<div class="card">${g.vshow?`<p>${esc(v)}, qui est l'imposteur ?</p><p class="small">Ton vote reste secret.</p><div class="opts two" style="margin-top:12px">${P.map((p,i)=>i==g.vi?'':`<button data-a="impV" data-v="${i}">${esc(p)}</button>`).join('')}</div>`
+:`<p>Passe le téléphone à</p><div class="big">${esc(v)}</div><p class="small">Les autres, regardez ailleurs.</p><p><button class="pri" data-a="impVS">Voter en secret</button></p>`}</div></div></main>`}
+
+/* --- Enchères : chrono par perso --- */
+let encT=null;
+function encTimer(){clearInterval(encT);encT=null;const g=S.g;if(!g.tm||S.screen!='encPlay')return;g.end=Date.now()+g.tm*1000;g.dur=g.tm;g.lastBeep=null;
+ encT=setInterval(()=>{if(S.screen!='encPlay'||S.g!==g){clearInterval(encT);encT=null;return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000)),el=$('#tm');if(el){el.textContent=left;el.classList.toggle('low',left<=3)}const b=$('#tb');if(b)b.style.width=Math.max(0,(g.end-Date.now())/(g.dur*10))+'%';
+  if(left<=3&&left>0&&g.lastBeep!==left){g.lastBeep=left;sfx.tick(left)}if(left<=0){clearInterval(encT);encT=null;if(g.lead!=null)A.sold();else A.pass();draw()}},150)}
+
+const VIEWS={btSetup,btReady,btSing,btRes,qdPlay,tpPlay,drSetup,drPlay,drEnd,impVote,pdSetup,pdPlay,solo,soloPlay,soloEnd:soloEnd_v,miSetup,miReady,miPlay,miTurn,miEnd,about,settings,roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
 function draw(){const sy=window.scrollY,same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];app.classList.toggle('enter',!same);app.innerHTML=VIEWS[S.screen]();
 if(same)app.querySelectorAll('.card').forEach((c,i)=>{const b=c.querySelector('.big');if(b&&b.textContent!==old[i])c.classList.add('pop')});
 if(sheetFn&&$('#sheet').open){$('#sheet').innerHTML=sheetFn()}
@@ -1841,11 +1984,15 @@ bVote(d){bAct({a:'vote',w:+d.w})},
 open(d){S.g={};const k=d.g;
  if(!S.animes.length){S.animes=['op'];save()}
  if(k=='imp'){S.g={nImp:S.players.length>=7?2:1,mode:'close',talk:180,d:S.lvl,hint:1};S.screen='impSetup'}
- if(k=='enc'){const o=store.get('teams',['Équipe rouge','Équipe bleue']);S.g={names:o,budget:300,an:'rnd',d:S.lvl};S.screen='encSetup'}
+ if(k=='enc'){const o=store.get('teams',['Équipe rouge','Équipe bleue']);S.g={names:o,budget:300,an:'rnd',d:S.lvl,tm:store.get('encTm',0)};S.screen='encSetup'}
  if(k=='chr'){S.g={turn:0,best:[],d:S.lvl};S.screen='chrSetup'}
  if(k=='vf'){S.g={d:S.lvl};vfDeal();S.screen='vfPlay'}
  if(k=='qsj'){const an=store.get('qsjAn','all');S.g={seen:[],start:0,an:ANIME[an]?an:'all'};S.screen='qsjSetup'}
  if(k=='pd'){S.g={d:S.lvl,start:0};S.screen='pdSetup'}
+ if(k=='bt'){S.g={turn:0,durSel:store.get('btDur',45)};S.screen='btSetup'}
+ if(k=='qd'){S.g={};qdDeal();S.screen='qdPlay'}
+ if(k=='tp'){S.g={};tpDeal();S.screen='tpPlay'}
+ if(k=='dr'){S.g={per:3,an:'mix',d:S.lvl};S.screen='drSetup'}
  if(k=='mi'){S.g={names:store.get('teams',['Équipe rouge','Équipe bleue']),rounds:3,d:S.lvl};S.screen='miSetup'}},
 anime(d){const a=d.k;S.animes=S.animes.includes(a)?S.animes.filter(x=>x!=a):[...S.animes,a];if(!S.animes.length)S.animes=[a];save()},
 delP(d){S.players.splice(+d.i,1);save()},
@@ -1868,17 +2015,38 @@ tFinal(){const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1]);T.done
 tQuit(){T=null;store.set('tourney',null);S.screen='home'},
 tAbort(){T=null;store.set('tourney',null)},
 snd(){S.snd=!S.snd;store.set('snd',S.snd);if(S.snd)sfx.ok()},
-set(d){const v=isNaN(+d.v)||d.k=='bidder'?d.v:+d.v;S.g[d.k=='dur'?'durSel':d.k]=v;if(d.k=='d'){S.lvl=v;store.set('lvl',v)}},
-impStart(){stopT();played('imp');impDeal()},
+set(d){const v=isNaN(+d.v)||d.k=='bidder'?d.v:+d.v;S.g[d.k=='dur'?'durSel':d.k]=v;if(d.k=='d'){S.lvl=v;store.set('lvl',v)}if(d.k=='team'&&S.screen=='pdSetup')S.g.names=S.g.names||store.get('teams',['Équipe rouge','Équipe bleue'])},
+btGo(){played('bt');const g=S.g;g.dur=g.durSel||45;store.set('btDur',g.dur);g.turn=0;btPick();g.end=0;S.screen='btReady'},
+btSee(){S.screen='btSing'},
+btSwap(){btPick()},
+btStart(){countdown('Prépare-toi à fredonner',()=>{const g=S.g;g.end=Date.now()+g.dur*1000;g.out=false;runTimer(()=>{S.g.out=true;draw()});draw()});return 'nodraw'},
+btWin(d){const g=S.g;stopT();g.win=d.v||null;if(g.win){pts(g.win,1);pts(btSinger(),1);celebrate();rec('Blind test fredonné',g.win,animeName(g.song[0])+' · '+g.song[1])}else sfx.bad();S.screen='btRes'},
+btNext(){const g=S.g;g.turn++;g.end=0;g.out=false;g.win=null;btPick();S.screen='btReady'},
+qdAns(d){played('qd');const g=S.g,q=g.qs[g.i];if(g.ans!=null)return;g.ans=+d.v;if(g.ans==q.ans){g.ok++;sfx.ok();if(S.players.length){const p=S.players[g.turn%S.players.length];pts(p,1);g.pp[p]=(g.pp[p]||0)+1}}else{sfx.bad();buzz(120)}},
+qdNext(){const g=S.g;g.i++;g.ans=null;g.turn++;if(g.i>=g.qs.length){const e=Object.entries(g.pp).sort((a,b)=>b[1]-a[1]);rec('Qui a dit ça ?',e[0]?e[0][0]:'',g.ok+' / '+g.qs.length);celebrate()}},
+qdAgain(){qdDeal()},
+tpTog(d){const g=S.g,p=d.v;g.a=g.a.includes(p)?g.a.filter(x=>x!=p):[...g.a,p]},
+tpShow(){played('tp');const g=S.g,P=S.players,A1=g.a.filter(p=>P.includes(p)),B1=P.filter(p=>!A1.includes(p));const w=A1.length==B1.length?null:A1.length>B1.length?0:1;const who=w==null?[]:w==0?A1:B1;who.forEach(p=>pts(p,1));g.res={w,who,na:A1.length,nb:B1.length};if(w!=null)sfx.ok();else sfx.bad()},
+tpNext(){tpDeal()},
+drGo(){played('dr');const g=S.g,P=S.players,need=P.length*g.per+4;g.anime=g.an=='rnd'?rnd(S.animes):g.an;
+ let pool;if(g.an=='mix'){const per=Math.ceil(need/Math.max(1,S.animes.length))+1;pool=shuffle(S.animes.flatMap(a=>shuffle(aucPool(a,g.d)).slice(0,per).map(n=>({n,a})))).slice(0,need)}else pool=pickFresh('dr',aucPool(g.anime,g.d),x=>g.anime+':'+x,need).map(n=>({n,a:g.anime}));
+ Object.assign(g,{pool,taken:{},teams:{},order:shuffle(P),pick:0,done:false,voted:null});S.screen='drPlay'},
+drPick(d){const g=S.g,i=+d.v;if(g.taken[i]||g.done)return;const p=drWho(g);g.taken[i]=p;(g.teams[p]=g.teams[p]||[]).push(g.pool[i]);sfx.tap();g.pick++;if(g.pick>=g.order.length*g.per){g.done=true;S.screen='drEnd';sfx.gavel()}},
+drWin(d){const g=S.g;if(g.voted)return;g.voted=d.v;pts(d.v,2);rec("Draft d'équipe",d.v,(g.an=='mix'?'Tous les animés':animeName(g.anime))+' · '+g.per+' persos');celebrate()},
+drAgain(){S.screen='drSetup'},
+impVoteGo(){const g=S.g;stopT();g.vi=0;g.vshow=false;g.votes={};S.screen='impVote'},
+impVS(){S.g.vshow=true},
+impV(d){const g=S.g;g.votes[+d.v]=(g.votes[+d.v]||0)+1;g.vshow=false;sfx.tap();buzz(30);g.vi++;if(g.vi>=S.players.length){const t=g.votes,mx=Math.max(...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx).map(Number);g.caught=top.length==1&&g.imps.includes(top[0]);S.screen='impResult';A.impWin({v:g.caught?'civ':'imp'})}},
+impStart(){stopT();played('imp');S.g.votes=null;impDeal()},
 impShow(){S.g.shown=true},
 impNext(){const g=S.g;g.shown=false;if(g.turn<S.players.length-1)g.turn++;else S.screen='impTalk'},
 impEnd(){stopT();S.screen='impResult'},
 impWin(d){const g=S.g;if(g.scored)return;g.scored=1;celebrate();rec('Imposteur',d.v=='civ'?'':g.imps.map(i=>S.players[i]).join(' et '),d.v=='civ'?"L'imposteur a été démasqué":"L'imposteur s'en sort");if(d.v=='civ')S.players.forEach((p,i)=>{if(!g.imps.includes(i))pts(p,1)});else g.imps.forEach(i=>pts(S.players[i],2))},
-encGo(){played('enc');const g=S.g;g.names=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.names);g.anime=g.an=='rnd'?rnd(S.animes):g.an;g.chars=pickFresh('enc',aucPool(g.anime,g.d),x=>g.anime+':'+x,10);g.teams=g.names.map(n=>({n,m:g.budget,r:[]}));g.i=0;g.price=0;g.lead=null;g.hist=[];g.unsold=[];g.voted=0;S.screen='encPlay'},
-raise(d){const g=S.g,t=+d.t,inc=+d.v;if(g.teams[t].m<g.price+inc||g.lead===t)return;g.hist.push([g.price,g.lead]);g.price+=inc;g.lead=t;beep(760,.08)},
-unbid(){const g=S.g,h=g.hist.pop();if(h)[g.price,g.lead]=h},
-sold(){const g=S.g,t=g.teams[g.lead];t.m-=g.price;t.r.push([g.chars[g.i],g.price]);sfx.gavel();stamp('Adjugé !');encNextChar()},
-pass(){const g=S.g;g.unsold.push(g.chars[g.i]);encNextChar()},
+encGo(){played('enc');const g=S.g;g.names=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.names);g.anime=g.an=='rnd'?rnd(S.animes):g.an;g.chars=pickFresh('enc',aucPool(g.anime,g.d),x=>g.anime+':'+x,10);g.teams=g.names.map(n=>({n,m:g.budget,r:[]}));g.i=0;g.price=0;g.lead=null;g.hist=[];g.unsold=[];g.voted=0;store.set('encTm',g.tm||0);S.screen='encPlay';encTimer()},
+raise(d){const g=S.g,t=+d.t,inc=+d.v;if(g.teams[t].m<g.price+inc||g.lead===t)return;g.hist.push([g.price,g.lead]);g.price+=inc;g.lead=t;beep(760,.08);encTimer()},
+unbid(){const g=S.g,h=g.hist.pop();if(h)[g.price,g.lead]=h;encTimer()},
+sold(){const g=S.g,t=g.teams[g.lead];t.m-=g.price;t.r.push([g.chars[g.i],g.price]);sfx.gavel();stamp('Adjugé !');encNextChar();encTimer()},
+pass(){const g=S.g;g.unsold.push(g.chars[g.i]);encNextChar();encTimer()},
 encWin(d){const g=S.g;if(g.voted)return;g.voted=1;const t=g.teams[+d.t];pts(t.n,1);rec('Enchères',t.n,t.r.length+' persos achetés');celebrate()},
 encAgain(){S.screen='encSetup'},
 plus(){const g=S.g;g.n++;beep(990,.06);if(g.target&&g.n>=g.target)return finishChallenge()},
@@ -1900,7 +2068,7 @@ hc(d){S.hc=d.v=='1';store.set('hc',S.hc);applyA11y()},
 rm(d){S.rm=d.v=='1';store.set('rm',S.rm);applyA11y()},
 clearSeen(){for(const k in SEEN)delete SEEN[k];seenSave()},
 shareImg(d){shareImg(d.k);return 'nodraw'},
-pdGo(){played('pd');pdDeal();S.screen='pdPlay'},
+pdGo(){played('pd');const g=S.g;if(g.team){g.tn=[0,1].map(i=>($('#t'+i)?.value||'').trim()||['Équipe rouge','Équipe bleue'][i]);store.set('teams',g.tn)}pdDeal();S.screen='pdPlay'},
 pdL(d){pdLetter(d.v)},
 pdClue(){const g=S.g;if(g.over||g.clue>=4||PD_MAX-g.err<=1||dOf(g.d)=='z')return;g.clue++;g.err++},
 pdNext(){pdDeal()},
@@ -1934,7 +2102,7 @@ document.addEventListener('click',e=>{const d=$('#tipDlg');if(!d)return;const id
  if(e.target.closest('#tipOpen')){$('#tipMsg').textContent='';d.showModal?d.showModal():d.setAttribute('open','')}
  else if(id=='tipClose'||e.target===d&&(r=>e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)(d.getBoundingClientRect())){d.close?d.close():d.removeAttribute('open')}
  else if(id=='tipCopy'){const v='FR7640618802640004027735363',m=$('#tipMsg'),ok=()=>m.textContent='IBAN copié !',ko=()=>{m.textContent='Sélectionne l\'IBAN ci-dessus pour le copier.';getSelection().selectAllChildren($('#tipIban'))};try{navigator.clipboard.writeText(v).then(ok,ko)}catch(x){ko()}}});
-Object.assign(window.SM,{soloQ,ANIME});
+Object.assign(window.SM,{soloQ,ANIME,O});
 /* Bouton retour du téléphone : revient à l'accueil au lieu de fermer l'appli */
 window.addEventListener('popstate',()=>{if(cdOn)return;if($('#sheet').open){closeSheet();try{history.pushState({mp:1},'')}catch(e){}return}if(S.screen=='home')return;if(inGame()){openSheet(quitSheet);try{history.pushState({mp:1},'')}catch(e){}return}A.home({});draw()});
 $('#sheet').addEventListener('close',()=>{sheetFn=null});
