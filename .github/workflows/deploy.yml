@@ -32,5 +32,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub met parfois quelques secondes à rendre le paquet disponible : on attend, et on réessaie si besoin
+      - name: Attendre que le paquet soit disponible
+        run: sleep 20
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Attendre avant de réessayer
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 60
       - id: deployment
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
