@@ -1696,7 +1696,7 @@ bt:{t:'Blind test fredonné',s:["Un joueur voit un opening en secret et le fredo
 qd:{t:'Qui a dit ça ?',s:["Une réplique culte s'affiche.","Le joueur dont c'est le tour choisit le perso qui l'a dite, parmi 4.","Bonne réponse : +1 point. Puis on passe le téléphone."],x:"10 répliques par partie."},
 tp:{t:'Tu préfères ?',s:["Un dilemme manga s'affiche : deux choix.","Tout le monde vote à main levée en même temps.","Touche ceux qui ont choisi le 1er choix : la majorité gagne 1 point."],x:"Parfait pour débattre entre deux autres jeux."},
 dr:{t:"Draft d'équipe",s:["Une liste de persos s'affiche.","Chacun son tour choisit un perso pour son équipe (l'ordre s'inverse à chaque tour).","À la fin, la table vote pour la meilleure équipe : +2 points."],x:"Pense aux combats : force, pouvoirs, entente entre les persos."},
-solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, survie, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"Au contre-la-montre, une erreur enlève 3 secondes."}};
+solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, survie, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"En survie, une seule vie et des questions pièges de temps en temps. Au contre-la-montre, une erreur enlève 3 secondes."}};
 const SCR_RULE={impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo',btSetup:'bt',btReady:'bt',btSing:'bt',btRes:'bt',qdPlay:'qd',tpPlay:'tp',drSetup:'dr',drPlay:'dr',drEnd:'dr',impVote:'imp'};
 const ruleKey=()=>S.screen=='room'&&O.ai?'ai':SCR_RULE[S.screen]||'';
 const PLAYED=store.get('played',{});
@@ -2108,6 +2108,7 @@ const BADGES=[
 ['sv15','Survivant','15 bonnes réponses en Survie.',()=>Math.max(0,...Object.values(SP.surv))>=15],
 ['svx','Survivant expert','10 bonnes réponses en Survie Expert.',()=>(SP.surv.x||0)>=10],
 ['svz','Intouchable','10 bonnes réponses en Survie Impossible.',()=>(SP.surv.z||0)>=10],
+['tr5','Pas dupe','Évite 5 questions pièges en Survie.',()=>(SP.trap||0)>=5],
 ['cl20','Éclair','20 bonnes réponses en Contre-la-montre.',()=>SP.clm>=20],
 ['ex50','Vrai fan','50 bonnes réponses en Expert.',()=>SP.expert>=50],
 ['m50','Spécialiste','Maîtrise un animé à 50 %.',()=>Object.keys(ANIME).some(a=>mastery(a)>=50)],
@@ -2135,7 +2136,7 @@ function soloQ(an,d,rand){rand=rand||Math.random;const pick=a=>a[Math.floor(rand
  return null}
 function shuffleR(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seedR(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
-const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Trois vies. Une erreur = une vie en moins. Tiens le plus longtemps possible.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},ult:{n:'Défi ultime',d:'10 questions Impossible sur One Piece, Naruto et Dragon Ball Z : dates d\'anniversaire, primes, doubleurs, détails oubliés. Un seul indice et 6 choix pour les persos. Pas de joker.'}};
+const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Une seule vie : la moindre erreur et c\'est fini. Attention, des questions pièges se glissent de temps en temps.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},ult:{n:'Défi ultime',d:'10 questions Impossible sur One Piece, Naruto et Dragon Ball Z : dates d\'anniversaire, primes, doubleurs, détails oubliés. Un seul indice et 6 choix pour les persos. Pas de joker.'}};
 function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&SP.daily.date==today()?SP.daily:null,nb=Object.keys(SP.badges).length;
  const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');const streak=SP.days.last==today()||SP.days.last==yd?SP.days.n:0;
  return `<header class="appbar">${LOGO}<div><h1>Mode solo</h1><p>Niveau ${l} · ${spTitle(l)}</p></div></header><main class="band"><div class="wrap stack">
@@ -2148,14 +2149,34 @@ function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&
  <div class="panel"><h3>Entraînement et maîtrise</h3><p class="small">${SM_MODES.train.d} La maîtrise compte les questions différentes que tu as réussies.</p><div class="mast">${Object.keys(ANIME).map(a=>`<button data-a="soloGo" data-v="train" data-k="${a}"><span>${ANIME[a].name}</span><span class="bar"><i style="width:${mastery(a)}%"></i></span><small>${mastery(a)} %</small></button>`).join('')}</div></div>
  <div class="panel"><h3>Badges</h3><div class="badges">${BADGES.map(([id,n,dsc])=>`<div class="${SP.badges[id]?'on':''}"><b>${SP.badges[id]?'★':'☆'} ${n}</b><span>${dsc}</span></div>`).join('')}</div></div>
  </div></main>${nav()}`}
-function soloStart(mode,k){const g=S.g={solo:mode,k,i:0,score:0,lives:3,combo:0,bc:0,xp:0,ans:null,log:[],miss:[],hid:[],joker:mode=='surv'||mode=='train'?1:0,d:mode=='surv'?k:mode=='daily'?'m':mode=='ult'?'z':S.lvl};
+const SURV_LIVES=1;
+/* Questions pièges du mode Survie : noms qui se ressemblent, « Aucune de ces réponses », question à l'envers */
+const nameToks=q=>new Set(norm(q[1].replace(/\|/g,' ')).split(' ').filter(w=>w.length>2));
+function nearNames(q,all,n){const nm=qName(q),tk=nameToks(q),f=norm(nm)[0];
+ const sc=o=>{let k=0;for(const w of nameToks(o))if(tk.has(w))k+=3;if(norm(qName(o))[0]==f)k+=1;return k+Math.random()};
+ const seen=new Set([nm]),out=[];for(const o of all.slice().sort((a,b)=>sc(b)-sc(a))){const m=qName(o);if(!seen.has(m)){seen.add(m);out.push(m)}if(out.length>=n)break}return out}
+function soloTrap(an,d){d=dOf(d);const a=rnd(an),kind=rnd(['near','none','none','inv']);
+ if(kind=='inv'){const cs=ANIME[a].cats.filter(c=>c.p&&c.l.length>=4&&!INTRUS_SKIP.includes(c.t)&&(d!='f'||c.f));if(!cs.length)return null;const c=rnd(cs),nn=new Set(c.l.map(norm));
+  const dis=[...new Set(ANIME[a].cats.filter(o=>o!==c&&o.p&&!INTRUS_SKIP.includes(o.t)).flatMap(o=>o.l).filter(x=>!nn.has(norm(x))))];if(dis.length<3)return null;
+  const good=rnd(c.l),opts=shuffle([good,...shuffle(dis).slice(0,3)]);
+  return {k:'int',a,trap:1,id:'t:i:'+c.t+':'+good,txt:'Piège ! Cette fois, lequel FAIT partie de : « '+c.t+' » ?',opts,ans:opts.indexOf(good),ex:'La question était à l\'envers : '+good+' en fait partie, pas les trois autres.'}}
+ const lv=d=='z'?['h','i']:d=='x'?['h','i']:d=='m'?['n','h']:['n'];const all=QSJ.filter(q=>q[0]==a);const p=all.filter(q=>lv.includes(q[3]||'n'));if(!p.length||all.length<6)return null;
+ const q=rnd(p),nm=qName(q),c=qClues(q,'m'),clues=d=='f'?c.slice(1):d=='z'||d=='x'?c.slice(0,2):c.slice(0,3);
+ if(kind=='near'){const opts=shuffle([nm,...nearNames(q,all,3)]);return {k:'qsj',a,trap:1,id:'t:n:'+q[1],txt:'Qui suis-je ? (attention aux noms qui se ressemblent)',clues,opts,ans:opts.indexOf(nm),ex:'C\'était '+nm+'. Les autres choix étaient là pour te piéger.'}}
+ const none='Aucune de ces réponses';
+ if(Math.random()<.5){const opts=[...shuffle([nm,...nearNames(q,all,2)]),none];return {k:'qsj',a,trap:1,id:'t:b:'+q[1],txt:'Qui suis-je ?',clues,opts,ans:opts.indexOf(nm),ex:'C\'était bien '+nm+'. « '+none+' » était le piège.'}}
+ const opts=[...shuffle(nearNames(q,all,3)),none];
+ return {k:'qsj',a,trap:1,id:'t:a:'+q[1],txt:'Qui suis-je ?',clues,opts,ans:3,ex:'Piège : la bonne réponse, '+nm+', n\'était pas dans la liste.'}}
+function soloStart(mode,k){const g=S.g={solo:mode,k,i:0,score:0,lives:mode=='surv'?SURV_LIVES:3,lastTrap:0,combo:0,bc:0,xp:0,ans:null,log:[],miss:[],hid:[],joker:mode=='surv'||mode=='train'?1:0,d:mode=='surv'?k:mode=='daily'?'m':mode=='ult'?'z':S.lvl};
  if(mode=='daily'){const r=seedR(dayNum(today())*7919+13);g.qs=[];const seen=new Set();for(let i=0;g.qs.length<10&&i<60;i++){const q=soloQ(Object.keys(ANIME),'m',r);if(q&&!seen.has(q.id)){seen.add(q.id);g.qs.push(q)}}}
  if(mode=='clm'){g.end=Date.now()+60000;g.dur=60;runTimer(()=>soloEnd())}
  g.q=soloNext();S.screen='soloPlay'}
 function soloNext(){const g=S.g;g.hid=[];if(g.solo=='daily')return g.qs[g.i];const an=g.solo=='train'?[g.k]:g.solo=='ult'?ULTRA:S.animes;
+ if(g.solo=='surv'&&g.i>=3&&g.i-g.lastTrap>=4&&Math.random()<.3){for(let i=0;i<15;i++){const q=soloTrap(an,g.d);if(q&&!g.log.includes(q.id)){g.lastTrap=g.i;return q}}}
  for(let i=0;i<40;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id)&&!(i<25&&seenHas('solo',q.id)))return q}for(let i=0;i<20;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id))return q}return soloQ(an,g.d)}
 function soloJoker(){const g=S.g,q=g.q;if(!g.joker||g.ans!=null||q.opts.length<3)return;g.joker--;const wrong=shuffle(q.opts.map((_,i)=>i).filter(i=>i!=q.ans));g.hid=wrong.slice(0,q.opts.length-2)}
 function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over)return;g.ans=i;const ok=i==q.ans;(g.res=g.res||[]).push(ok);g.log.push(q.id);if(!ok)g.miss.push({a:q.a,t:q.txt,c:q.clues||null,r:q.opts[q.ans],y:q.opts[i]});markSeen('solo',[q.id]);SP.n++;
+ if(ok&&q.trap)SP.trap=(SP.trap||0)+1;
  if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id);sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
  else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv')g.lives--;if(g.solo=='clm')g.end-=3000}
  spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
@@ -2171,13 +2192,13 @@ function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
 function soloPlay(){const g=S.g,q=g.q;if(!q)return `${top('Mode solo')}<main class="band"><div class="wrap stack"><div class="panel"><p>Pas assez de questions pour ce choix. Coche plus d'animés dans les Réglages.</p></div></div></main>`;
  const left=g.solo=='clm'?Math.max(0,Math.ceil((g.end-Date.now())/1000)):0,done=g.ans!=null;
  const head=g.solo=='clm'?`<div class="timer ${left<=10?'low':''}" id="tm" style="font-size:clamp(48px,14vw,72px)">${left}</div><div class="bar"><i id="tb" style="width:${Math.max(0,(g.end-Date.now())/600)}%"></i></div>`
-  :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(3-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur 10'}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
+  :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(SURV_LIVES-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur 10'}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
  return `${top('Mode solo')}<main class="band"><div class="wrap stack">${head}
  <div class="row" style="justify-content:space-between"><span class="small">Score <b>${g.score}</b></span><span class="small">${g.combo>=3?'🔥 Série de '+g.combo:''}</span><span class="small">+${g.xp} XP</span></div>
- <div class="card"><span class="tag">${animeName(q.a)}</span><div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.ul?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
+ <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.ul?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
  <div class="opts ${q.opts.length==2?'two':''}">${q.opts.map((o,i)=>`<button data-a="soloAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):(g.hid||[]).includes(i)?'dim':''}" ${done||(g.hid||[]).includes(i)?'disabled':''}>${(g.hid||[]).includes(i)&&!done?'<s>'+esc(o)+'</s>':esc(o)}</button>`).join('')}</div>
  ${!done&&g.joker&&q.opts.length>2&&g.solo!='clm'?'<p style="margin:0"><button class="ghost" data-a="soloJoker">Joker 50/50 (1 par partie)</button></p>':''}
- ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?'Bonne réponse':'Raté'}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${(g.solo=='surv'&&g.lives<=0)||((g.solo=='daily'||g.solo=='train'||g.solo=='ult')&&g.i>=9)?'Voir le résultat':'Question suivante'}</button>`:''}
+ ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?(q.trap?'Piège évité !':'Bonne réponse'):(q.trap?'Tombé dans le piège':'Raté')}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${(g.solo=='surv'&&g.lives<=0)||((g.solo=='daily'||g.solo=='train'||g.solo=='ult')&&g.i>=9)?'Voir le résultat':'Question suivante'}</button>`:''}
  </div></main>`}
 function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''}</p><div class="big">${g.score} bonne${g.score>1?'s':''} réponse${g.score>1?'s':''}</div>
  ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${['Le Défi ultime ne pardonne pas.','Le Défi ultime ne pardonne pas.','Pas mal, c\'est déjà dur.','Pas mal, c\'est déjà dur.','Très solide !','Impressionnant !','Impressionnant !','Tu es une légende.','Tu es une légende.','Presque parfait, incroyable.','Parfait. Personne ne fait ça.'][g.score]} Record : ${SP.ult}/10.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
