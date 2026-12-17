@@ -28,7 +28,17 @@ module.exports={
   "Kuma": "Bartholomew Kuma",
   "Joz": "Jozu",
   "Laffitte": "Lafitte",
-  "Hermep": "Helmeppo"
+  "Hermep": "Helmeppo",
+  "Saint Saturn": "Jaygarcia Saturn Sei",
+  "Saint Mars": "Marcus Mars Sei",
+  "Saint Warcury": "Topman Warcury Sei",
+  "Saint Nusjuro": "Ethanbaron V Nusjurou Sei",
+  "Saint Ju Peter": "Shepherd Juu Peter Sei",
+  "Saint Charlos": "Saint Charloss",
+  "Rocks D. Xebec": "Xebec Rocks",
+  "Jaguar D. Saul": "Saul Jaguar",
+  "Kozuki Hiyori": "Hiyori Kouzuki",
+  "Denjiro": "Denjirou"
  },
  "na": {
   "Gaï": "Might Guy",
@@ -38,7 +48,7 @@ module.exports={
   "Pain": "Pain",
   "Kurama": "Kurama",
   "Mû": "Mu",
-  "Jûbi": "Ten-Tails",
+  "Jûbi": "Ten Tails",
   "Hiruzen": "Hiruzen Sarutobi",
   "Onoki": "Oonoki",
   "Danzo": "Danzou Shimura",
@@ -51,7 +61,9 @@ module.exports={
   "Kokuo": "Kokuou",
   "Son Goku": "Son Gokuu",
   "Kaguya": "Kaguya Ootsutsuki",
-  "Fu": "Fuu"
+  "Fu": "Fuu",
+  "Zetsu Noir": "Black Zetsu",
+  "Isshiki": "Isshiki Ootsutsuki"
  },
  "db": {
   "Goku": "Son Gokuu",
@@ -92,7 +104,17 @@ module.exports={
   "C-15": "Android 15",
   "Kami-sama": "Kami",
   "Rou Kaio Shin": "Rou Dai Kaioshin",
-  "Garlic Jr": "Garlic Junior"
+  "Garlic Jr": "Garlic Junior",
+  "Saibaman": "Saibaiman",
+  "Kid Boo": "Kid Buu",
+  "Super Boo": "Super Buu",
+  "Boo maléfique": "Evil Buu",
+  "Vegetto": "Vegetto",
+  "Gotenks": "Gotenks",
+  "Baby": "Baby Vegeta",
+  "Super C-17": "Super Android 17",
+  "C-21": "Android 21",
+  "Kefla": "Kefla"
  },
  "ds": {
   "Giyu": "Giyuu Tomioka",
@@ -142,10 +164,11 @@ module.exports={
   "Kenjaku": "Kenjaku",
   "Hakari": "Kinji Hakari",
   "Yuki": "Yuki Tsukumo",
-  "Naoya": "Naoya Zen'in",
+  "Naoya": "Naoya Zenin",
   "Kamo": "Noritoshi Kamo",
   "Miwa": "Kasumi Miwa",
-  "Mai": "Mai Zen'in"
+  "Mai": "Mai Zen'in",
+  "Ogi": "Ogi Zenin"
  },
  "mha": {
   "Deku": "Izuku Midoriya",
@@ -192,7 +215,7 @@ module.exports={
   "Jean": "Jean Kirstein",
   "Connie": "Connie Springer",
   "Sasha": "Sasha Blouse",
-  "Historia": "Historia Reiss",
+  "Historia": "Krista Lenz",
   "Reiner": "Reiner Braun",
   "Bertolt": "Bertolt Hoover",
   "Annie": "Annie Leonhart",
@@ -206,7 +229,9 @@ module.exports={
   "Floch": "Floch Forster",
   "Keith Shadis": "Keith Shadis",
   "Hansi Zoe": "Hange Zoe",
-  "Grisha Jäger": "Grisha Yeager"
+  "Grisha Jäger": "Grisha Yeager",
+  "Erd": "Erd Gin",
+  "Historia Reiss": "Krista Lenz"
  },
  "hxh": {
   "Kirua": "Killua Zoldyck",
@@ -225,7 +250,8 @@ module.exports={
   "Biscuit": "Biscuit Krueger",
   "Ging": "Ging Freecss",
   "Uvogin": "Uvogin",
-  "La Reine": "Chimera Ant no Joou"
+  "La Reine": "Chimera Ant no Joou",
+  "Tompa": "Tonpa"
  },
  "bl": {
   "Ichigo": "Ichigo Kurosaki",
@@ -255,7 +281,10 @@ module.exports={
   "Ukitake": "Juushirou Ukitake",
   "Tosen": "Kaname Tousen",
   "Tia Harribel": "Tier Harribel",
-  "Halibel": "Tier Harribel"
+  "Halibel": "Tier Harribel",
+  "Szayelaporro": "Szayel Aporro Grantz",
+  "Nel": "Nelliel Tu Oderschvank",
+  "Barragan": "Barragan Luisenbarn"
  },
  "dn": {
   "L": "L Lawliet",
@@ -273,7 +302,8 @@ module.exports={
   "Scar": "Scar",
   "Ling Yao": "Ling Yao",
   "Solf J. Kimblee": "Solf Kimblee",
-  "Kimblee": "Solf Kimblee"
+  "Kimblee": "Solf Kimblee",
+  "Pride": "Selim Bradley"
  },
  "ft": {
   "Grey": "Gray Fullbuster",
@@ -310,7 +340,8 @@ module.exports={
   "Panther Lily": "Pantherlily",
   "Kanna Alberona": "Cana Alberona",
   "Cana": "Cana Alberona",
-  "Metalicana": "Metalicana"
+  "Metalicana": "Metalicana",
+  "Kanna": "Cana Alberona"
  },
  "csm": {
   "Denji": "Denji",
@@ -320,7 +351,12 @@ module.exports={
   "Démon du Futur": "Future Devil",
   "Démon du Renard": "Fox Devil",
   "Démon de l'Éternité": "Eternity Devil",
-  "Violence": "Bouryoku no Majin"
+  "Violence": "Bouryoku no Majin",
+  "Démon de la Malédiction": "Noroi no Akuma",
+  "Démon de la Chauve-souris": "Koumori no Akuma",
+  "Démon Sangsue": "Hiru no Akuma",
+  "Démon Zombie": "Zombie no Akuma",
+  "Démon Tomate": "Tomato no Akuma"
  },
  "hq": {
   "Hinata": "Shouyou Hinata",
@@ -350,7 +386,8 @@ module.exports={
   "Hoshiumi": "Kourai Hoshiumi",
   "Kiyoko": "Kiyoko Shimizu",
   "Yachi": "Hitoka Yachi",
-  "Ukai": "Keishin Ukai"
+  "Ukai": "Keishin Ukai",
+  "Kiryu": "Kiryuu Wakatsu"
  },
  "opm": {
   "Saitama": "Saitama",
