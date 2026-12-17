@@ -16,6 +16,8 @@ const VS=[
 ['op','Shanks','Akainu,Kizaru','Shanks fait reculer la Marine'],
 ['op','Kaido','Zoro,Trafalgar Law,Eustass Kid,Killer,Sanji','Kaido > les Supernovas sans Luffy'],
 ['op','Kaido','Big Mom','Kaido ≥ Big Mom'],
+['op','Gunko','King','Chevalier divin immortel > King'],
+['op','Sommers','Marco','Chevalier divin > commandant sans haki des rois'],
 ['op','Luffy','Kizaru','Luffy Gear 5 > Kizaru'],
 ['op','Luffy','Rob Lucci,Kaku,Jabra,Kalifa,Spandam','Luffy > CP9'],
 ['op','Dragon','Boa Hancock,Crocodile,Jinbe,Rob Lucci,Enel','pire S > 5 B'],
