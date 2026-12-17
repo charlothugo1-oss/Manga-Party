@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090c1f">
+<meta name="theme-color" content="#0d1129">
 <title>Soiree Manga</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-body{margin:0;background:#090c1f;color:#aab0d8;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}
-p{max-width:28em;line-height:1.5}
-.spin{width:28px;height:28px;border:3px solid rgba(255,210,63,.25);border-top-color:#ffd23f;border-radius:50%;animation:s .7s linear infinite;margin:0 auto 14px}
+body{margin:0;background:#0d1129;color:#9aa3c7;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}
+p{max-width:28em;line-height:1.5;margin:0}
+.spin{width:24px;height:24px;border:2px solid rgba(229,184,32,.2);border-top-color:#e5b820;border-radius:50%;animation:s .65s linear infinite;margin:0 auto 12px}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div>
   <div class="spin" aria-hidden="true"></div>
-  <p id="m">Chargement de Soiree Manga…</p>
+  <p id="m">Chargement…</p>
 </div>
 <script>
 (async()=>{
@@ -34,17 +34,13 @@ p{max-width:28em;line-height:1.5}
         if(html && html.length>1000) break;
       }catch(e){err=e;}
     }
-    if(!html || html.length<1000) throw err||new Error('contenu vide');
-    const inject='<link rel="stylesheet" href="theme-pro.css?v=2"><meta name="theme-color" content="#090c1f">';
+    if(!html || html.length<1000) throw err||new Error('vide');
+    const inject='<link rel="stylesheet" href="theme-pro.css?v=3"><meta name="theme-color" content="#0d1129"><script src="pro-enhance.js?v=3" defer><\/script>';
     if(html.includes('</head>')) html=html.replace('</head>', inject+'</head>');
     else html=inject+html;
-    html=html.replace(
-      /(<h1>Soirée Manga<\/h1><p>)([^<]*)(<\/p>)/,
-      '$1Passe le téléphone · $2$3'
-    );
     document.open();document.write(html);document.close();
   }catch(e){
-    document.getElementById('m').innerHTML='Impossible de charger l\'appli.<br><small>'+e+'</small><br><br><a style="color:#ffd23f" href="https://github.com/charlothugo1-oss/Manga-Party">GitHub</a>';
+    document.getElementById('m').innerHTML='Impossible de charger l\'appli.<br><small>'+e+'</small>';
   }
 })();
 </script>
