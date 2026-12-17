@@ -251,6 +251,9 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 .pic{position:relative}.pic img.mal{position:absolute;inset:0;object-position:50% 18%}
 .pic.sm{width:26px;height:26px;border-radius:8px;margin-right:6px}
 .pic.md{width:84px;height:84px;border-radius:18px}
+.opts.pm button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px}.opts.pm .tier{margin-top:-2px}
+.flou{margin:12px auto 0;width:min(240px,62vw);aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.06);display:grid;place-items:center}.flou img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transform:scale(1.08)}
+.feat .pic.md{width:56px;height:56px;border-radius:14px;margin-right:4px}
 .pic.lg{width:clamp(120px,36vw,168px);height:clamp(120px,36vw,168px);border-radius:28px;margin:6px auto 10px;display:block;box-shadow:0 0 0 3px rgba(255,255,255,.2),0 18px 40px -16px rgba(0,0,0,.8)}
 .roster span{display:inline-flex;align-items:center}
 .opts.dr button .pic{display:block;margin:0 auto 6px;width:48px;height:48px}
@@ -1696,8 +1699,8 @@ bt:{t:'Blind test fredonné',s:["Un joueur voit un opening en secret et le fredo
 qd:{t:'Qui a dit ça ?',s:["Une réplique culte s'affiche.","Le joueur dont c'est le tour choisit le perso qui l'a dite, parmi 4.","Bonne réponse : +1 point. Puis on passe le téléphone."],x:"10 répliques par partie."},
 tp:{t:'Tu préfères ?',s:["Un dilemme manga s'affiche : deux choix.","Tout le monde vote à main levée en même temps.","Touche ceux qui ont choisi le 1er choix : la majorité gagne 1 point."],x:"Parfait pour débattre entre deux autres jeux."},
 dr:{t:"Draft d'équipe",s:["Une liste de persos s'affiche.","Chacun son tour choisit un perso pour son équipe (l'ordre s'inverse à chaque tour).","À la fin, la table vote pour la meilleure équipe : +2 points."],x:"Pense aux combats : force, pouvoirs, entente entre les persos."},
-solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, survie, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"En survie, une seule vie et des questions pièges de temps en temps. Au contre-la-montre, une erreur enlève 3 secondes."}};
-const SCR_RULE={impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo',btSetup:'bt',btReady:'bt',btSing:'bt',btRes:'bt',qdPlay:'qd',tpPlay:'tp',drSetup:'dr',drPlay:'dr',drEnd:'dr',impVote:'imp'};
+solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, boss du jour, survie, perso flou, plus ou moins, la chaîne, perso mystère, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"En survie, une seule vie et des questions pièges de temps en temps. Au contre-la-montre, une erreur enlève 3 secondes."}};
+const SCR_RULE={impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo',soloCh:'solo',soloQ20:'solo',btSetup:'bt',btReady:'bt',btSing:'bt',btRes:'bt',qdPlay:'qd',tpPlay:'tp',drSetup:'dr',drPlay:'dr',drEnd:'dr',impVote:'imp'};
 const ruleKey=()=>S.screen=='room'&&O.ai?'ai':SCR_RULE[S.screen]||'';
 const PLAYED=store.get('played',{});
 const played=k=>{if(!PLAYED[k]){PLAYED[k]=1;store.set('played',PLAYED)}};
@@ -1725,6 +1728,8 @@ function inGame(){const g=S.g||{},sc=S.screen;
  if(sc=='qsjPlay')return !(g.found||g.over)&&(g.log||[]).length>0;
  if(sc=='pdPlay')return !g.over&&(g.got||[]).length+(g.bad||[]).length>0;
  if(sc=='soloPlay')return !g.over&&g.i>0;
+ if(sc=='soloCh')return !g.over;
+ if(sc=='soloQ20')return !g.over&&g.cost>0;
  if(sc=='room')return !!O.v;
  if(sc=='blind')return !!B.view;
  return false}
@@ -2088,7 +2093,7 @@ function rkResult(rk,ids){const n=rk.chars.length,avg=rk.chars.map((_,c)=>{const
  return {avg,table,close:dist.length>1?dist[0][0]:null,orig:dist.length>2?dist[dist.length-1][0]:null}}
 
 /* ---------- Mode solo ---------- */
-const SP=Object.assign({xp:0,n:0,good:0,combo:0,best:0,games:0,expert:0,days:{last:'',n:0,best:0},daily:null,surv:{},clm:0,ult:0,ultG:0,an:{},badges:{}},store.get('solo',{}));
+const SP=Object.assign({xp:0,n:0,good:0,combo:0,best:0,games:0,expert:0,days:{last:'',n:0,best:0},daily:null,surv:{},clm:0,ult:0,ultG:0,an:{},badges:{},pm:0,flou:0,ch:0,q20:0,boss:{date:'',won:0,last:'',n:0,best:0,wins:0}},store.get('solo',{}));
 const spSave=()=>store.set('solo',SP);
 const LVT=[[1,'Débutant'],[3,'Apprenti'],[5,'Fan'],[8,'Otaku'],[12,'Sensei'],[16,'Maître'],[20,'Légende']];
 const spLvl=xp=>Math.floor(Math.sqrt(xp/40))+1,spXpFor=l=>(l-1)*(l-1)*40,spTitle=l=>LVT.filter(x=>l>=x[0]).pop()[1];
@@ -2109,6 +2114,12 @@ const BADGES=[
 ['svx','Survivant expert','10 bonnes réponses en Survie Expert.',()=>(SP.surv.x||0)>=10],
 ['svz','Intouchable','10 bonnes réponses en Survie Impossible.',()=>(SP.surv.z||0)>=10],
 ['tr5','Pas dupe','Évite 5 questions pièges en Survie.',()=>(SP.trap||0)>=5],
+['bo1','Chasseur de boss','Bats un Boss du jour.',()=>(SP.boss.wins||0)>=1],
+['bo7','Fléau des méchants','Bats le Boss du jour 7 jours de suite.',()=>(SP.boss.best||0)>=7],
+['pm10','Œil de recruteur','10 bonnes réponses en Plus ou moins.',()=>(SP.pm||0)>=10],
+['fl300','Œil de lynx','300 points au Perso flou.',()=>(SP.flou||0)>=300],
+['ch15','Mémoire d\'éléphant','Une chaîne de 15 noms.',()=>(SP.ch||0)>=15],
+['q20','Détective','Trouve le perso mystère en 8 questions ou moins.',()=>(SP.q20||0)>=13],
 ['cl20','Éclair','20 bonnes réponses en Contre-la-montre.',()=>SP.clm>=20],
 ['ex50','Vrai fan','50 bonnes réponses en Expert.',()=>SP.expert>=50],
 ['m50','Spécialiste','Maîtrise un animé à 50 %.',()=>Object.keys(ANIME).some(a=>mastery(a)>=50)],
@@ -2136,14 +2147,16 @@ function soloQ(an,d,rand){rand=rand||Math.random;const pick=a=>a[Math.floor(rand
  return null}
 function shuffleR(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seedR(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
-const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Une seule vie : la moindre erreur et c\'est fini. Attention, des questions pièges se glissent de temps en temps.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},ult:{n:'Défi ultime',d:'10 questions Impossible sur One Piece, Naruto et Dragon Ball Z : dates d\'anniversaire, primes, doubleurs, détails oubliés. Un seul indice et 6 choix pour les persos. Pas de joker.'}};
+const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Une seule vie : la moindre erreur et c\'est fini. Attention, des questions pièges se glissent de temps en temps.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},boss:{n:'Boss du jour',d:'Un méchant par jour, le même pour tout le monde. Il a 5 PV, tu as 2 vies, et les questions sont de plus en plus dures.'},pm:{n:'Plus ou moins',d:'Deux persos : lequel est le plus fort d\'après le classement des Enchères ? Une erreur et c\'est fini.'},flou:{n:'Perso flou',d:'L\'image d\'un perso est floue et devient nette petit à petit. Plus tu trouves vite, plus tu marques. 10 images.'},ch:{n:'La chaîne',d:'Cite les persos d\'une catégorie un par un. Le chrono repart à chaque bonne réponse, mais il est de plus en plus court.'},q20:{n:'Perso mystère',d:'Le jeu pense à un perso. Pose des questions oui ou non et trouve-le en 20 questions maximum.'},ult:{n:'Défi ultime',d:'10 questions Impossible sur One Piece, Naruto et Dragon Ball Z : dates d\'anniversaire, primes, doubleurs, détails oubliés. Un seul indice et 6 choix pour les persos. Pas de joker.'}};
 function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&SP.daily.date==today()?SP.daily:null,nb=Object.keys(SP.badges).length;
  const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');const streak=SP.days.last==today()||SP.days.last==yd?SP.days.n:0;
  return `<header class="appbar">${LOGO}<div><h1>Mode solo</h1><p>Niveau ${l} · ${spTitle(l)}</p></div></header><main class="band"><div class="wrap stack">
  <div class="panel"><div class="row" style="justify-content:space-between"><b>Niveau ${l} · ${spTitle(l)}</b><span class="small">${SP.xp} XP</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.round((SP.xp-lo)/(hi-lo)*100)}%"></i></div><p class="small">Encore ${hi-SP.xp} XP pour le niveau ${l+1}.</p>
  <div class="stats"><div><b>${streak}</b><span>jour${streak>1?'s':''} de série</span></div><div><b>${SP.good}</b><span>bonnes réponses</span></div><div><b>${SP.best}</b><span>meilleure série</span></div><div><b>${nb}/${BADGES.length}</b><span>badges</span></div></div></div>
  <button class="feat" data-a="soloGo" data-v="daily" ${dd&&dd.done?'disabled':''}><div><span class="kick">Quiz du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${dd&&dd.done?`Fait : ${dd.score}/10`:'10 questions, une fois par jour'}</b><span>${dd&&dd.done?'Reviens demain pour garder ta série.':streak?`Garde ta série de ${streak} jour${streak>1?'s':''} !`:'Lance ta série de jours.'}</span></div><i aria-hidden="true">${dd&&dd.done?'✓':'›'}</i></button>
+ ${(()=>{const [a,n]=bossToday(),B=SP.boss,dn=bossDone();return `<button class="feat" data-a="soloGo" data-v="boss" ${dn?'disabled':''}>${pic(n,a,'md')}<div><span class="kick">Boss du jour · ${animeName(a)}</span><b>${dn?(B.won?n+' est vaincu !':n+' t\'a battu'):'Affronte '+esc(n)}</b><span>${dn?'Un nouveau boss arrive demain.':B.n?`Série de ${B.n} boss battu${B.n>1?'s':''} !`:'5 PV pour lui, 2 vies pour toi.'}</span></div><i aria-hidden="true">${dn?'✓':'›'}</i></button>`})()}
  <div class="panel"><h3>Survie</h3><p class="small">${SM_MODES.surv.d}</p><div class="row" style="margin-top:8px">${Object.entries(DL).map(([k,n])=>`<button data-a="soloGo" data-v="surv" data-k="${k}">${n}<small class="small" style="margin-left:6px">record ${SP.surv[k]||0}</small></button>`).join('')}</div></div>
+ <div class="panel"><h3>Nouveaux défis</h3><div class="stack" style="gap:12px">${[['flou','Jouer',SP.flou+' pts'],['pm','Jouer',SP.pm],['ch','Jouer',SP.ch],['q20','Jouer',SP.q20+' pts']].map(([k,b,r])=>`<div><b>${SM_MODES[k].n}</b><p class="small" style="margin:2px 0 6px">${SM_MODES[k].d} Record : <b>${r||0}</b>.</p><button class="pri" data-a="soloGo" data-v="${k}">${b}</button></div>`).join('')}</div></div>
  <div class="panel"><h3>Défi ultime</h3><p class="small">${SM_MODES.ult.d} Record : <b>${SP.ult||0}/10</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="ult">Tenter le Défi ultime</button></p></div>
  <div class="panel"><h3>Contre-la-montre</h3><p class="small">${SM_MODES.clm.d} Record : <b>${SP.clm}</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="clm">Lancer les 60 secondes</button></p></div>
  <div class="panel"><h3>Entraînement et maîtrise</h3><p class="small">${SM_MODES.train.d} La maîtrise compte les questions différentes que tu as réussies.</p><div class="mast">${Object.keys(ANIME).map(a=>`<button data-a="soloGo" data-v="train" data-k="${a}"><span>${ANIME[a].name}</span><span class="bar"><i style="width:${mastery(a)}%"></i></span><small>${mastery(a)} %</small></button>`).join('')}</div></div>
@@ -2167,45 +2180,137 @@ function soloTrap(an,d){d=dOf(d);const a=rnd(an),kind=rnd(['near','none','none',
  if(Math.random()<.5){const opts=[...shuffle([nm,...nearNames(q,all,2)]),none];return {k:'qsj',a,trap:1,id:'t:b:'+q[1],txt:'Qui suis-je ?',clues,opts,ans:opts.indexOf(nm),ex:'C\'était bien '+nm+'. « '+none+' » était le piège.'}}
  const opts=[...shuffle(nearNames(q,all,3)),none];
  return {k:'qsj',a,trap:1,id:'t:a:'+q[1],txt:'Qui suis-je ?',clues,opts,ans:3,ex:'Piège : la bonne réponse, '+nm+', n\'était pas dans la liste.'}}
-function soloStart(mode,k){const g=S.g={solo:mode,k,i:0,score:0,lives:mode=='surv'?SURV_LIVES:3,lastTrap:0,combo:0,bc:0,xp:0,ans:null,log:[],miss:[],hid:[],joker:mode=='surv'||mode=='train'?1:0,d:mode=='surv'?k:mode=='daily'?'m':mode=='ult'?'z':S.lvl};
+function soloStart(mode,k){const g=S.g={solo:mode,k,i:0,score:0,lives:mode=='surv'||mode=='pm'?SURV_LIVES:mode=='boss'?BOSS_LIVES:3,pts:0,lastTrap:0,combo:0,bc:0,xp:0,ans:null,log:[],miss:[],hid:[],joker:mode=='surv'||mode=='train'?1:0,d:mode=='surv'?k:mode=='daily'?'m':mode=='ult'?'z':S.lvl};
  if(mode=='daily'){const r=seedR(dayNum(today())*7919+13);g.qs=[];const seen=new Set();for(let i=0;g.qs.length<10&&i<60;i++){const q=soloQ(Object.keys(ANIME),'m',r);if(q&&!seen.has(q.id)){seen.add(q.id);g.qs.push(q)}}}
  if(mode=='clm'){g.end=Date.now()+60000;g.dur=60;runTimer(()=>soloEnd())}
+ if(mode=='boss'){const [a,n]=bossToday();g.boss={a,n};g.hp=BOSS_HP;g.d='m';g.qs=bossQs(a)}
+ if(mode=='ch'){chStart(g);S.screen='soloCh';return}
+ if(mode=='q20'){q20Start(g);S.screen='soloQ20';return}
  g.q=soloNext();S.screen='soloPlay'}
-function soloNext(){const g=S.g;g.hid=[];if(g.solo=='daily')return g.qs[g.i];const an=g.solo=='train'?[g.k]:g.solo=='ult'?ULTRA:S.animes;
+function soloNext(){const g=S.g;g.hid=[];if(g.solo=='daily'||g.solo=='boss')return g.qs[g.i];if(g.solo=='pm')return pmNext();if(g.solo=='flou')return flouNext();const an=g.solo=='train'?[g.k]:g.solo=='ult'?ULTRA:S.animes;
  if(g.solo=='surv'&&g.i>=3&&g.i-g.lastTrap>=4&&Math.random()<.3){for(let i=0;i<15;i++){const q=soloTrap(an,g.d);if(q&&!g.log.includes(q.id)){g.lastTrap=g.i;return q}}}
  for(let i=0;i<40;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id)&&!(i<25&&seenHas('solo',q.id)))return q}for(let i=0;i<20;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id))return q}return soloQ(an,g.d)}
 function soloJoker(){const g=S.g,q=g.q;if(!g.joker||g.ans!=null||q.opts.length<3)return;g.joker--;const wrong=shuffle(q.opts.map((_,i)=>i).filter(i=>i!=q.ans));g.hid=wrong.slice(0,q.opts.length-2)}
-function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over)return;g.ans=i;const ok=i==q.ans;(g.res=g.res||[]).push(ok);g.log.push(q.id);if(!ok)g.miss.push({a:q.a,t:q.txt,c:q.clues||null,r:q.opts[q.ans],y:q.opts[i]});markSeen('solo',[q.id]);SP.n++;
+function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over||q.k=='flou'&&!q.ready)return;g.ans=i;const ok=i==q.ans;
+ if(q.k=='flou'){stopT();const p=ok?flouPts(q):0;g.pts+=p;q.ex='C\'était '+q.opts[q.ans]+'.'+(ok?' +'+p+' points.':'')}(g.res=g.res||[]).push(ok);g.log.push(q.id);if(!ok)g.miss.push({a:q.a,t:q.txt,c:q.clues||null,r:q.opts[q.ans],y:q.opts[i]});markSeen('solo',[q.id]);SP.n++;
  if(ok&&q.trap)SP.trap=(SP.trap||0)+1;
- if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id);sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
- else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv')g.lives--;if(g.solo=='clm')g.end-=3000}
+ if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
+ else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm')g.end-=3000}
+ if(ok&&g.solo=='boss'){g.hp--;if(g.hp>0)stamp(['Touché !','Coup critique !','Ça fait mal !','Il vacille !'][BOSS_HP-1-g.hp]||'Touché !')}
  spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
-function soloAfter(){const g=S.g;g.i++;g.ans=null;if(g.solo=='surv'&&g.lives<=0||(g.solo=='daily'||g.solo=='train'||g.solo=='ult')&&g.i>=10)return soloEnd();g.q=soloNext()}
+const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train','ult','flou'].includes(g.solo)&&c>=10||g.solo=='boss'&&(g.lives<=0||g.hp<=0||c>=g.qs.length);
+function soloAfter(){const g=S.g;g.i++;g.ans=null;if(soloFin(g,g.i))return soloEnd();g.q=soloNext();if(g.q&&g.q.k=='flou'&&g.q.ready)flouTick()}
 function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
  if(g.solo=='daily'){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
   if(SP.days.last!=today()){SP.days.n=SP.days.last==yd?SP.days.n+1:1;SP.days.last=today();SP.days.best=Math.max(SP.days.best,SP.days.n)}SP.daily={date:today(),score:g.score,done:true};if(g.score>=10)SP.perfect=1}
  if(g.solo=='surv'){g.rec=g.score>(SP.surv[g.k]||0);SP.surv[g.k]=Math.max(SP.surv[g.k]||0,g.score)}
  if(g.solo=='clm'){g.rec=g.score>SP.clm;SP.clm=Math.max(SP.clm,g.score)}
+ if(g.solo=='pm'){g.rec=g.score>(SP.pm||0);SP.pm=Math.max(SP.pm||0,g.score)}
+ if(g.solo=='flou'){g.big=g.pts+' points';g.rec=g.pts>(SP.flou||0);SP.flou=Math.max(SP.flou||0,g.pts);markSeen('flou',g.log.map(x=>x.slice(2)))}
+ if(g.solo=='ch'){g.big='Chaîne de '+g.score+' nom'+(g.score>1?'s':'');g.rec=g.score>(SP.ch||0);SP.ch=Math.max(SP.ch||0,g.score)}
+ if(g.solo=='q20'){g.rec=g.score>(SP.q20||0);SP.q20=Math.max(SP.q20||0,g.score)}
+ if(g.solo=='boss'){const B=SP.boss,won=g.hp<=0,y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  if(B.date!=today()){if(won){B.n=B.last==yd?B.n+1:1;B.last=today();B.best=Math.max(B.best,B.n);B.wins++}else B.n=0}B.date=today();B.won=won?1:0;g.won=won;
+  g.big=won?g.boss.n+' est vaincu !':g.boss.n+' t\'a battu';g.endx=`<div class="panel" style="text-align:center">${pic(g.boss.n,g.boss.a,'lg')}<p>${won?`Série de boss battus : <b>${B.n}</b> jour${B.n>1?'s':''}`:'Reviens demain pour un nouveau boss.'}</p></div>`}
  if(g.solo=='ult'){SP.ultG=(SP.ultG||0)+1;g.rec=g.score>(SP.ult||0);SP.ult=Math.max(SP.ult||0,g.score)}
- g.nb=spBadges();spSave();rec('Solo · '+SM_MODES[g.solo].n,'',g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':''));
- S.screen='soloEnd';if(g.score)celebrate();else sfx.end();if(g.nb.length)setTimeout(()=>stamp('Nouveau badge !'),700);draw()}
-function soloPlay(){const g=S.g,q=g.q;if(!q)return `${top('Mode solo')}<main class="band"><div class="wrap stack"><div class="panel"><p>Pas assez de questions pour ce choix. Coche plus d'animés dans les Réglages.</p></div></div></main>`;
+ g.nb=spBadges();spSave();rec('Solo · '+SM_MODES[g.solo].n,'',g.big||g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':''));
+ S.screen='soloEnd';if(g.solo=='boss'?g.won:g.solo=='q20'?g.win:g.score)celebrate();else sfx.end();if(g.nb.length)setTimeout(()=>stamp('Nouveau badge !'),700);draw()}
+function soloPlay(){const g=S.g;if(!g.q&&g.solo=='flou'&&!g.over)g.q=flouNext();const q=g.q;if(!q)return `${top('Mode solo')}<main class="band"><div class="wrap stack"><div class="panel"><p>${g.solo=='flou'?'Les images des persos se chargent… Il faut internet la première fois. Si rien ne vient, coche plus d\'animés dans les Réglages.':'Pas assez de questions pour ce choix. Coche plus d\'animés dans les Réglages.'}</p>${g.solo=='flou'?'<button class="pri" data-a="flouRetry">Réessayer</button>':''}</div></div></main>`;
  const left=g.solo=='clm'?Math.max(0,Math.ceil((g.end-Date.now())/1000)):0,done=g.ans!=null;
  const head=g.solo=='clm'?`<div class="timer ${left<=10?'low':''}" id="tm" style="font-size:clamp(48px,14vw,72px)">${left}</div><div class="bar"><i id="tb" style="width:${Math.max(0,(g.end-Date.now())/600)}%"></i></div>`
+  :g.solo=='boss'?`<div class="panel" style="text-align:center">${pic(g.boss.n,g.boss.a,'md')}<p style="margin:6px 0 2px"><b>${esc(g.boss.n)}</b> · Boss du jour</p><div class="row" style="justify-content:center;gap:12px"><span class="small">PV du boss <b class="bad">${'■'.repeat(Math.max(0,g.hp))}<span style="opacity:.25">${'■'.repeat(BOSS_HP-Math.max(0,g.hp))}</span></b></span><span class="small">Tes vies <b class="hearts">${'♥'.repeat(Math.max(0,g.lives))}<span style="opacity:.25">${'♥'.repeat(BOSS_LIVES-Math.max(0,g.lives))}</span></b></span></div></div>`
+  :g.solo=='pm'?`<div class="row" style="justify-content:space-between"><span class="small">Une seule vie</span><span class="small">Plus ou moins · record ${SP.pm||0}</span></div>`
+  :g.solo=='flou'?`<div class="row" style="justify-content:space-between"><span class="small">Image ${g.i+1} sur 10 · <b>${g.pts}</b> points</span><span class="small">${q.ready&&!done?'Vaut <b id="flouPts">'+flouPts(q)+'</b> points':''}</span></div>`
   :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(SURV_LIVES-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur 10'}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
  return `${top('Mode solo')}<main class="band"><div class="wrap stack">${head}
  <div class="row" style="justify-content:space-between"><span class="small">Score <b>${g.score}</b></span><span class="small">${g.combo>=3?'🔥 Série de '+g.combo:''}</span><span class="small">+${g.xp} XP</span></div>
- <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.ul?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
- <div class="opts ${q.opts.length==2?'two':''}">${q.opts.map((o,i)=>`<button data-a="soloAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):(g.hid||[]).includes(i)?'dim':''}" ${done||(g.hid||[]).includes(i)?'disabled':''}>${(g.hid||[]).includes(i)&&!done?'<s>'+esc(o)+'</s>':esc(o)}</button>`).join('')}</div>
+ <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.img?`<div class="flou">${q.ready?`<img id="flouImg" src="${esc(q.img)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${done?0:flouBlur(q).toFixed(1)}px)">`:'<p class="small">Chargement de l\'image…</p>'}</div>`:''}${q.ul?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
+ <div class="opts ${q.opts.length==2?'two':''} ${q.pa?'pm':''}">${q.opts.map((o,i)=>`<button data-a="soloAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):(g.hid||[]).includes(i)?'dim':''}" ${done||(g.hid||[]).includes(i)||q.k=='flou'&&!q.ready?'disabled':''}>${q.pa?pic(o,q.pa,'md')+(done?tierTag(o,q.pa):''):''}${(g.hid||[]).includes(i)&&!done?'<s>'+esc(o)+'</s>':esc(o)}</button>`).join('')}</div>
  ${!done&&g.joker&&q.opts.length>2&&g.solo!='clm'?'<p style="margin:0"><button class="ghost" data-a="soloJoker">Joker 50/50 (1 par partie)</button></p>':''}
- ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?(q.trap?'Piège évité !':'Bonne réponse'):(q.trap?'Tombé dans le piège':'Raté')}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${(g.solo=='surv'&&g.lives<=0)||((g.solo=='daily'||g.solo=='train'||g.solo=='ult')&&g.i>=9)?'Voir le résultat':'Question suivante'}</button>`:''}
+ ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?(q.trap?'Piège évité !':'Bonne réponse'):(q.trap?'Tombé dans le piège':'Raté')}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${soloFin(g,g.i+1)?'Voir le résultat':'Question suivante'}</button>`:''}
  </div></main>`}
-function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''}</p><div class="big">${g.score} bonne${g.score>1?'s':''} réponse${g.score>1?'s':''}</div>
+function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''}</p><div class="big">${g.big?esc(g.big):g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':'')}</div>
  ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${['Le Défi ultime ne pardonne pas.','Le Défi ultime ne pardonne pas.','Pas mal, c\'est déjà dur.','Pas mal, c\'est déjà dur.','Très solide !','Impressionnant !','Impressionnant !','Tu es une légende.','Tu es une légende.','Presque parfait, incroyable.','Parfait. Personne ne fait ça.'][g.score]} Record : ${SP.ult}/10.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
  ${g.nb.length?`<div class="panel" style="margin-top:12px"><p class="lab" style="margin-top:0">Nouveau${g.nb.length>1?'x':''} badge${g.nb.length>1?'s':''}</p><div class="roster" style="justify-content:center">${g.nb.map(n=>`<span>★ ${esc(n)}</span>`).join('')}</div></div>`:''}
- <p class="row" style="justify-content:center;margin-top:12px">${shareBtn('solo')}${g.solo=='daily'?'<button class="ink" data-a="soloCopy">Copier mon résultat</button>':''}</p><p class="small" id="ssh"></p></div>
+ <p class="row" style="justify-content:center;margin-top:12px">${shareBtn('solo')}${g.solo=='daily'?'<button class="ink" data-a="soloCopy">Copier mon résultat</button>':''}</p><p class="small" id="ssh"></p></div>${g.endx||''}
  ${g.miss&&g.miss.length?`<details class="panel"><summary><b>Revoir mes erreurs (${g.miss.length})</b></summary>${g.miss.map(m=>`<div style="margin-top:10px"><span class="tag">${animeName(m.a)}</span><p style="margin:6px 0 2px">${esc(m.t)}${m.c?' '+m.c.map(x=>'« '+esc(x)+' »').join(' '):''}</p><p class="small" style="margin:0">Bonne réponse : <b class="good">${esc(m.r)}</b> · ta réponse : ${esc(m.y)}</p></div>`).join('')}</details>`:''}
- ${g.solo!='daily'?`<button class="pri" data-a="soloGo" data-v="${g.solo}" data-k="${g.k||''}">Rejouer</button>`:''}<button data-a="go" data-v="solo">Retour au mode solo</button></div></main>`}
+ ${g.solo!='daily'&&g.solo!='boss'?`<button class="pri" data-a="soloGo" data-v="${g.solo}" data-k="${g.k||''}">Rejouer</button>`:''}<button data-a="go" data-v="solo">Retour au mode solo</button></div></main>`}
+
+/* ---------- Nouveaux modes solo : Boss du jour, Plus ou moins, Perso flou, La chaîne, Perso mystère ---------- */
+const BOSS=[['op','Kaido'],['na','Madara'],['db','Freezer'],['ds','Muzan'],['jjk','Sukuna'],['mha','All For One'],['op','Barbe Noire'],['na','Pain'],['db','Cell'],['hxh','Meruem'],['bl','Aizen'],['op','Doflamingo'],['na','Orochimaru'],['db','Boo'],['fma','Le Père'],['ds','Kokushibo'],['jjk','Mahito'],['mha','Shigaraki'],['op','Big Mom'],['na','Obito'],['db','Broly'],['ft','Zeleph'],['hxh','Hisoka'],['csm','Makima'],['op','Akainu'],['na','Kaguya'],['db','Jiren'],['opm','Boros'],['snk','Zeke'],['bl','Yhwach'],['op','Crocodile'],['ds','Akaza'],['jjk','Kenjaku'],['hq','Ushijima'],['opm','Garou'],['dn','L']];
+const BOSS_HP=5,BOSS_LIVES=2,BOSS_LV=['f','m','m','x','x','z'];
+const bossToday=()=>{const n=dayNum(today());return BOSS[((n*7)%BOSS.length+BOSS.length)%BOSS.length]};
+function bossQs(a){const r=seedR(dayNum(today())*104729+7),qs=[],seen=new Set();
+ for(const lv of BOSS_LV){let q=null;for(let i=0;i<40&&!q;i++){const x=soloQ([a],i<30?lv:'m',r);if(x&&!seen.has(x.id))q=x}if(!q)for(let i=0;i<40&&!q;i++){const x=soloQ(Object.keys(ANIME),lv,r);if(x&&!seen.has(x.id))q=x}if(q){seen.add(q.id);qs.push(q)}}return qs}
+const bossDone=()=>SP.boss&&SP.boss.date==today();
+/* Persos connus d'un animé (pour les jeux d'images et le perso mystère) */
+function famous(a){const s=new Set((AUC[a]||[]).slice());QSJ.filter(q=>q[0]==a&&(q[3]||'n')=='n').forEach(q=>s.add(qName(q)));for(const [n,t] of Object.entries(ENC[a]||{}))if('SAB'.includes(t.t))s.add(n);return [...s]}
+const sameName=(x,y)=>norm(x)==norm(y)||guessOk(x,y)&&guessOk(y,x);
+/* Plus ou moins : qui est le plus fort, d'après le classement des Enchères */
+function pmNext(){const g=S.g,an=S.animes.filter(a=>ENC[a]&&encAll(a).length>=6),gap=Math.max(4,30-g.score*2);if(!an.length)return null;
+ for(let i=0;i<80;i++){const a=rnd(an),all=encAll(a),x=rnd(all),y=rnd(all),vx=ENC[a][x].v,vy=ENC[a][y].v;if(x==y||vx==vy||Math.abs(vx-vy)<(i<60?gap:1)||g.log.includes(a+':'+x+':'+y))continue;
+  const opts=[x,y],w=vx>vy?0:1,t=n=>n+' (rang '+ENC[a][n].t+')';return {k:'pm',a,pa:a,id:a+':'+x+':'+y,txt:'Qui est le plus fort ?',opts,ans:w,ex:t(opts[w])+' est au-dessus de '+t(opts[1-w])+' dans le classement des Enchères.'}}return null}
+/* Perso flou : l'image d'un perso se dévoile petit à petit */
+const FLOU_MS=12000,FLOU_BLUR=26;
+const flouUrl=(n,a)=>PICS[picKey(n,a)]||picMal(n,a);
+function flouPool(){const p=[];for(const a of S.animes){const f=famous(a);for(const n of f){const u=flouUrl(n,a);if(u)p.push({a,n,u})}}return p}
+function flouNext(){const g=S.g,pool=flouPool().filter(x=>!g.log.includes('f:'+x.a+':'+x.n)&&!(g.bad||[]).includes(x.u));if(pool.length<4)return null;
+ const fresh=pool.filter(x=>!seenHas('flou',x.a+':'+x.n)),c=rnd(fresh.length>=4?fresh:pool),others=shuffle(famous(c.a).filter(n=>n!=c.n&&!sameName(n,c.n))).slice(0,3);if(others.length<3)return null;
+ const opts=shuffle([c.n,...others]),q={k:'flou',a:c.a,id:'f:'+c.a+':'+c.n,img:c.u,txt:'Qui se cache derrière le flou ?',opts,ans:opts.indexOf(c.n),ex:'C\'était '+c.n+'.',ready:false};
+ const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(S.g!==g||g.q!==q)return;q.ready=true;q.t0=Date.now();flouTick();draw()};im.onerror=()=>{if(S.g!==g||g.q!==q)return;(g.bad=g.bad||[]).push(c.u);g.q=flouNext();draw()};im.src=c.u;return q}
+const flouBlur=q=>q.ready?Math.max(0,FLOU_BLUR*(1-(Date.now()-q.t0)/FLOU_MS)):FLOU_BLUR;
+const flouPts=q=>q.ready?Math.max(5,Math.round(50*(1-(Date.now()-q.t0)/FLOU_MS))):50;
+function flouTick(){stopT();tick=setInterval(()=>{const g=S.g,q=g&&g.q;if(S.screen!='soloPlay'||!q||q.k!='flou'||g.ans!=null){stopT();return}const im=$('#flouImg'),p=$('#flouPts');if(im)im.style.filter='blur('+flouBlur(q).toFixed(1)+'px)';if(p)p.textContent=flouPts(q)},80)}
+/* La chaîne : un nom après l'autre, le chrono repart à chaque bonne réponse */
+const chDur=g=>Math.max(6,12-Math.floor(g.score/6));
+function chCat(g){const used=g.cats||[],p=S.animes.flatMap(a=>ANIME[a].cats.filter(c=>c.p&&c.l.length>=6&&!INTRUS_SKIP.includes(c.t)).map(c=>({...c,a})));const f=p.filter(c=>!used.includes(c.a+':'+c.t));const c=rnd(f.length?f:p);g.cats=used.concat(c.a+':'+c.t);g.cat=c;g.found=[];g.msg=''}
+function chStart(g){g.cats=[];chCat(g);g.dur=chDur(g);g.end=Date.now()+g.dur*1000;runTimer(()=>{g.endx=chMissed(g);soloEnd()})}
+function chMissed(g){const m=g.cat.l.filter(n=>!g.found.includes(n));return m.length?`<div class="panel"><p class="lab" style="margin-top:0">Il manquait pour « ${esc(g.cat.t)} »</p><div class="roster" style="justify-content:center">${m.map(n=>`<span>${pic(n,g.cat.a,'sm')}${esc(n)}</span>`).join('')}</div></div>`:''}
+function chTry(v){const g=S.g;if(g.over)return;const c=g.cat,m=c.l.find(n=>guessOk(v,n));
+ if(!m){g.msg='« '+v+' » n\'est pas dans la liste.';g.ok=0;sfx.bad();buzz(80);return}
+ if(g.found.includes(m)){g.msg=m+' : déjà dit !';g.ok=0;return}
+ g.found.push(m);g.score++;g.xp+=5;SP.xp+=5;SP.good++;sfx.ok();g.ok=1;g.msg=m+' ✓';
+ if(g.found.length==c.l.length){g.xp+=15;SP.xp+=15;stamp('Catégorie complète !');chCat(g)}
+ g.dur=chDur(g);g.end=Date.now()+g.dur*1000;spSave()}
+function chSkip(){const g=S.g;if(g.over)return;g.end-=3000;chCat(g);g.msg='Nouvelle catégorie (−3 secondes).';g.ok=0}
+function soloCh(){const g=S.g,c=g.cat,left=Math.max(0,Math.ceil((g.end-Date.now())/1000));return `${top('La chaîne')}<main class="band"><div class="wrap stack">
+ <div class="timer ${left<=3?'low':''}" id="tm" style="font-size:clamp(44px,13vw,64px)">${left}</div><div class="bar"><i id="tb" style="width:${Math.max(0,(g.end-Date.now())/(g.dur*10))}%"></i></div>
+ <div class="row" style="justify-content:space-between"><span class="small">Chaîne <b>${g.score}</b></span><span class="small">${g.dur} s par nom</span><span class="small">+${g.xp} XP</span></div>
+ <div class="card"><span class="tag">${animeName(c.a)}</span><div class="big" style="font-size:clamp(22px,5.5vw,30px);margin-top:12px">${esc(c.t)}</div><p class="small" style="margin:8px 0 0">${g.found.length} sur ${c.l.length} trouvés</p>
+ ${g.found.length?`<div class="roster" style="justify-content:center;margin-top:10px">${g.found.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}</div>
+ <form id="chForm" class="row" style="flex-wrap:nowrap"><input id="chIn" placeholder="Tape un nom…" autocomplete="off" autocapitalize="words" enterkeyhint="send"><button class="pri">OK</button></form>
+ <p class="small ${g.ok?'good':g.msg?'bad':''}" style="margin:0;min-height:1.4em">${esc(g.msg||'')}</p>
+ <p class="row" style="margin:0"><button class="ghost" data-a="chSkip">Je sèche : autre catégorie (−3 s)</button><button class="ghost" data-a="chStop">Arrêter</button></p>
+ </div></main>`}
+/* Perso mystère : pose des questions oui / non et trouve le perso */
+const Q20_MAX=20;
+function q20Start(g){const pool=[];for(const a of S.animes){const cs=ANIME[a].cats.filter(c=>c.p);for(const n of famous(a))if(cs.some(c=>c.l.some(x=>sameName(x,n))))pool.push({a,n})}
+ const fresh=pool.filter(x=>!seenHas('q20',x.a+':'+x.n)),s=rnd(fresh.length?fresh:pool);g.sec=s;g.cost=0;g.qlog=[];g.no=[];g.known=S.animes.length==1?s.a:null;g.clue=0;g.msg='';
+ const q=QSJ.find(q=>q[0]==s.a&&q[1].split('|').some(x=>sameName(x,s.n)));g.clues=q?q[2].slice().reverse():[]}
+function q20Qs(g){const s=g.sec,out=[],t=encTier(s.n,s.a),nm=norm(s.n),ns=nm.replace(/ /g,'');
+ if(!g.known)for(const a of S.animes)if(!g.no.includes(a))out.push({g:'Animé',id:'an:'+a,txt:'C\'est un perso de '+ANIME[a].name+' ?',ok:a==s.a,an:a});
+ if(g.known){for(const c of ANIME[g.known].cats.filter(c=>c.p&&c.l.length>=2&&!INTRUS_SKIP.includes(c.t)))out.push({g:'Groupes et équipes',id:'c:'+c.t,txt:'Il fait partie de « '+c.t+' » ?',ok:c.l.some(x=>sameName(x,s.n))});
+  if(t){out.push({g:'Puissance (classement des Enchères)',id:'t:s',txt:'Il est de rang S ?',ok:t.t=='S'},{g:'Puissance (classement des Enchères)',id:'t:sa',txt:'Il est de rang S ou A ?',ok:'SA'.includes(t.t)},{g:'Puissance (classement des Enchères)',id:'t:cd',txt:'Il est de rang C ou D ?',ok:'CD'.includes(t.t)})}}
+ out.push({g:'Son nom',id:'n:am',txt:'Son nom commence par une lettre de A à M ?',ok:nm[0]<='m'},{g:'Son nom',id:'n:6',txt:'Son nom a plus de 6 lettres ?',ok:ns.length>6},{g:'Son nom',id:'n:w',txt:'Son nom a plusieurs mots ?',ok:nm.includes(' ')});
+ return out.filter(q=>!g.qlog.some(l=>l.id==q.id))}
+function q20Ask(id){const g=S.g;if(g.over)return;if(id=='clue'){if(g.clue>=g.clues.length)return;g.qlog.unshift({id:'clue'+g.clue,txt:'Indice',r:g.clues[g.clue]});g.clue++;g.cost+=2}
+ else{const q=q20Qs(g).find(x=>x.id==id);if(!q)return;g.qlog.unshift({id,txt:q.txt,r:q.ok?'Oui':'Non'});g.cost++;if(q.an){if(q.ok)g.known=q.an;else g.no.push(q.an);if(!g.known&&g.no.length==S.animes.length-1)g.known=S.animes.find(a=>!g.no.includes(a))}}
+ g.msg='';if(g.cost>=Q20_MAX)q20Over(false)}
+function q20Guess(v){const g=S.g;if(g.over)return;if(guessOk(v,g.sec.n)){q20Over(true);return}g.cost+=2;g.msg='Non, ce n\'est pas '+v+'. (+2 questions)';sfx.bad();buzz(80);if(g.cost>=Q20_MAX)q20Over(false)}
+function q20Over(win){const g=S.g,s=g.sec;markSeen('q20',[s.a+':'+s.n]);g.win=win;g.score=win?Math.max(1,Q20_MAX+1-g.cost):0;g.big=win?'Trouvé en '+g.cost+' question'+(g.cost>1?'s':''):'Pas trouvé';
+ if(win){const x=g.score*3;g.xp+=x;SP.xp+=x;SP.good++}
+ g.endx=`<div class="panel" style="text-align:center"><p class="lab" style="margin-top:0">Le perso mystère était</p>${pic(s.n,s.a,'lg')}<div class="big" style="font-size:28px">${esc(s.n)}</div><p class="small">${animeName(s.a)}</p></div>`;soloEnd()}
+function soloQ20(){const g=S.g,qs=q20Qs(g),grp=[...new Set(qs.map(q=>q.g))],names=(g.known?picChars(g.known):S.animes.flatMap(a=>picChars(a)));
+ return `${top('Perso mystère')}<main class="band"><div class="wrap stack">
+ <div class="row" style="justify-content:space-between"><span class="small">Questions : <b>${g.cost}</b> sur ${Q20_MAX}</span><span class="small">${g.known?animeName(g.known):'Animé inconnu'}</span></div><div class="bar"><i style="width:${g.cost/Q20_MAX*100}%"></i></div>
+ <div class="card"><span class="tag">Perso mystère</span><div class="big" style="font-size:56px;margin-top:6px">?</div><p class="small" style="margin:0">Pose des questions, puis tape son nom. Une mauvaise réponse compte pour 2 questions.</p></div>
+ <form id="q20Form" class="row" style="flex-wrap:nowrap"><input id="q20In" list="q20L" placeholder="C'est… ?" autocomplete="off" autocapitalize="words" enterkeyhint="send"><button class="pri">Deviner</button></form><datalist id="q20L">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ ${g.msg?`<p class="small bad" style="margin:0">${esc(g.msg)}</p>`:''}
+ ${g.qlog.length?`<div class="panel"><h3>Réponses</h3>${g.qlog.map(l=>`<p style="margin:6px 0"><span class="small">${esc(l.txt)}</span> <b class="${l.r=='Oui'?'good':l.r=='Non'?'bad':''}">${esc(l.r)}</b></p>`).join('')}</div>`:''}
+ ${grp.map(k=>`<div class="panel"><h3>${esc(k)}</h3><div class="stack" style="gap:8px">${qs.filter(q=>q.g==k).map(q=>`<button data-a="q20Ask" data-v="${esc(q.id)}" style="text-align:left">${esc(q.txt)}</button>`).join('')}</div></div>`).join('')}
+ ${g.clue<g.clues.length?`<button class="ink" data-a="q20Ask" data-v="clue">Un indice « Qui suis-je ? » (compte pour 2 questions)</button>`:''}
+ <button class="ghost" data-a="q20Stop">J'abandonne</button>
+ </div></main>`}
 
 
 /* ---------- Le Pendu manga ---------- */
@@ -3047,7 +3152,7 @@ const modes=k=>T?'':`<div class="where" role="group" aria-label="Où jouer"><but
 ICON.ai='<svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="21" rx="6" fill="#fff"/><circle cx="15" cy="21" r="3" fill="var(--c)"/><circle cx="25" cy="21" r="3" fill="var(--c)"/><path d="M15 27h10" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round"/><path d="M20 11V6" stroke="#fff" stroke-width="3"/><circle cx="20" cy="5" r="3" fill="#fff"/><path d="M4 18v8M36 18v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
 RULES.ai={t:"Contre l'IA",s:["Choisis le jeu, le nombre d'IA et leur niveau.","Les IA jouent comme de vrais joueurs : elles répondent, devinent, enchérissent, donnent des indices et votent.","Facile : elles hésitent et se trompent. Expert : rapides et incollables."],x:"Tout se joue sur ton téléphone, sans internet. Tu peux aussi ajouter des IA dans un salon en ligne."};
 
-const VIEWS={btSetup,btReady,btSing,btRes,qdPlay,tpPlay,drSetup,drPlay,drEnd,impVote,pdSetup,pdPlay,solo,soloPlay,soloEnd:soloEnd_v,miSetup,miReady,miPlay,miTurn,miEnd,about,settings,roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+const VIEWS={btSetup,btReady,btSing,btRes,qdPlay,tpPlay,drSetup,drPlay,drEnd,impVote,pdSetup,pdPlay,solo,soloPlay,soloEnd:soloEnd_v,soloCh,soloQ20,miSetup,miReady,miPlay,miTurn,miEnd,about,settings,roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
 /* Mise à jour douce de l'écran : on ne remplace que ce qui a changé (pas de saut, le clavier reste ouvert) */
 function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
  if(a.nodeType===3||a.nodeType===8){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
@@ -3197,8 +3302,13 @@ miBuzz(){const g=S.g;g.bz++;g.log.push([g.card.n,'bz']);sfx.bad();buzz(200);stam
 miPass(){const g=S.g;g.log.push([g.card.n,'pass']);miCard()},
 miNext(){const g=S.g;if(g.t==1&&g.round>=g.rounds){S.screen='miEnd';return}if(g.t==1)g.round++;g.t=1-g.t;S.screen='miReady'},
 miAgain(){S.screen='miSetup'},
-soloGo(d){stopT();if(d.v=='clm'){countdown('60 secondes, réponds vite',()=>{soloStart('clm','');draw()});return 'nodraw'}soloStart(d.v,d.k||'')},
+soloGo(d){stopT();if(d.v=='boss'&&bossDone())return;if(d.v=='ch'){countdown('Prépare-toi à enchaîner',()=>{soloStart('ch','');draw()});return 'nodraw'}if(d.v=='clm'){countdown('60 secondes, réponds vite',()=>{soloStart('clm','');draw()});return 'nodraw'}soloStart(d.v,d.k||'')},
 soloAns(d){soloAnswer(+d.v)},
+flouRetry(){const g=S.g;g.q=soloNext()},
+chSkip(){chSkip()},
+chStop(){const g=S.g;stopT();g.endx=chMissed(g);soloEnd();return 'nodraw'},
+q20Ask(d){q20Ask(d.v)},
+q20Stop(){q20Over(false);return 'nodraw'},
 soloJoker(){soloJoker()},
 soloAfter(){soloAfter()},
 soloCopy(){const g=S.g,t=`Soirée Manga · Quiz du jour du ${new Date().toLocaleDateString('fr-FR')}\n${(g.res||[]).map(x=>x?'🟩':'🟥').join('')} ${g.score}/10`;try{navigator.clipboard.writeText(t).then(()=>{const e=$('#ssh');if(e)e.textContent='Copié ! Colle-le dans tes messages.'}).catch(()=>{const e=$('#ssh');if(e)e.textContent=t})}catch(e){const el=$('#ssh');if(el)el.textContent=t}return 'nodraw'},
@@ -3212,7 +3322,7 @@ qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(b.classList.contains('chip')||b.classList.contains('tile'))sfx.tap();else if(b.classList.contains('pri'))buzz(10);if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='oForm'){const i=$('#oIn'),v=i.value.trim();i.value='';if(v)oAct({a:e.target.dataset.x||'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='pdForm'){const v=$('#pdIn').value.trim();if(v){pdGuess(v);draw()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='chForm'){const v=$('#chIn').value.trim();$('#chIn').value='';if(v){chTry(v);draw();$('#chIn')?.focus()}return}if(e.target.id=='q20Form'){const v=$('#q20In').value.trim();if(v){q20Guess(v);if(S.screen=='soloQ20')draw()}return}if(e.target.id=='oForm'){const i=$('#oIn'),v=i.value.trim();i.value='';if(v)oAct({a:e.target.dataset.x||'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='pdForm'){const v=$('#pdIn').value.trim();if(v){pdGuess(v);draw()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim();if(v&&!S.players.includes(v)&&S.players.length<16){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 /* Vide le champ après chaque envoi (l'écran n'est plus recréé de zéro) */
 document.addEventListener('submit',e=>{e.target.querySelectorAll('input').forEach(i=>{i.value=''})});
 document.addEventListener('keydown',e=>{if(S.screen!='pdPlay'||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^[a-z]$/.test(k)){pdLetter(k);draw()}});
