@@ -1676,7 +1676,7 @@ function statsView(){const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]),st=
 
 /* ---------- Rendu ---------- */
 const lines=()=>{let s='';for(let i=0;i<48;i++){const a=i/48*Math.PI*2,w=.025+((i*37)%5)*.01;s+=`<path d="M50 50L${50+150*Math.cos(a-w)} ${50+150*Math.sin(a-w)}L${50+150*Math.cos(a+w)} ${50+150*Math.sin(a+w)}z"/>`}return `<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="rgba(255,255,255,.07)" transform="translate(30 0)">${s}</g></svg>`};
-const top=(title)=>{const k=ruleKey();return `<div class="top"><button class="back" data-a="home" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>${title}</b>${k?`<button class="back help" data-a="rules" data-k="${k}" aria-label="Règles du jeu">?</button>`:'<span style="width:48px"></span>'}</div>`};
+const top=(title)=>{const k=ruleKey();return `<div class="top"><button class="back" data-a="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>${title}</b>${k?`<button class="back help" data-a="rules" data-k="${k}" aria-label="Règles du jeu">?</button>`:'<span style="width:48px"></span>'}</div>`};
 const scoreboard=()=>{const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);return e.length?`<div class="panel"><h3>Scores</h3><div class="score">${e.map(([n,v])=>`<div><span>${av(n)} ${esc(n)}</span><span>${v}</span></div>`).join('')}</div><p class="row"><button class="ghost" data-a="openStats">Classement complet</button><button class="ghost" data-a="resetScores">Remettre à zéro</button></p></div>`:''};
 const animeName=a=>ANIME[a].name;
 
@@ -1716,17 +1716,21 @@ const playersSheet=()=>`<h2 id="sheetT">Qui joue ?</h2><p class="small" style="m
 <form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>
 <div class="row"><button class="pri" data-a="sheetX">C'est bon</button></div>`;
 const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small" style="margin:0">Comment on joue</p>${steps(k)}<div class="row"><button class="pri" data-a="sheetX">J'ai compris</button></div>`;
-const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="home" data-ok="1">Quitter</button></div>`;
+const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="back" data-ok="1">Quitter</button></div>`;
 /* Une partie est-elle en cours ? (pour demander avant de quitter) */
 function inGame(){const g=S.g||{},sc=S.screen;
- if(['impReveal','impTalk','impVote','encPlay','chrPlay','miReady','miPlay','miTurn','btSing','drPlay'].includes(sc))return true;
+ if(['impTalk','impVote','chrPlay','miPlay','miTurn','btSing'].includes(sc))return true;
+ if(sc=='impReveal')return g.turn>0||!!g.shown;
+ if(sc=='encPlay')return g.i>0||(g.hist||[]).length>0;
+ if(sc=='miReady')return g.round>1||g.t>0;
+ if(sc=='drPlay')return g.pick>0;
  if(sc=='qdPlay')return g.qs&&g.i<g.qs.length&&(g.i>0||g.ans!=null);
  if(sc=='vfPlay')return g.qs&&g.i<g.qs.length&&(g.i>0||g.ans!=null);
  if(sc=='qsjPlay')return !(g.found||g.over)&&(g.log||[]).length>0;
  if(sc=='pdPlay')return !g.over&&(g.got||[]).length+(g.bad||[]).length>0;
  if(sc=='soloPlay')return !g.over&&g.i>0;
- if(sc=='room')return !!O.v;
- if(sc=='blind')return !!B.view;
+ if(sc=='room')return !!O.v&&O.v.phase!='lobby';
+ if(sc=='blind')return !!B.view&&!['lobby','end'].includes(B.view.phase);
  return false}
 /* Compte à rebours 3, 2, 1 avant les épreuves chronométrées */
 let cdOn=false;
@@ -3027,6 +3031,22 @@ ICON.ai='<svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="21" rx="
 RULES.ai={t:"Contre l'IA",s:["Choisis le jeu, le nombre d'IA et leur niveau.","Les IA jouent comme de vrais joueurs : elles répondent, devinent, enchérissent, donnent des indices et votent.","Facile : elles hésitent et se trompent. Expert : rapides et incollables."],x:"Tout se joue sur ton téléphone, sans internet. Tu peux aussi ajouter des IA dans un salon en ligne."};
 
 const VIEWS={btSetup,btReady,btSing,btRes,qdPlay,tpPlay,drSetup,drPlay,drEnd,impVote,pdSetup,pdPlay,solo,soloPlay,soloEnd:soloEnd_v,miSetup,miReady,miPlay,miTurn,miEnd,about,settings,roomMenu,room,dailyView,tSetup,tIntro,tStand,tFinal,statsView,qsjSetup,bMenu,blind,home,impSetup,impReveal,impTalk,impResult,encSetup,encPlay,encResult,chrSetup,chrPlay:()=>challenge('Chrono 1 minute','Cite un maximum de noms.'),chrResult,vfPlay,qsjPlay};
+/* Retour : revient à l'écran d'avant (réglages du jeu, menu, accueil…) et pas toujours à l'accueil */
+const TABS=['solo','dailyView','statsView','settings'];
+const BACK_TO={impReveal:'impSetup',impTalk:'impSetup',impVote:'impSetup',impResult:'impSetup',encPlay:'encSetup',encResult:'encSetup',chrPlay:'chrSetup',chrResult:'chrSetup',qsjPlay:'qsjSetup',miReady:'miSetup',miPlay:'miSetup',miTurn:'miSetup',miEnd:'miSetup',pdPlay:'pdSetup',btReady:'btSetup',btSing:'btSetup',btRes:'btSetup',drPlay:'drSetup',drEnd:'drSetup',soloPlay:'solo',soloEnd:'solo',blind:'bMenu',tIntro:'home',tStand:'home',tFinal:'home'};
+const T_SCR=['tSetup','tIntro','tStand','tFinal'];
+let NS=[];
+function navTrack(from,to){if(!from||from==to)return;
+ if((to=='home'||TABS.includes(to))&&T&&T.screen=='game'){T.screen='tIntro';tSave()}
+ if(to=='home'){NS=[];return}
+ const i=NS.lastIndexOf(to);if(i>=0){NS.length=i;return}
+ if(TABS.includes(to)){NS=['home'];return}
+ if(from=='home'||TABS.includes(from)||/Setup$/.test(from)||['about','galerie','roomMenu','bMenu'].includes(from))NS.push(from)}
+function backTarget(){const sc=S.screen;
+ if(T&&T.screen=='game'&&!T_SCR.includes(sc))return 'tIntro';
+ if(sc=='room'&&!O.ai)return 'roomMenu';
+ if(BACK_TO[sc]&&(VIEWS[BACK_TO[sc]]))return BACK_TO[sc];
+ return NS[NS.length-1]||'home'}
 /* Mise à jour douce de l'écran : on ne remplace que ce qui a changé (pas de saut, le clavier reste ouvert) */
 function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
  if(a.nodeType===3||a.nodeType===8){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
@@ -3042,7 +3062,7 @@ function patch(el,html){const t=document.createElement(el.nodeName=='DIALOG'?'di
  bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else el.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 function draw(){const same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];
 if(same){app.classList.remove('enter');patch(app,VIEWS[S.screen]());app.querySelectorAll('.card').forEach((c,i)=>{const b=c.querySelector('.big');if(b&&b.textContent!==old[i]&&!RM){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}})}
-else{app.classList.add('enter');app.innerHTML=VIEWS[S.screen]()}
+else{navTrack(draw.last,S.screen);app.classList.add('enter');app.innerHTML=VIEWS[S.screen]()}
 if(sheetFn&&$('#sheet').open){patch($('#sheet'),sheetFn())}
 if(S.screen!='home'&&!(history.state&&history.state.mp))try{history.pushState({mp:1},'')}catch(e){}
 wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));if(!same){window.scrollTo(0,0);document.querySelectorAll('body.setup .panel .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
@@ -3053,6 +3073,7 @@ if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.ma
 /* ---------- Actions ---------- */
 const A={
 home(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}closeSheet();stopT();bClose();oClose();S.screen='home'},
+back(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}const to=backTarget();closeSheet();stopT();bClose();oClose();if(to=='tIntro'){T.screen='tIntro';tSave()}S.screen=to},
 rules(d){if(RULES[d.k])openSheet(rulesSheet(d.k));return 'nodraw'},
 pEdit(){openSheet(playersSheet);return 'nodraw'},
 sheetX(){closeSheet()},
@@ -3311,8 +3332,8 @@ document.addEventListener('change',e=>{const f=e.target;if(f.id=='galAn'){S.gal.
 document.addEventListener('input',e=>{if(e.target.id=='galQ'){S.gal.q=e.target.value;draw()}});
 picLoad();
 Object.assign(window.SM,{soloQ,ANIME,O});
-/* Bouton retour du téléphone : revient à l'accueil au lieu de fermer l'appli */
-window.addEventListener('popstate',()=>{if(cdOn)return;if($('#sheet').open){closeSheet();try{history.pushState({mp:1},'')}catch(e){}return}if(S.screen=='home')return;if(inGame()){openSheet(quitSheet);try{history.pushState({mp:1},'')}catch(e){}return}A.home({});draw()});
+/* Bouton retour du téléphone : revient à l'écran d'avant au lieu de fermer l'appli */
+window.addEventListener('popstate',()=>{if(cdOn)return;if($('#sheet').open){closeSheet();try{history.pushState({mp:1},'')}catch(e){}return}if(S.screen=='home')return;if(A.back({})=='nodraw'){try{history.pushState({mp:1},'')}catch(e){}return}draw()});
 $('#sheet').addEventListener('close',()=>{sheetFn=null});
 draw();
 /* Mise à jour automatique : vérifie s'il y a une nouvelle version à chaque ouverture et recharge une fois */
