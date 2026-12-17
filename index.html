@@ -2513,9 +2513,9 @@ opm:"Saitama,Garou,Boros,Tatsumaki,Blast,Bang,Orochi,Psykos,Atomic Samurai,Metal
 const POW=Object.fromEntries(Object.entries(POW_RAW).map(([a,s])=>[a,L(s)]));
 /* ---------- Enchères : tous les persos de chaque animé, classés par niveau ----------
    S = les monstres (Empereurs, dieux…), A = très forts, B = solides, C = moyens, D = faibles ou pour rire.
-   Dans chaque niveau, du plus fort au moins fort. */
+   Dans chaque niveau, du plus fort au moins fort. « A/B » = même rang, donc même note (ex. Roger et Garp). */
 const ENC_T={
-op:{S:"Im,Gol D. Roger,Rocks D. Xebec,Barbe Blanche,Harald,Shanks,Kaido,Luffy,Big Mom,Barbe Noire,Mihawk,Dragon,Garp",
+op:{S:"Im,Gol D. Roger/Garp,Rocks D. Xebec,Barbe Blanche,Harald,Shanks,Kaido,Luffy,Big Mom,Barbe Noire,Mihawk,Dragon",
  A:"Saint Saturn,Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Rayleigh,Sengoku,Kozuki Oden,Zoro,Katakuri,Marco,King,Yamato,Sanji,Trafalgar Law,Eustass Kid,Shiki,Shiryu,Kuma,Ace,Sabo,Benn Beckman,Doflamingo,Queen",
  B:"Boa Hancock,Crocodile,Jinbe,Rob Lucci,Enel,Smoker,Jozu,Vista,Perospero,Cracker,Smoothie,Jack,Killer,Lucky Roux,Yasopp,Van Augur,Burgess,Magellan,Gecko Moria,Ivankov,Zephyr,Tsuru,Kaku,Nekomamushi,Inuarashi,Basil Hawkins,X Drake,Capone Bege,Urouge,Scratchmen Apoo,Jewelry Bonney,Kinemon,Franky,Robin,Brook,Coby",
  C:"Usopp,Chopper,Nami,Arlong,Don Krieg,Kuro,Mr 1,Bon Clay,Mr 3,Caesar Clown,Vergo,Monet,Absalom,Jabra,Kalifa,Hody Jones,Bellamy,Wapol,Foxy,Kanjuro,Denjiro,Kawamatsu,Sentomaru,Tashigi,Hina,Pell,Zeff,Pekoms,Bepo,Buggy,Hatchan,Gin,Helmeppo",
@@ -2592,7 +2592,7 @@ opm:{S:"Saitama,Garou,Boros,Tatsumaki,Blast",
  D:"Mumen Rider,King,Charanko,Spring Mustachio,Tanktop Tiger,Tanktop Black Hole,Crablante,Hammerhead,Sitch,Tareo"}
 };
 const TIERS=['S','A','B','C','D'],TIER_V={S:[86,100],A:[66,82],B:[46,62],C:[26,42],D:[6,22]};
-const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((n,i)=>{if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1))}})}return [a,m]}));
+const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((e,i)=>e.split('/').forEach(n=>{if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1))}}))}return [a,m]}));
 const encTier=(n,a)=>(ENC[a]||{})[n]||null;
 const encAll=a=>Object.keys(ENC[a]||{});
 /* Tirage d'une vente : un mélange de tous les niveaux, dans un ordre au hasard. Chaque partie est différente. */
