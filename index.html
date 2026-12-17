@@ -8,16 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 body{margin:0;background:#0d1129;color:#9aa3c7;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}
-p{max-width:28em;line-height:1.5;margin:0}
+p{margin:0;line-height:1.5}
 .spin{width:24px;height:24px;border:2px solid rgba(229,184,32,.2);border-top-color:#e5b820;border-radius:50%;animation:s .65s linear infinite;margin:0 auto 12px}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div>
-  <div class="spin" aria-hidden="true"></div>
-  <p id="m">Chargement…</p>
-</div>
+<div><div class="spin"></div><p id="m">Chargement…</p></div>
 <script>
 (async()=>{
   try{
@@ -31,16 +28,18 @@ p{max-width:28em;line-height:1.5;margin:0}
         const r=await fetch(u,{cache:'no-store'});
         if(!r.ok) throw new Error(r.status);
         html=await r.text();
-        if(html && html.length>1000) break;
-      }catch(e){err=e;}
+        if(html&&html.length>1000) break;
+      }catch(e){err=e}
     }
-    if(!html || html.length<1000) throw err||new Error('vide');
-    const inject='<link rel="stylesheet" href="theme-pro.css?v=3"><meta name="theme-color" content="#0d1129"><script src="pro-enhance.js?v=3" defer><\/script>';
-    if(html.includes('</head>')) html=html.replace('</head>', inject+'</head>');
-    else html=inject+html;
+    if(!html||html.length<1000) throw err||new Error('vide');
+    html=html.replace(/op:L\("[^"]*"\)/,'op:L("Luffy,Zoro,Sanji,Nami,Usopp,Chopper,Robin,Franky,Brook,Jinbe,Shanks,Ace,Sabo,Trafalgar Law,Doflamingo,Crocodile,Im,Joy Boy,Rocks D. Xebec,Gol D. Roger,Barbe Blanche,Kaido,Big Mom,Barbe Noire,Mihawk,Dragon,Rayleigh,Garp,Akainu,Aokiji,Kizaru,Fujitora,Sengoku,Yamato,Katakuri,King,Kuma,Rob Lucci,Enel,Eustass Kid,Marco,Boa Hancock,Smoker,Vegapunk,Kozuki Oden,Harald,Loki")');
+    html=html.replace(/na:L\("[^"]*"\)/,'na:L("Naruto,Sasuke,Sakura,Kakashi,Itachi,Gaara,Hinata,Shikamaru,Rock Lee,Neji,Jiraiya,Orochimaru,Tsunade,Gai,Pain,Obito,Kaguya,Hagoromo,Madara,Hashirama,Tobirama,Minato,Hiruzen,Kurama,Killer Bee,A (Raikage),Onoki,Shisui,Kabuto,Kisame,Deidara,Sasori,Konan,Danzo,Zabuza,Hidan,Kakuzu,Momoshiki,Boruto,Kawaki")');
+    html=html.replace(/db:L\("[^"]*"\)/,'db:L("Goku,Vegeta,Gohan,Piccolo,Trunks,Goten,Krilin,Freezer,Cell,Boo,Broly,Beerus,Whis,Jiren,Gogeta,Vegetto,Goku Black,Zamasu,Moro,Granolah,Hit,Toppo,C-17,C-18,C-16,Kid Boo,Omega Shenron,Baby,Cooler,Ginyu,Nappa,Raditz,Bardock,Tenshinhan,Yamcha,Tortue Geniale,Kaio Shin,Dabra,Mr Satan")');
+    const inject='<link rel="stylesheet" href="theme-pro.css?v=5"><meta name="theme-color" content="#0d1129"><script src="pro-enhance.js?v=5" defer><\/script>';
+    html=html.includes('</head>')?html.replace('</head>',inject+'</head>'):inject+html;
     document.open();document.write(html);document.close();
   }catch(e){
-    document.getElementById('m').innerHTML='Impossible de charger l\'appli.<br><small>'+e+'</small>';
+    document.getElementById('m').textContent='Impossible de charger : '+e;
   }
 })();
 </script>
