@@ -1,1 +1,36 @@
-PLACEHOLDER_SEE_NEXT
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1330">
+<title>Soirée Manga</title>
+<style>body{margin:0;background:#0f1330;color:#aab0d8;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}p{max-width:28em;line-height:1.5}</style>
+</head>
+<body>
+<p id="m">Chargement de Soirée Manga…</p>
+<script>
+(async()=>{
+  try{
+    const urls=[
+      'https://cdn.jsdelivr.net/gh/charlothugo1-oss/Manga-Party@550ae6f8000702148e622639ff8f8337d1128e08/index.html',
+      'https://raw.githubusercontent.com/charlothugo1-oss/Manga-Party/550ae6f8000702148e622639ff8f8337d1128e08/index.html'
+    ];
+    let html=null,err;
+    for(const u of urls){
+      try{
+        const r=await fetch(u,{cache:'no-store'});
+        if(!r.ok) throw new Error(r.status);
+        html=await r.text();
+        if(html && html.length>1000) break;
+      }catch(e){err=e;}
+    }
+    if(!html || html.length<1000) throw err||new Error('contenu vide');
+    document.open();document.write(html);document.close();
+  }catch(e){
+    document.getElementById('m').innerHTML='Impossible de charger l\'appli pour le moment.<br><small>'+e+'</small><br><br><a style="color:#ffd23f" href="https://github.com/charlothugo1-oss/Manga-Party">Voir sur GitHub</a>';
+  }
+})();
+</script>
+</body>
+</html>
