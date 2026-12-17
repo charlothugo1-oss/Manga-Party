@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1330">
-<title>Soirée Manga</title>
-<style>body{margin:0;background:#0f1330;color:#aab0d8;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}p{max-width:28em;line-height:1.5}</style>
+<meta name="theme-color" content="#0c1028">
+<title>Soiree Manga</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body{margin:0;background:#0c1028;color:#aab0d8;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}
+p{max-width:28em;line-height:1.5}
+</style>
 </head>
 <body>
-<p id="m">Chargement de Soirée Manga…</p>
+<p id="m">Chargement de Soiree Manga…</p>
 <script>
 (async()=>{
   try{
@@ -26,6 +30,18 @@
       }catch(e){err=e;}
     }
     if(!html || html.length<1000) throw err||new Error('contenu vide');
+    const inject='<link rel="stylesheet" href="theme-pro.css?v=1"><meta name="theme-color" content="#0c1028">';
+    if(html.includes('</head>')) html=html.replace('</head>', inject+'</head>');
+    else html=inject+html;
+    html=html.replace(
+      /(<h1>Soiree Manga<\/h1><p>)([^<]*)(<\/p>)/,
+      '$1Passe le telephone · $2$3'
+    );
+    // accented version fallback
+    html=html.replace(
+      /(<h1>Soirée Manga<\/h1><p>)([^<]*)(<\/p>)/,
+      '$1Passe le téléphone · $2$3'
+    );
     document.open();document.write(html);document.close();
   }catch(e){
     document.getElementById('m').innerHTML='Impossible de charger l\'appli pour le moment.<br><small>'+e+'</small><br><br><a style="color:#ffd23f" href="https://github.com/charlothugo1-oss/Manga-Party">Voir sur GitHub</a>';

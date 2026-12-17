@@ -25,14 +25,12 @@ jobs:
       - name: Préparer le site
         run: |
           mkdir _site
-          cp -r index.html manifest.webmanifest sw.js peerjs.min.js icons fonts _site/
-          # Nouvelle version du cache à chaque déploiement
+          cp -r index.html manifest.webmanifest sw.js peerjs.min.js icons fonts theme-pro.css _site/
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/" _site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      # GitHub met parfois quelques secondes à rendre le paquet disponible : on attend, et on réessaie si besoin
       - name: Attendre que le paquet soit disponible
         run: sleep 20
       - id: deploy1
