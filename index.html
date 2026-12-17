@@ -105,6 +105,7 @@ button.bigbid{width:100%;min-height:66px;font-size:20px;font-weight:800}
 .roster span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .roster span.empty{background:none;padding:0;font-weight:400}
 .roster span small{color:var(--gold);margin-left:4px}
+.roster span:has(.pts){border-radius:12px}.roster span small.pts{display:block;margin-left:0;color:var(--blue)}.roster span small.pts em{font-style:normal;color:var(--teal)}
 .price{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(40px,12vw,64px);color:var(--gold);line-height:1}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--s3)}.dots i.on{background:var(--gold)}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
@@ -256,6 +257,63 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .gp{display:grid;gap:4px;justify-items:center;text-align:center}.gp label{display:grid;justify-items:center;gap:6px;cursor:pointer;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .gp .x{min-height:32px;padding:2px 10px;font-size:13px}
+
+/* --- Accueil : accès rapide, recherche, rejouer --- */
+.qmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qmode{--c:var(--teal);display:grid;justify-items:start;gap:1px;text-align:left;padding:12px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--s1)),var(--s1) 80%);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);min-height:0;transition:transform .12s,border-color .15s}
+.qmode:hover{border-color:var(--c)}.qmode:active{transform:scale(.97)}
+.qmode .ic{width:36px;height:36px;border-radius:11px;background:var(--c);display:grid;place-items:center;margin-bottom:6px}.qmode .ic svg{width:24px;height:24px}
+.qmode b{font-size:15px;line-height:1.2}.qmode small{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.25}
+.rlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw)}.rlist::-webkit-scrollbar{display:none}
+.rchip{--c:var(--red);flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--s1);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);font-size:15px}
+.rchip .ic{width:34px;height:34px;border-radius:99px;background:var(--c);display:grid;place-items:center}.rchip .ic svg{width:22px;height:22px}
+.finder{position:sticky;top:0;z-index:6;margin:0 calc(-1*max(16px,4vw));padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw) 6px;background:linear-gradient(var(--bg) 82%,rgba(15,19,48,0));display:grid;gap:4px}
+.finder .cats{position:static;margin:0 calc(-1*max(16px,4vw));padding:4px max(16px,4vw) 8px;background:none}
+.cats .chip em{font-style:normal;font-size:12px;font-weight:800;opacity:.6;margin-left:2px}
+.search{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:0 14px;min-height:50px;color:var(--muted)}
+.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.search svg{width:20px;height:20px;flex:none}
+.search input{border:0;background:none;padding:0;min-height:48px;outline:none;color:var(--ink)}
+.search input:focus-visible{outline:none}
+body.searching .gsec>.small,body.searching .recent{display:none}
+.gsec[hidden],.gcard[hidden]{display:none}
+.gcard{min-height:160px}
+@media(max-width:360px){.qmode small{display:none}}
+
+/* --- Écran de réglages d'un jeu --- */
+.ghead{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,var(--s1)),var(--s1) 75%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.ghead .ic{width:64px;height:64px;border-radius:18px;background:var(--c);display:grid;place-items:center;box-shadow:0 12px 26px -12px var(--c)}.ghead .ic svg{width:40px;height:40px}
+.ghead h2{font-size:24px}.ghead p{margin:4px 0 0;color:#d6d9f5;font-size:15px;line-height:1.35}.ghead small{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--ink);background:rgba(0,0,0,.25);border-radius:99px;padding:3px 10px}
+details.hw{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:4px 16px}
+details.hw summary{min-height:56px;color:var(--ink)}details.hw summary span{display:grid;gap:0}details.hw summary small{font-weight:400;color:var(--muted);font-size:13px}
+details.hw[open]{padding-bottom:14px}details.hw .steps{margin-top:4px}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}
+.where button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 4px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;line-height:1.1}
+.where button svg{width:18px;height:18px;flex:none}
+.where button[aria-pressed=true]{background:var(--s3);color:var(--ink);cursor:default}.where button[aria-pressed=true]:active{transform:none}
+.where button:not([aria-pressed]):hover{color:var(--ink);background:var(--s2)}
+@media(max-width:370px){.where button svg{display:none}}
+body.setup .wrap.stack{gap:12px}
+body.setup .panel:not(.who){padding:6px 16px 16px}
+body.setup .panel:not(.who)>h3{margin-top:12px}
+body.setup .panel .lab{color:var(--ink);font-size:15px;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+body.setup .panel .lab:first-child,body.setup .panel>h3+.small+.lab{border-top:0;padding-top:4px;margin-top:10px}
+body.setup .panel .small{font-size:13.5px;margin:8px 0 0;line-height:1.4}
+/* Choix courts : contrôle segmenté pleine largeur */
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5))){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip{justify-content:center;border:0;background:none;border-radius:10px;min-height:44px;padding:6px 8px;color:var(--muted);text-align:center;line-height:1.15}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]{background:var(--gold);color:var(--dark)}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]::before{content:none}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-f[aria-pressed=true]{background:var(--teal)}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-x[aria-pressed=true]{background:var(--red);color:#fff}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-z[aria-pressed=true]{background:#111;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip:disabled{opacity:.3}
+/* Longues listes (animés) : bande qui défile */
+body.setup .panel .row:has(>.chip:nth-child(6)){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+body.setup .panel .row:has(>.chip:nth-child(6))::-webkit-scrollbar{display:none}
+body.setup .panel .row:has(>.chip:nth-child(6))>.chip{flex:none;white-space:nowrap;scroll-snap-align:start}
+body.setup .cta{margin-top:0}
+body.setup .panel.who{padding:8px 8px 8px 16px}
 </style>
 </head>
 <body>
@@ -1625,7 +1683,7 @@ const animeName=a=>ANIME[a].name;
 /* ---------- Prise en main : règles express, joueurs, fenêtres ---------- */
 const RULES={
 imp:{t:'Imposteur',s:["Passe le téléphone : chacun regarde son perso en secret.","Tout le monde a le même perso, sauf l'imposteur (perso proche ou rien du tout).","Chacun dit un mot sur son perso, sans le nommer. Puis on vote pour l'imposteur."],x:"Imposteur démasqué : +1 pour chaque joueur normal. Sinon +2 pour l'imposteur."},
-enc:{t:'Enchères',s:["Deux équipes, le même budget. Des persos de tous les niveaux passent un par un, des plus forts aux plus nuls.","Chaque perso est ouvert d'office à 10 M€ par une équipe, chacune son tour : si personne ne surenchérit, elle le paie 10 M€.","Pour miser, l'équipe appuie sur son gros bouton (+10) ou sur +50. Le chrono repart à chaque offre ; à zéro, c'est adjugé.","Dès qu'une équipe a ses 5 persos (ou 10), la vente s'arrête : les places vides des autres sont complétées au hasard avec des persos pas encore sortis. Ça peut être un Empereur… ou un perso tout nul !","À la fin, votez pour l'équipe la plus forte."],x:"À l'aveugle : un téléphone chacun, un seul voit le perso et peut bluffer."},
+enc:{t:'Enchères',s:["Deux équipes, le même budget. Des persos de tous les niveaux passent un par un, des plus forts aux plus nuls.","Chaque perso est ouvert d'office à 10 M€ par une équipe, chacune son tour : si personne ne surenchérit, elle le paie 10 M€.","Pour miser, l'équipe appuie sur son gros bouton (+10) ou sur +50. Le chrono repart à chaque offre ; à zéro, c'est adjugé.","Dès qu'une équipe a ses 5 persos (ou 10), la vente s'arrête : les places vides des autres sont complétées au hasard avec des persos pas encore sortis. Ça peut être un Empereur… ou un perso tout nul !","À la fin, votez pour l'équipe la plus forte. L'appli donne aussi sa force en points : un monstre S (Im, Xebec, Shanks…) vaut des centaines de points et peut battre une équipe entière à lui seul, un perso faible ne vaut presque rien.","Synergie : les persos d'un même groupe (équipage, clan, famille…) gagnent +10 % par coéquipier du groupe, jusqu'à +30 %."],x:"À l'aveugle : un téléphone chacun, un seul voit le perso et peut bluffer."},
 chr:{t:'Chrono 1 minute',s:["Le joueur a 60 secondes pour citer un max de noms de la catégorie.","Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.","Chacun son tour sur la même catégorie : le meilleur score gagne."],x:"L'arbitre peut afficher la liste des réponses pour cocher les noms cités."},
 vf:{t:'Vrai ou faux',s:["Une affirmation sur un animé s'affiche.","Le joueur dont c'est le tour répond Vrai ou Faux.","Bonne réponse : +1 point. Puis on passe le téléphone au suivant."],x:"10 questions par partie."},
 qsj:{t:'Qui suis-je ?',s:["Des indices s'affichent, du plus dur au plus facile.","Chacun son tour tape le nom du perso, ou passe.","Si personne ne trouve, un nouvel indice arrive. Plus tu trouves tôt, plus ça rapporte."],x:"Les fautes de frappe légères sont acceptées."},
@@ -1645,7 +1703,10 @@ const PLAYED=store.get('played',{});
 const played=k=>{if(!PLAYED[k]){PLAYED[k]=1;store.set('played',PLAYED)}};
 const steps=k=>`<ol class="steps">${RULES[k].s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${RULES[k].x?`<p class="small">${esc(RULES[k].x)}</p>`:''}`;
 /* Règles en 3 étapes : ouvertes la 1re fois, repliées ensuite */
-const howTo=k=>PLAYED[k]?`<details class="panel how"><summary>Revoir les règles</summary>${steps(k)}</details>`:`<div class="panel how"><h2>Comment on joue</h2>${steps(k)}</div>`;
+const ghInfo=k=>{if(k=='t')return ['tr','Tournoi','Plusieurs jeux à la suite, un seul classement.','var(--blue)'];const g=GAMES.find(x=>x[0]==k);return g};
+const howTo=k=>{const g=ghInfo(k);if(!g)return PLAYED[k]?`<details class="panel how"><summary>Revoir les règles</summary>${steps(k)}</details>`:`<div class="panel how"><h2>Comment on joue</h2>${steps(k)}</div>`;
+ return `<section class="ghead" style="--c:${g[3]}"><span class="ic">${ICON[g[0]]||''}</span><div><h2>${g[1]}</h2><p>${g[2]}</p>${GMETA[g[0]]?`<small>${GMETA[g[0]]}</small>`:''}</div></section>
+<details class="how hw"><summary><span><b>Comment on joue</b><small>${PLAYED[k]?'Revoir les règles':'Première fois ? Les règles en 30 secondes'}</small></span></summary>${steps(k)}</details>`};
 /* Qui joue ? (avec modification rapide sans quitter le jeu) */
 const who=(min=1)=>{const P=S.players,ok=P.length>=min;return `<div class="panel who">${P.length?`<div class="avs" aria-hidden="true">${P.slice(0,8).map(av).join('')}</div>`:''}<p><b>${P.length} joueur${P.length>1?'s':''}</b>${ok?'':`<br><span class="bad small">Il en faut au moins ${min}.</span>`}</p><button class="${ok?'ghost':'pri'}" data-a="pEdit">${ok?'Modifier':'Ajouter'}</button></div>`};
 let sheetFn=null;
@@ -1697,21 +1758,30 @@ const CATS=[
  ['fun','Ambiance','Pour débattre et rigoler entre deux parties.','#a3e635',['tp','tr']]];
 const GMETA={imp:'3 à 12 joueurs · 10 min',enc:'2 équipes · 15 min',dr:'2 à 8 joueurs · 10 min',vf:'Dès 1 joueur · 5 min',qsj:'Dès 1 joueur · 5 min',qd:'Dès 1 joueur · 5 min',pd:'Dès 1 joueur · 5 min',chr:'Dès 2 joueurs · 5 min',mi:'2 équipes · 10 min',bt:'Dès 3 joueurs · 10 min',tp:'Dès 2 joueurs · 5 min',tr:'Dès 2 joueurs · 20 min'};
 const GNEW=['bt','qd','tp','dr'];
-function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done,P=S.players,cat=S.cat||'all';
+const GTAGS={imp:'bluff mensonge vote',enc:'équipes argent vente',dr:'équipes choix',vf:'quiz questions seul',qsj:'quiz indices seul devinette',qd:'quiz citations répliques seul',pd:'lettres mots seul',chr:'temps vitesse noms',mi:'équipes mots faire deviner',bt:'musique chanson opening',tp:'débat vote dilemme',tr:'enchaîner plusieurs classement'};
+const RECENT=store.get('recent',[]);
+const markRecent=k=>{const i=RECENT.indexOf(k);if(i>=0)RECENT.splice(i,1);RECENT.unshift(k);RECENT.length=Math.min(RECENT.length,4);store.set('recent',RECENT)};
+function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done,P=S.players,cat=CATS.some(c=>c[0]==S.cat)?S.cat:'all';
  const G=Object.fromEntries(GAMES.map(([k,t,ds,c])=>[k,{a:'open',g:k,t,ds,c,ic:ICON[k]}]));G.tr={a:'openT',t:tOn?'Reprendre le tournoi':'Tournoi',ds:tOn?`Manche ${T.i+1} sur ${T.plan.length} en cours.`:'Plusieurs jeux à la suite, un seul classement.',c:'var(--blue)',ic:ICON.tr};
- const card=k=>{const x=G[k];return `<button class="gcard" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}>${GNEW.includes(k)?'<em class="new">Nouveau</em>':''}<span class="ic">${x.ic}</span><b>${x.t}</b><span>${x.ds}</span><small>${GMETA[k]}</small></button>`};
+ const card=k=>{const x=G[k];return `<button class="gcard" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''} data-q="${esc((x.t+' '+x.ds+' '+GMETA[k]+' '+(GTAGS[k]||'')+' '+(CATS.find(c=>c[4].includes(k))||[,''])[1]).toLowerCase())}">${GNEW.includes(k)?'<em class="new">Nouveau</em>':''}<span class="ic">${x.ic}</span><b>${x.t}</b><span>${x.ds}</span><small>${GMETA[k]}</small></button>`};
  const secs=CATS.filter(c=>cat=='all'||cat==c[0]);
+ const rec=RECENT.filter(k=>G[k]);
+ const qm=(a,v,g,c,ic,t,s)=>`<button class="qmode" style="--c:${c}" data-a="${a}" ${v?`data-v="${v}"`:''} ${g?`data-g="${g}"`:''}><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`;
  return `<header class="hhero"><div class="wrap"><div class="hrow">${LOGO}<div><h1>Soirée Manga</h1><p>${S.animes.length} animé${S.animes.length>1?'s':''} · ${GAMES.length+1} jeux</p></div></div>
 <button class="hplayers" data-a="pEdit"><span class="avs">${P.slice(0,6).map(av).join('')}</span><span><b>${P.length} joueur${P.length>1?'s':''}</b><small>Touche pour modifier</small></span><i aria-hidden="true">›</i></button></div></header>
 <main class="band"><div class="wrap stack">
 <button class="feat" data-a="openDaily"><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><i aria-hidden="true">${d.done?'✓':'›'}</i></button>
-<div class="cats" role="tablist" aria-label="Catégories de jeux"><button class="chip" data-a="cat" data-v="all" aria-pressed="${cat=='all'}">Tous les jeux</button>${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]}</button>`).join('')}<button class="chip" data-a="cat" data-v="on" aria-pressed="${cat=='on'}">En ligne</button></div>
+<div class="qmodes">${qm('openRoom','','','var(--teal)',ICON.on,'En ligne','Chacun son tél.')}${qm('aiGo','','vf','#8b5cf6',ICON.ai,"Contre l'IA",'Seul, sans réseau')}${qm('go','solo','','var(--pink)',ICON.solo,'Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
+${rec.length?`<section class="gsec recent" style="--c:var(--gold)"><h2 class="sec">Rejouer</h2><div class="rlist">${rec.map(k=>{const x=G[k];return `<button class="rchip" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}><span class="ic">${x.ic}</span>${x.t}</button>`}).join('')}</div></section>`:''}
+<div class="finder"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="sr">Rechercher un jeu</span><input id="gq" type="search" placeholder="Rechercher un jeu" autocomplete="off" enterkeyhint="search"></label>
+<div class="cats" role="group" aria-label="Catégories de jeux"><button class="chip" data-a="cat" data-v="all" aria-pressed="${cat=='all'}">Tous <em>${GAMES.length+1}</em></button>${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]} <em>${c[4].length}</em></button>`).join('')}</div></div>
 ${secs.map(([id,n,sub,c,ks])=>`<section class="gsec" style="--c:${c}"><h2 class="sec">${n}</h2><p class="small">${sub}</p><div class="gcards">${ks.map(card).join('')}</div></section>`).join('')}
-${cat=='all'||cat=='on'?`<section class="gsec" style="--c:var(--teal)"><h2 class="sec">En ligne ou contre l'IA</h2><p class="small">Tous les jeux, chacun sur son téléphone, même à distance. Ou seul contre des IA.</p>
-<button class="game" style="--c:var(--teal)" data-a="openRoom"><span class="ic">${ICON.on}</span><div><b>Jouer en ligne</b><span>Tous les jeux et le tournoi, de 2 à 12 joueurs. Ajoute des IA s'il manque du monde.</span></div><i aria-hidden="true">›</i></button>
-<button class="game" style="--c:#8b5cf6" data-a="aiGo" data-g="vf"><span class="ic">${ICON.ai}</span><div><b>Contre l'IA</b><span>Joue seul contre des IA, en Facile, Moyen ou Expert. Sans internet.</span></div><i aria-hidden="true">›</i></button></section>`:''}
-${cat=='all'?`<button class="game" style="--c:var(--pink)" data-a="go" data-v="solo"><span class="ic">${ICON.solo}</span><div><b>Mode solo</b><span>Quiz du jour, survie, défi ultime, contre-la-montre et badges. Niveau ${spLvl(SP.xp)} · ${spTitle(spLvl(SP.xp))}.</span></div><i aria-hidden="true">›</i></button>`:''}
+<p class="small noq" hidden>Aucun jeu ne correspond. Essaie « quiz », « équipes » ou « seul ».</p>
 ${scoreboard()}<button class="tip" id="tipOpen">Le jeu te plaît ? Offre un verre au créateur</button><p class="links"><button class="ghost" data-a="go" data-v="about">À propos</button></p></div></main>${nav()}`}
+function gFilter(){const q=($('#gq')?.value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let n=0;
+ document.querySelectorAll('.gsec:not(.recent)').forEach(s=>{let m=0;s.querySelectorAll('.gcard').forEach(c=>{const ok=!q||c.dataset.q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);c.hidden=!ok;if(ok)m++});s.hidden=!m;n+=m});
+ const e=$('.noq');if(e)e.hidden=!!n;document.body.classList.toggle('searching',!!q)}
+
 function settings(){return `<header class="appbar">${LOGO}<div><h1>Réglages</h1><p>Joueurs, animés, difficulté et affichage</p></div></header>
 <main class="band"><div class="wrap stack">
 <div class="panel"><h3>Joueurs</h3><p class="small">Ils servent pour les tours de jeu et les scores.</p><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
@@ -1825,7 +1895,7 @@ ${howTo('enc')}${modes('enc')}
 <div class="cta"><button class="pri" data-a="encGo">Lancer la vente aux enchères</button></div>${scoreboard()}</div></main>`}
 const TIER_C={S:'#ff4d6d',A:'#ff9f1c',B:'#ffd23f',C:'#4cc9f0',D:'#a3a9bd'};
 const tierTag=(n,a)=>{const t=encTier(n,a);return t?`<b class="tier" style="--tc:${TIER_C[t.t]}">${t.t}</b>`:''};
-const roster=(r,a)=>`<div class="roster" aria-label="Persos achetés">${r.map(([n,v])=>`<span class="${v==null?'rnd':''}">${pic(n,a||(S.g&&S.g.anime)||(S.screen=='blind'&&B.view&&B.view.anime)||(S.screen=='room'&&O.v&&O.v.enc&&O.v.enc.an),'sm')}${a?tierTag(n,a):''}${esc(n)}<small>${v==null?'🎲 hasard':v+' M'}</small></span>`).join('')||'<span class="small empty">Aucun perso pour l\'instant</span>'}</div>`;
+const roster=(r,a,det)=>`<div class="roster" aria-label="Persos achetés">${r.map(([n,v],i)=>`<span class="${v==null?'rnd':''}">${pic(n,a||(S.g&&S.g.anime)||(S.screen=='blind'&&B.view&&B.view.anime)||(S.screen=='room'&&O.v&&O.v.enc&&O.v.enc.an),'sm')}${a?tierTag(n,a):''}${esc(n)}<small>${v==null?'🎲 hasard':v+' M'}</small>${det?ptsTag(det.d[i]):''}</span>`).join('')||'<span class="small empty">Aucun perso pour l\'instant</span>'}</div>`;
 const slots=(k,n)=>`<div class="slots" aria-label="${k} persos sur ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`;
 function encPlay(){const g=S.g,c=g.chars[g.i];const can=(k,inc)=>{const t=g.teams[k];return g.lead!==k&&t.r.length<g.ts&&t.m>=g.price+inc};
 return `${top('Enchères')}<main class="band"><div class="wrap stack">
@@ -1840,8 +1910,8 @@ ${g.hist.length?`<button class="ghost" data-a="unbid">Annuler la dernière offre
 </div></main>`}
 function encResult(){const g=S.g;return `${top('Enchères')}<main class="band"><div class="wrap stack">
 <div class="card"><p>Fin de la vente · ${animeName(g.anime)}</p><div class="big">Quelle équipe est la plus forte ?</div><p class="small">${g.filled?`${esc(g.filled)} a eu ses ${g.ts} persos en premier. Les persos marqués 🎲 ont été tirés au hasard parmi ceux pas encore sortis. `:''}${g.voted?'':'Débattez, puis votez.'}</p></div>
-<div class="teams">${g.teams.map((t,k)=>`<div class="team ${k?'b':''}"><h3>${esc(t.n)}</h3><p class="small" style="margin:0">Reste ${M(t.m)}</p>${roster(t.r,g.voted?g.anime:null)}${g.voted?`<p class="small" style="margin:0">Force selon l'appli : <b>${teamPow(t.r.map(x=>[x[0],0,g.anime]))}</b></p>`:`<button data-a="encWin" data-t="${k}">${esc(t.n)} gagne</button>`}</div>`).join('')}</div>
-${g.voted?'<p class="small">Niveau de chaque perso : <b>S</b> monstre · <b>A</b> très fort · <b>B</b> solide · <b>C</b> moyen · <b>D</b> faible</p>':''}
+<div class="teams">${g.teams.map((t,k)=>{const det=g.voted?teamDet(t.r.map(x=>[x[0],0,g.anime])):null;return `<div class="team ${k?'b':''}"><h3>${esc(t.n)}</h3><p class="small" style="margin:0">Reste ${M(t.m)}</p>${roster(t.r,g.voted?g.anime:null,det)}${g.voted?`<p class="small" style="margin:0">Force selon l'appli : <b>${det.tot} pts</b></p>`:`<button data-a="encWin" data-t="${k}">${esc(t.n)} gagne</button>`}</div>`}).join('')}</div>
+${g.voted?`<p class="small">${FORCE_TXT}</p>`:''}
 ${g.unsold.length?`<p class="small">Invendus : ${g.unsold.map(esc).join(', ')}</p>`:''}
 ${g.voted?shareBtn('enc'):''}${scoreboard()}<button class="pri" data-a="encAgain">Nouvelle vente</button></div></main>`}
 
@@ -1849,8 +1919,8 @@ ${g.voted?shareBtn('enc'):''}${scoreboard()}<button class="pri" data-a="encAgain
 const chrPool=()=>catsD(S.g.d);
 const chrPick=()=>pickFresh('chr',chrPool().filter(c=>!S.g.cat||c.t!==S.g.cat.t||chrPool().length<2),c=>c.a+':'+c.t,1)[0];
 function chrSetup(){const g=S.g;if(!g.cat||g.cat.d!=dOf(g.d)){g.cat=null;g.cat=chrPick();g.best=[]}const c=g.cat,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';return `${top('Chrono 1 minute')}<main class="band"><div class="wrap stack">
-<div class="card"><p>Au tour de</p><div class="big">${esc(p)}</div><p style="margin-top:12px"><span class="tag">${animeName(c.a)}</span></p><h2 style="margin-top:6px">${esc(c.t)}</h2><p><button class="ghost" data-a="chrNew">Autre catégorie</button></p></div>
-${g.turn==0&&!g.best.length?howTo('chr')+modes('chr')+who():''}<div class="panel">${lvlRow(g.d,'data-a="set" data-k="d"',HN.chr)}<p class="lab">Choisir une catégorie précise</p><select id="catSel" aria-label="Catégorie"><option value="">Au hasard</option>${chrPool().map((x,i)=>`<option value="${i}" ${x.t==c.t&&x.a==c.a?'selected':''}>${animeName(x.a)} · ${esc(x.t)}</option>`).join('')}</select><p class="small">Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.</p></div>
+${g.turn==0&&!g.best.length?howTo('chr')+modes('chr')+who():''}<div class="card"><p>Au tour de</p><div class="big">${esc(p)}</div><p style="margin-top:12px"><span class="tag">${animeName(c.a)}</span></p><h2 style="margin-top:6px">${esc(c.t)}</h2><p><button class="ghost" data-a="chrNew">Autre catégorie</button></p></div>
+<div class="panel">${lvlRow(g.d,'data-a="set" data-k="d"',HN.chr)}<p class="lab">Choisir une catégorie précise</p><select id="catSel" aria-label="Catégorie"><option value="">Au hasard</option>${chrPool().map((x,i)=>`<option value="${i}" ${x.t==c.t&&x.a==c.a?'selected':''}>${animeName(x.a)} · ${esc(x.t)}</option>`).join('')}</select><p class="small">Un arbitre tient le téléphone et appuie sur +1 à chaque bonne réponse.</p></div>
 <div class="cta"><button class="pri" data-a="chrGo">Lancer les 60 secondes</button></div>${g.best.length?`<div class="panel"><h3>Résultats sur cette catégorie</h3><div class="score">${g.best.slice().sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div><span>${esc(n)}</span><span>${v}</span></div>`).join('')}</div></div>`:''}</div></main>`}
 function chrResult(){const g=S.g,p=S.players[g.turn%Math.max(1,S.players.length)]||'Joueur';if(!g.scored){g.scored=1;g.best.push([p,g.n]);pts(p,g.n);rec('Chrono 1 minute',p,g.n+' noms · '+g.cat.t);if(g.n)confetti()}
 return `${top('Chrono 1 minute')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${esc(p)}</p><div class="big">${g.n} nom${g.n>1?'s':''}</div><p class="small">${esc(g.cat.t)}</p><p>${shareBtn('chr')}</p></div>
@@ -2525,19 +2595,19 @@ opm:"Saitama,Garou,Boros,Tatsumaki,Blast,Bang,Orochi,Psykos,Atomic Samurai,Metal
 const POW=Object.fromEntries(Object.entries(POW_RAW).map(([a,s])=>[a,L(s)]));
 /* ---------- Enchères : tous les persos de chaque animé, classés par niveau ----------
    S = les monstres (Empereurs, dieux…), A = très forts, B = solides, C = moyens, D = faibles ou pour rire.
-   Dans chaque niveau, du plus fort au moins fort. */
+   Dans chaque niveau, du plus fort au moins fort. « A/B » = même rang, donc même note (ex. Roger et Garp). « Nom=950 » = points de force fixés à la main. */
 const ENC_T={
-op:{S:"Im,Gol D. Roger,Rocks D. Xebec,Barbe Blanche,Shanks,Kaido,Luffy,Big Mom,Barbe Noire,Mihawk,Dragon,Garp",
- A:"Saint Saturn,Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Rayleigh,Sengoku,Kozuki Oden,Zoro,Katakuri,Marco,King,Yamato,Sanji,Trafalgar Law,Eustass Kid,Shiki,Shiryu,Kuma,Ace,Sabo,Benn Beckman,Doflamingo,Queen",
- B:"Boa Hancock,Crocodile,Jinbe,Rob Lucci,Enel,Smoker,Jozu,Vista,Perospero,Cracker,Smoothie,Jack,Killer,Lucky Roux,Yasopp,Van Augur,Burgess,Magellan,Gecko Moria,Ivankov,Zephyr,Tsuru,Kaku,Nekomamushi,Inuarashi,Basil Hawkins,X Drake,Capone Bege,Urouge,Scratchmen Apoo,Jewelry Bonney,Kinemon,Franky,Robin,Brook,Coby",
+op:{S:"Im,Joy Boy,Rocks D. Xebec,Harald,Gol D. Roger/Garp,Barbe Blanche,Shanks,Kaido,Luffy/Loki,Big Mom,Barbe Noire,Mihawk,Dragon",
+ A:"Shamrock,Garling,Saint Saturn,Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Rayleigh,Sengoku,Kozuki Oden,Scopper Gaban,Zoro,Katakuri,Marco,King,Yamato,Sanji,Trafalgar Law,Eustass Kid,Shiki,Shiryu,Kuma,Ace,Sabo,Benn Beckman,Doflamingo,Queen",
+ B:"Boa Hancock,Crocodile,Jinbe,Rob Lucci,Enel,Smoker,Jozu,Vista,Perospero,Cracker,Smoothie,Jack,Killer,Lucky Roux,Yasopp,Van Augur,Burgess,Magellan,Gecko Moria,Ivankov,Zephyr,Tsuru,Kaku,Nekomamushi,Inuarashi,Basil Hawkins,X Drake,Capone Bege,Urouge,Gunko,Killingham,Sommers,Scratchmen Apoo,Jewelry Bonney,Kinemon,Franky,Robin,Brook,Coby",
  C:"Usopp,Chopper,Nami,Arlong,Don Krieg,Kuro,Mr 1,Bon Clay,Mr 3,Caesar Clown,Vergo,Monet,Absalom,Jabra,Kalifa,Hody Jones,Bellamy,Wapol,Foxy,Kanjuro,Denjiro,Kawamatsu,Sentomaru,Tashigi,Hina,Pell,Zeff,Pekoms,Bepo,Buggy,Hatchan,Gin,Helmeppo",
  D:"Mr 5,Miss Valentine,Miss Goldenweek,Spandam,Alvida,Morgan,Kuina,Vivi,Shirahoshi,Rebecca,Iceburg,Paulie,Kaya,Makino,Kureha,Hiluluk,Duval,Camie,Pappag,Gaimon,Chouchou,Carue,Laboon,Hachi le poisson rouge"},
-na:{S:"Kaguya,Hagoromo,Madara,Hashirama,Naruto,Sasuke,Obito",
- A:"Minato,Itachi,Pain,Tobirama,Gaï,Kurama,Kakashi,Hiruzen,Killer Bee,A (Raikage),Onoki,Jiraiya,Orochimaru,Tsunade,Kabuto,Shisui,Kisame,Gaara,Mû",
+na:{S:"Kaguya,Hagoromo,Madara,Naruto/Sasuke,Obito,Hashirama",
+ A:"Gaï,Minato,Itachi,Pain,Tobirama,Kurama,Kakashi,Hiruzen,Killer Bee,A (Raikage),Onoki,Jiraiya,Orochimaru,Tsunade,Kabuto,Shisui,Kisame,Gaara,Mû",
  B:"Konan,Deidara,Sasori,Danzo,Kakuzu,Hidan,Kimimaro,Zabuza,Mei Terumi,Gengetsu,Kinkaku,Ginkaku,Yamato,Neji,Rock Lee,Sakura,Shikamaru,Kushina,Asuma,Chiyo,Darui,Rasa,Yugito Nii,Roshi,Han,Utakata,Zetsu Noir",
  C:"Hinata,Temari,Kankuro,Sai,Choji,Ino,Kiba,Shino,Tenten,Kurenai,Anko,Haku,Shikaku,Tayuya,Kidomaru,Jirobo,Sakon,Suigetsu,Jugo,Karin,Omoi,Karui,Samui,Shizune,Ebisu",
  D:"Konohamaru,Iruka,Mizuki,Tazuna,Inari,Teuchi,Ayame,Tonton,Akamaru,Pakkun,Gato,Udon,Moegi,Izumo,Kotetsu,Hanabi,Dosu,Zaku,Kin,Le chat Tora"},
-db:{S:"Zeno,Whis,Vados,Beerus,Jiren,Gogeta,Vegetto,Goku,Vegeta,Broly,Gohan",
+db:{S:"Zeno,Whis/Vados,Beerus,Gogeta/Vegetto,Goku,Vegeta/Gohan,Jiren,Broly",
  A:"Zamasu,Goku Black,Hit,Toppo,Kefla,Moro,Granolah,Freezer,Cell,Boo,Gotenks,Janemba,Cooler,Piccolo,Trunks,C-17,Champa,Dyspo",
  B:"Goten,Gas,Cabba,Caulifla,Kale,Gamma 1,Gamma 2,Turles,Slug,Bojack,Hildegarn,Pikkon,C-18,C-16,Dabra,Bardock,Kaio Shin,Ginyu,Zarbon,Tenshinhan,Krilin,Raditz,Nappa",
  C:"Recoome,Burter,Jeice,Guldo,Dodoria,Yamcha,Tortue Géniale,Kibito,Kami-sama,Nail,C-19,Dr Gero,Garlic Jr,Tao Pai Pai,Videl,Chaozu,Yajirobé,Spopovitch,Babidi,Kaio du Nord",
@@ -2547,12 +2617,12 @@ ds:{S:"Yoriichi,Muzan,Kokushibo,Gyomei",
  B:"Shinobu,Inosuke,Zenitsu,Kanao,Genya,Daki,Gyokko,Nakime,Kaigaku,Nezuko,Rui,Jigoro Kuwajima,Shinjuro Rengoku,Kanae Kocho,Sabito",
  C:"Enmu,Urokodaki,Tamayo,Yushiro,Makomo,Kyogai,Démon des mains,Rokuro,Mukago,Kamanue,Wakuraba,Susamaru,Yahaba,Murata,Kagaya Ubuyashiki",
  D:"Aoi,Kiyo,Sumi,Naho,Goto,Hotaru Haganezuka,Kotetsu,Kanzaburo le corbeau,Tanjuro Kamado,Kiriya Ubuyashiki,Démon des marais,Wani"},
-jjk:{S:"Sukuna,Gojo,Kenjaku,Yuta,Yuki,Toji",
- A:"Maki,Geto,Yuji,Hakari,Todo,Kashimo,Yorozu,Higuruma,Ryu Ishigori,Choso,Jogo,Hanami,Mahito,Uraume,Naoya,Megumi,Takaba",
+jjk:{S:"Sukuna,Gojo=950,Yuji,Kenjaku,Yuta,Yuki,Toji",
+ A:"Maki,Geto,Hakari,Todo,Kashimo,Yorozu,Higuruma,Ryu Ishigori,Choso,Jogo,Hanami,Mahito,Uraume,Naoya,Megumi,Takaba",
  B:"Nanami,Mei Mei,Toge,Panda,Naobito,Dagon,Jinichi,Ogi,Takako Uro,Reggie Star,Hana Kurusu,Charles Bernard,Kirara Hoshi,Gakuganji,Masamichi Yaga",
  C:"Nobara,Kamo,Mai,Miwa,Momo Nishimiya,Mechamaru,Arata Nitta,Utahime,Eso,Kechizu,Junpei,Haruta,Takuma Ino,Juzo Kumiya",
  D:"Shoko Ieiri,Ijichi,Akari Nitta,Tsumiki Fushiguro,Yu Haibara,Riko Amanai,Misato Kuroi,Grand-père Itadori"},
-mha:{S:"All For One,All Might,Shigaraki,Deku,Star and Stripe",
+mha:{S:"Deku,Shigaraki,All For One,All Might,Star and Stripe",
  A:"Endeavor,Bakugo,Mirio,Todoroki,Hawks,Dabi,Gigantomachia,Overhaul,Mirko,Best Jeanist,Lady Nagant,Re-Destro,Gran Torino",
  B:"Stain,Toga,Twice,Sir Nighteye,Aizawa,Kirishima,Tokoyami,Momo,Iida,Uraraka,Shinso,Kaminari,Tsuyu,Edgeshot,Ryukyu,Fat Gum,Tamaki,Nejire,Kurogiri,Muscular,Spinner,Mr. Compress,Yoarashi",
  C:"Jiro,Sero,Ojiro,Sato,Shoji,Koda,Ashido,Aoyama,Hagakure,Present Mic,Midnight,Mt. Lady,Kamui Woods,Gentle Criminal,Magne,Moonfish,Mustard,Kendo,Monoma,Tetsutetsu,Ectoplasm,Cementoss,Thirteen",
@@ -2587,7 +2657,7 @@ ft:{S:"Acnologia,Zeleph,Irene Belserion,August,Mavis,Gildarts,Natsu",
  B:"Sting,Rogue,Ultear,Kagura,Minerva,Wendy,Juvia,Lyon,Elfman,Orga,Rufus,Bluenote,Azuma,Zancrow,Cobra,Midnight,Brain,Kyoka,Seilah,Jackal,Tempester,Ichiya,Bacchus,Cana,Freed",
  C:"Lucy,Panther Lily,Meredy,Levy,Lisanna,Evergreen,Bixlow,Yukino,Sherry,Erigor,Racer,Angel,Hot Eye,Totomaru,Sol,Aria,Hibiki,Ren,Eve,Jet,Droy,Macao,Wakaba",
  D:"Happy,Carla,Frosch,Lector,Plue,Romeo,Nab,Reedus,Laki,Bisca,Alzack,Asuka,Kinana,Bora"},
-csm:{S:"Démon des Ténèbres,Makima,Pochita,Yoru",
+csm:{S:"Démon des Ténèbres,Pochita,Makima,Yoru",
  A:"Démon du Pistolet,Fami,Denji,Nayuta,Santa Claus,Quanxi,Kishibe,Reze",
  B:"Power,Aki Hayakawa,Katana Man,Démon de l'Éternité,Démon du Futur,Angel,Himeno,Beam,Violence,Princi,Yuko,Barem,Démon du Renard,Démon de la Malédiction,Tolka,Akane Sawatari",
  C:"Asa Mitaka,Kobeni,Hirofumi Yoshida,Arai,Démon de la Chauve-souris,Démon Sangsue,Démon Zombie,Démon de l'Araignée",
@@ -2604,7 +2674,7 @@ opm:{S:"Saitama,Garou,Boros,Tatsumaki,Blast",
  D:"Mumen Rider,King,Charanko,Spring Mustachio,Tanktop Tiger,Tanktop Black Hole,Crablante,Hammerhead,Sitch,Tareo"}
 };
 const TIERS=['S','A','B','C','D'],TIER_V={S:[86,100],A:[66,82],B:[46,62],C:[26,42],D:[6,22]};
-const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((n,i)=>{if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1))}})}return [a,m]}));
+const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((e,i)=>e.split('/').forEach(x=>{const [n,f]=x.split('=');if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1)),f:f?+f:0}}))}return [a,m]}));
 const encTier=(n,a)=>(ENC[a]||{})[n]||null;
 const encAll=a=>Object.keys(ENC[a]||{});
 /* Tirage d'une vente : un mélange de tous les niveaux, dans un ordre au hasard. Chaque partie est différente. */
@@ -2687,9 +2757,37 @@ const LOBBY_CATS=[['Bluff et déduction',['imp','enc','dr']],['Quiz',['vf','qsj'
 const GDESC=Object.fromEntries(GAMES.map(g=>[g[0],g[2]]));Object.assign(GDESC,{tour:"Plusieurs jeux à la suite, un seul classement.",rk:"Chacun classe 5 persos, puis on compare."});
 const rVoteRes=(votes,ids)=>{const t={};for(const v of Object.values(votes))t[v]=(t[v]||0)+1;const mx=Math.max(0,...Object.values(t));return {t,win:mx?ids.filter(i=>t[i]==mx):[]}};
 const rTeamRes=(votes,ids,pw)=>{if(ids.length<=2){const mx=Math.max(...ids.map(pw));return {t:{},win:ids.filter(i=>pw(i)==mx),judge:1}}const r=rVoteRes(votes,ids);if(r.win.length>1){const mx=Math.max(...r.win.map(pw));r.win=r.win.filter(i=>pw(i)==mx);r.tb=1}return r};
-/* Force d'une équipe : chaque perso compte (note × note) / 100. Un monstre (95 → 90 pts) vaut bien plus que deux persos moyens (45 → 20 pts chacun). */
-const persoPow=(n,a)=>{const v=charVal(n,a);return v*v/100};
-const teamPow=list=>Math.round(list.reduce((s,c)=>s+persoPow(c.n||c[0],c.a||c[2]),0));
+/* Synergie : les persos d'un même groupe (équipage, clan, famille…) se renforcent quand ils sont dans la même équipe. */
+const SYN_T={
+op:"Chapeau de paille:Luffy,Zoro,Sanji,Nami,Usopp,Chopper,Robin,Franky,Brook,Jinbe;Équipage du Roux:Shanks,Benn Beckman,Lucky Roux,Yasopp;Équipage de Roger:Gol D. Roger,Rayleigh,Scopper Gaban,Kozuki Oden,Shanks,Buggy;Pirates de Rocks:Rocks D. Xebec,Harald,Barbe Blanche,Big Mom,Kaido,Shiki;Famille royale d'Elbaf:Harald,Loki;Famille Figarland:Garling,Shanks,Shamrock;Chevaliers divins:Garling,Shamrock,Gunko,Killingham,Sommers,Im;Joy Boy et ses héritiers:Joy Boy,Luffy;Équipage de Barbe Blanche:Barbe Blanche,Marco,Ace,Jozu,Vista;Pirates aux cent bêtes:Kaido,King,Queen,Jack,Yamato;Pirates de Big Mom:Big Mom,Katakuri,Perospero,Cracker,Smoothie,Pekoms;Équipage de Barbe Noire:Barbe Noire,Shiryu,Van Augur,Burgess;Famille D.:Luffy,Garp,Dragon,Ace,Gol D. Roger,Rocks D. Xebec;Amiraux et Marine:Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Sengoku,Garp,Tsuru,Zephyr,Smoker,Coby,Tashigi,Hina,Helmeppo;Gouvernement mondial:Im,Saint Saturn,Garling,Rob Lucci,Kaku,Jabra,Kalifa,Spandam,Kuma;Armée révolutionnaire:Dragon,Sabo,Ivankov,Kuma;Pirates de Heart:Trafalgar Law,Bepo;Pirates de Kid:Eustass Kid,Killer;Shichibukai:Mihawk,Crocodile,Boa Hancock,Doflamingo,Gecko Moria,Kuma,Jinbe,Trafalgar Law,Barbe Noire;Baroque Works:Crocodile,Mr 1,Bon Clay,Mr 3,Mr 5,Miss Valentine,Miss Goldenweek;Wano:Kozuki Oden,Kinemon,Kanjuro,Denjiro,Kawamatsu;Famille Donquixote:Doflamingo,Vergo,Monet,Caesar Clown,Bellamy",
+na:"Équipe 7:Naruto,Sasuke,Sakura,Kakashi,Yamato,Sai;Clan Uchiha:Madara,Sasuke,Itachi,Obito,Shisui;Ōtsutsuki:Kaguya,Hagoromo,Zetsu Noir;Hokage:Hashirama,Tobirama,Hiruzen,Minato,Tsunade,Kakashi,Naruto;Sannin:Jiraiya,Orochimaru,Tsunade;Akatsuki:Pain,Konan,Itachi,Kisame,Deidara,Sasori,Kakuzu,Hidan,Obito,Zetsu Noir;Famille Uzumaki:Naruto,Kushina,Minato,Karin;Équipe Gaï:Gaï,Rock Lee,Neji,Tenten;Suna:Gaara,Temari,Kankuro,Chiyo,Rasa,Sasori;Kumo:A (Raikage),Killer Bee,Darui,Omoi,Karui,Samui,Yugito Nii,Kinkaku,Ginkaku;Jinchûriki:Naruto,Killer Bee,Gaara,Yugito Nii,Roshi,Han,Utakata;Taka:Sasuke,Suigetsu,Jugo,Karin;Son d'Orochimaru:Orochimaru,Kabuto,Kimimaro,Tayuya,Kidomaru,Jirobo,Sakon;Ino-Shika-Chô:Shikamaru,Ino,Choji,Asuma,Shikaku;Équipe 8:Hinata,Kiba,Shino,Kurenai",
+db:"Saiyans:Goku,Vegeta,Gohan,Goten,Trunks,Broly,Bardock,Raditz,Nappa,Turles,Cabba,Caulifla,Kale,Gogeta,Vegetto,Gotenks;Fusions:Gogeta,Vegetto,Gotenks,Kefla;Anges et dieux:Zeno,Whis,Vados,Beerus,Champa,Kaio Shin,Kibito;Troupe d'élite de l'Univers 11:Jiren,Toppo,Dyspo;Armée de Freezer:Freezer,Cooler,Ginyu,Zarbon,Dodoria,Recoome,Burter,Jeice,Guldo;Forces spéciales Ginyu:Ginyu,Recoome,Burter,Jeice,Guldo;Androïdes:C-17,C-18,C-16,C-19,Dr Gero,Cell;Équipe de Babidi:Boo,Babidi,Dabra,Spopovitch;Élèves de Tortue Géniale:Goku,Krilin,Yamcha,Tortue Géniale;Tenshinhan et Chaozu:Tenshinhan,Chaozu,Tao Pai Pai;Nameks:Piccolo,Nail,Kami-sama,Dende,Slug;Ruban rouge:Gamma 1,Gamma 2,Dr Gero;Black et Zamasu:Zamasu,Goku Black;Famille Son:Goku,Gohan,Goten,Chichi,Pan,Videl,Gyumao",
+ds:"Piliers:Gyomei,Sanemi,Giyu,Rengoku,Muichiro,Obanai,Tengen,Mitsuri,Shinobu;Lunes supérieures:Kokushibo,Doma,Akaza,Hantengu,Gyokko,Gyutaro,Daki,Nakime,Kaigaku;Lunes inférieures:Enmu,Rui,Rokuro,Mukago,Kamanue,Wakuraba;Kamado:Tanjiro,Nezuko,Tanjuro Kamado;Trio de Tanjiro:Tanjiro,Zenitsu,Inosuke,Nezuko,Kanao,Genya;Frères Tsugikuni:Yoriichi,Kokushibo;Muzan et ses démons:Muzan,Kokushibo,Doma,Akaza,Nakime;Élèves d'Urokodaki:Urokodaki,Tanjiro,Giyu,Sabito,Makomo;Famille Kocho:Shinobu,Kanae Kocho,Kanao,Aoi;Famille Rengoku:Rengoku,Shinjuro Rengoku;Tamayo et Yushiro:Tamayo,Yushiro",
+jjk:"Lycée de Tokyo:Gojo,Yuji,Megumi,Nobara,Maki,Toge,Panda,Yuta,Nanami,Masamichi Yaga,Shoko Ieiri,Ijichi;Lycée de Kyoto:Todo,Kamo,Mai,Miwa,Momo Nishimiya,Mechamaru,Utahime,Gakuganji;Fléaux:Jogo,Hanami,Mahito,Dagon;Clan Zen'in:Toji,Maki,Mai,Naoya,Naobito,Megumi,Ogi,Jinichi;Frères de sang:Choso,Eso,Kechizu,Yuji;Réincarnés du Culling Game:Kashimo,Yorozu,Ryu Ishigori,Takako Uro,Reggie Star;Camp de Kenjaku:Kenjaku,Uraume,Sukuna;Duo Hakari:Hakari,Kirara Hoshi;Meilleurs amis:Gojo,Geto;Sukuna et Uraume:Sukuna,Uraume",
+mha:"Classe 1-A:Deku,Bakugo,Todoroki,Kirishima,Tokoyami,Momo,Iida,Uraraka,Kaminari,Tsuyu,Jiro,Sero,Ojiro,Sato,Shoji,Koda,Ashido,Aoyama,Hagakure,Mineta;Big Three:Mirio,Tamaki,Nejire;Alliance des vilains:All For One,Shigaraki,Dabi,Toga,Twice,Kurogiri,Spinner,Mr. Compress,Muscular,Magne,Moonfish,Mustard,Gigantomachia;Famille Todoroki:Endeavor,Todoroki,Dabi;Pros du top 10:All Might,Endeavor,Hawks,Best Jeanist,Mirko,Edgeshot,Ryukyu;Héritiers de One For All:All Might,Deku,Gran Torino;Professeurs de Yuei:All Might,Aizawa,Present Mic,Midnight,Ectoplasm,Cementoss,Thirteen,Nezu,Recovery Girl,Power Loader;Classe 1-B:Kendo,Monoma,Tetsutetsu",
+snk:"Titans primordiaux:Ymir Fritz,Eren,Zeke;Bataillon d'exploration:Livaï,Mikasa,Armin,Erwin,Hansi,Mike Zacharias,Jean,Connie,Sasha,Petra,Oluo,Gunther,Erd,Moblit,Floch;Escouade Livaï:Livaï,Petra,Oluo,Gunther,Erd;Guerriers de Mahr:Reiner,Annie,Bertolt,Pieck,Porco,Marcel,Zeke,Falco,Gabi,Colt,Udo,Zofia,Magath;Famille Jäger:Eren,Zeke,Grisha,Carla Jäger,Dina Fritz;Famille Reiss:Rod Reiss,Uri Reiss,Frieda Reiss,Historia;Famille Ackerman:Livaï,Mikasa,Kenny;Famille Tybur:Lara Tybur,Willy Tybur;104e brigade:Eren,Mikasa,Armin,Jean,Connie,Sasha,Historia,Ymir,Reiner,Bertolt,Annie,Marco Bott,Thomas Wagner,Mina Carolina;Volontaires:Yelena,Onyankopon",
+hxh:"Fourmis-Chimères:Meruem,Neferpitou,Shaiapouf,Youpi,Leol,Zazan,Welfin,Ikalgo,Meleoron,Colt;Famille Zoldyck:Zeno,Silva,Kirua,Illumi,Alluka,Kalluto,Kikyo,Milluki,Maha Zoldyck;Brigade fantôme:Chrollo,Uvogin,Feitan,Phinks,Nobunaga,Machi,Franklin,Shizuku,Pakunoda,Shalnark,Kortopi,Bonolenov,Kalluto,Hisoka;Association des Hunters:Netero,Ging,Pariston,Cheadle,Mizaistom,Botobai,Kite,Morel,Knuckle,Shoot,Knov,Satotz,Menchi,Buhara;Gon et ses amis:Gon,Kirua,Kurapika,Léorio;Élèves de Biscuit:Biscuit,Gon,Kirua;Élèves de Wing:Wing,Zushi,Gon,Kirua;Famille Freecss:Gon,Ging,Mito;Greed Island:Razor,Genthru",
+bl:"Capitaines du Gotei 13:Yamamoto,Unohana,Kenpachi,Kyoraku,Byakuya,Mayuri,Toshiro,Ukitake,Soi Fon,Komamura,Shinji,Rose,Kensei,Aizen,Gin,Tosen;Espada:Starrk,Barragan,Halibel,Ulquiorra,Nnoitra,Grimmjow,Zommari,Szayelaporro,Aaroniero,Yammy;Armée d'Aizen:Aizen,Gin,Tosen;Vizards:Shinji,Hiyori,Kensei,Mashiro,Rose,Love,Lisa,Hachigen;Wandenreich:Yhwach,Haschwalth,Gremmy,Lille Barro,Gerard Valkyrie,Bazz-B,As Nodt,Bambietta,Askin;Famille Kurosaki:Ichigo,Isshin,Karin Kurosaki,Yuzu Kurosaki;Amis d'Ichigo:Ichigo,Rukia,Uryu,Chad,Orihime,Renji;Boutique Urahara:Urahara,Yoruichi,Tessai,Ururu,Jinta;11e division:Kenpachi,Ikkaku,Yumichika,Yachiru;Xcution:Ginjo,Tsukishima",
+dn:"Kira:Light Yagami,Misa Amane,Teru Mikami,Kiyomi Takada,Higuchi;Enquête de L:L,Watari,Soichiro Yagami,Aizawa,Matsuda,Mogi,Ide,Ukita,Aiber,Wedy;SPK:Near,Halle Lidner,Gevanni,Rester;Shinigamis:Ryuk,Rem,Sidoh,Roi des Shinigami,Gelus;Wammy's House:L,Near,Mello,Matt,Watari,Beyond Birthday;Famille Yagami:Light Yagami,Soichiro Yagami,Sayu Yagami,Sachiko Yagami",
+fma:"Homonculus:Le Père,Pride,King Bradley,Envy,Lust,Greed,Gluttony,Sloth;Frères Elric:Edward Elric,Alphonse Elric,Van Hohenheim,Trisha Elric;Équipe Mustang:Roy Mustang,Riza Hawkeye,Jean Havoc,Heymans Breda,Vato Falman,Kain Fuery,Black Hayate;Famille Armstrong:Olivier Armstrong,Alex Louis Armstrong;Fort Briggs:Olivier Armstrong,Buccaneer,Miles;Xing:Ling Yao,Lan Fan,Fu,May Chang,Xiao-Mei;Chimères de Greed:Greed,Dolcetto,Martel,Roa,Bido;Famille Curtis:Izumi Curtis,Sig Curtis",
+ft:"Fairy Tail:Natsu,Erza,Grey,Luxus,Makarof,Mirajane,Gajil,Gildarts,Wendy,Juvia,Elfman,Lucy,Panther Lily,Levy,Lisanna,Evergreen,Bixlow,Freed,Cana,Mavis,Happy,Carla;Spriggan 12:Irene Belserion,August,Larcade,God Serena,Brandish,Dimaria,Ajeel,Invel;Dragons et chasseurs de dragons:Acnologia,Natsu,Gajil,Wendy,Sting,Rogue,Luxus,Cobra,God Serena;Tartaros:Mard Geer,Kyoka,Seilah,Jackal,Tempester;Grimoire Heart:Hadès,Ultear,Meredy,Azuma,Zancrow,Bluenote;Sabertooth:Sting,Rogue,Minerva,Orga,Rufus,Yukino,Frosch,Lector;Oración Seis:Brain,Midnight,Cobra,Racer,Angel,Hot Eye,Jellal;Lamia Scale:Lyon,Jura,Sherry;Famille Dragneel:Natsu,Zeleph;Famille Strauss:Mirajane,Elfman,Lisanna;Blue Pegasus:Ichiya,Hibiki,Ren,Eve",
+csm:"Section 4:Denji,Power,Aki Hayakawa,Himeno,Kishibe,Beam,Violence,Princi,Angel,Kobeni,Arai;Démons des Ténèbres et cavaliers:Démon des Ténèbres,Makima,Yoru,Fami,Démon du Pistolet;Pochita et Denji:Pochita,Denji;Chasseurs de Chine:Quanxi,Tolka,Santa Claus;Cercle de la Résistance:Asa Mitaka,Yoru,Yuko,Nayuta,Hirofumi Yoshida",
+hq:"Karasuno:Hinata,Kageyama,Daichi,Sugawara,Asahi,Nishinoya,Tanaka,Tsukishima,Yamaguchi,Ennoshita,Narita,Kinoshita,Kiyoko,Yachi,Ukai,Takeda;Nekoma:Kuroo,Kenma,Yaku,Lev,Kai,Yamamoto,Inuoka,Shibayama,Fukunaga,Nekomata;Aoba Johsai:Oikawa,Iwaizumi,Kyotani,Hanamaki,Matsukawa,Kindaichi,Kunimi,Watari,Yahaba;Shiratorizawa:Ushijima,Tendo,Semi,Shirabu,Goshiki,Washijo;Fukurodani:Bokuto,Akaashi,Konoha,Washio;Inarizaki:Atsumu,Osamu,Suna,Kita,Aran Ojiro;Itachiyama:Sakusa,Komori;Kamomedai:Hoshiumi,Hirugami;Date Tech:Futakuchi,Aone,Koganegawa;Jumeaux Miya:Atsumu,Osamu;Équipe du Japon:Ushijima,Kageyama,Hinata,Bokuto,Sakusa,Atsumu,Hoshiumi,Kiryu",
+opm:"Héros de classe S:Blast,Tatsumaki,Bang,Atomic Samurai,Child Emperor,Metal Knight,Metal Bat,Superalloy Darkshine,Watchdog Man,Flashy Flash,Zombieman,Pig God,Drive Knight,Tank-Top Master,Genos,Puri-Puri Prisoner,Amai Mask,King;Association des monstres:Orochi,Psykos,Gouketsu,Elder Centipede,Homeless Emperor,Do-S,Garou,Bushidrive,Golden Ball;Envahisseurs de Boros:Boros,Melzargard,Groribas,Geryuganshoop;Disciples de Saitama:Saitama,Genos;Famille de Bang:Bang,Bomb,Charanko;Sœurs espers:Tatsumaki,Fubuki;Groupe Fubuki:Fubuki,Eyelashes,Mountain Ape,Lily;Élèves d'Atomic Samurai:Atomic Samurai,Iaian,Okamaitachi,Bushidrive"};
+const SYN=Object.fromEntries(Object.entries(SYN_T).map(([a,s])=>[a,s.split(';').map(g=>{const [n,m]=g.split(':');return {n,m:L(m)}})]));
+/* Force d'une équipe. Chaque niveau vaut environ 5 fois le niveau du dessous, pour qu'un perso batte 5 persos du niveau inférieur :
+   S 1000 → 400 pts, A 200 → 40, B 35 → 8, C 6 → 2, D 1. Dans un niveau, du plus fort au moins fort (échelle géométrique).
+   Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %.
+   Réglé avec une série de versus (Im contre les 5 amiraux, Roger + Garp contre Xebec, Madara contre les 5 Kage…). */
+const PTS={S:[1000,400],A:[200,40],B:[35,8],C:[6,2],D:[1,1]};
+function persoPow(n,a){const v=charVal(n,a),e=encTier(n,a);if(e&&e.f)return e.f;const t=e?e.t:TIERS.find(k=>v>=TIER_V[k][0]-3)||'D',[lo,hi]=TIER_V[t],r=Math.min(1,Math.max(0,(hi-v)/(hi-lo))),[top,bot]=PTS[t];
+ return Math.max(1,Math.round(top*Math.pow(bot/top,r)))}
+function teamDet(list){const it=list.map(c=>({n:c.n||c[0],a:c.a||c[2]})),d=it.map(c=>({p:persoPow(c.n,c.a),b:0,g:''}));
+ it.forEach((c,i)=>{let best=0,bg='';for(const g of SYN[c.a]||[]){if(!g.m.includes(c.n))continue;const k=Math.min(3,it.filter((o,j)=>j!=i&&o.a==c.a&&g.m.includes(o.n)).length);if(!k)continue;const b=Math.max(1,Math.round(d[i].p*.1*k));if(b>best){best=b;bg=g.n}}d[i].b=best;d[i].g=bg});
+ return {tot:d.reduce((s,x)=>s+x.p+x.b,0),d}}
+const teamPow=list=>teamDet(list).tot;
+const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts, un <b>A</b> 40 à 200, un <b>B</b> 8 à 35, un <b>C</b> 2 à 6, un <b>D</b> 1. Chaque niveau vaut environ 5 fois le niveau du dessous : un seul dieu bat une équipe entière ! Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %.";
+const ptsTag=x=>`<small class="pts">${x.p} pts${x.b?` <em title="Synergie : ${esc(x.g)}">+${x.b} ${esc(x.g)}</em>`:''}</small>`;
 const RX={
  /* --- Qui a dit ça ? --- */
  qd:{start(ids){const pool=QD.filter(q=>S.animes.includes(q[0]));const qs=pickFresh('qd',pool.length>=5?pool:QD,q=>q[1],R.tour?5:Math.min(R.opt.nq,10)).map(q=>{const opts=shuffle([q[2],...shuffle(qdNames(q[0]).filter(n=>n!=q[2])).slice(0,3)]);return {a:q[0],txt:q[1],opts,ans:opts.indexOf(q[2])}});R.qd={qs,i:0,ans:{},first:null};R.phase='qdQ'},
@@ -2715,12 +2813,12 @@ const RX={
    if(d.a=='vote'&&R.phase=='drV'&&g.order.includes(id)&&d.v!=id&&g.order.includes(d.v))g.votes[id]=d.v;if(H&&d.a=='reveal'&&R.phase=='drV')this.resolve()},
   check(on){const g=R.dr;if(R.phase=='drP'&&!on.includes(drWho(g))){/* joueur parti : l'IA choisit pour lui */const i=g.pool.findIndex((_,k)=>!g.taken[k]);if(i>=0)this.act(drWho(g),{a:'pick',v:i},false)}
    if(R.phase=='drV'&&g.order.filter(i=>on.includes(i)).every(i=>g.votes[i]))this.resolve()},
-  view(id,v){const g=R.dr,cur=drWho(g);v.dr={an:g.an,per:g.per,pick:g.pick,total:g.order.length*g.per,cur:rName(cur),mine:cur==id,inG:g.order.includes(id),pool:g.pool.map((c,i)=>({n:c.n,a:c.a,by:g.taken[i]?rName(g.taken[i]):null})),teams:g.order.map(i=>({id:i,name:rName(i),r:(g.teams[i]||[]).map(c=>c.n),pw:R.phase=='drR'?teamPow(g.teams[i]||[]):null})),my:g.votes[id]||null,voted:Object.keys(g.votes).length};if(g.res)v.dr.res={t:g.res.t,win:g.res.win.map(rName),judge:g.res.judge,tb:g.res.tb}},
+  view(id,v){const g=R.dr,cur=drWho(g);v.dr={an:g.an,per:g.per,pick:g.pick,total:g.order.length*g.per,cur:rName(cur),mine:cur==id,inG:g.order.includes(id),pool:g.pool.map((c,i)=>({n:c.n,a:c.a,by:g.taken[i]?rName(g.taken[i]):null})),teams:g.order.map(i=>{const det=R.phase=='drR'?teamDet(g.teams[i]||[]):null;return {id:i,name:rName(i),r:(g.teams[i]||[]).map(c=>c.n),pw:det&&det.tot,d:det&&det.d}}),my:g.votes[id]||null,voted:Object.keys(g.votes).length};if(g.res)v.dr.res={t:g.res.t,win:g.res.win.map(rName),judge:g.res.judge,tb:g.res.tb}},
   bot(id,s){const g=R.dr;if(R.phase=='drP'&&drWho(g)==id)return {k:'dr'+g.pick,ms:rr(1500,3500),fn:()=>{const c=g.pool.map((x,i)=>[i,g.taken[i]?-1e9:charVal(x.n,x.a)+(Math.random()-.5)*70*(1-s)]).sort((a,b)=>b[1]-a[1]);return {a:'pick',v:c[0][0]}}};
-   if(R.phase=='drV'&&g.order.includes(id)&&!g.votes[id])return {k:'drv'+g.pick,ms:rr(2500,5000),fn:()=>{const c=g.order.filter(i=>i!=id).map(i=>[i,teamPow(g.teams[i]||[])+(Math.random()-.5)*120*(1-s)]).sort((a,b)=>b[1]-a[1]);return {a:'vote',v:c[0][0]}}};return null}},
+   if(R.phase=='drV'&&g.order.includes(id)&&!g.votes[id])return {k:'drv'+g.pick,ms:rr(2500,5000),fn:()=>{const c=g.order.filter(i=>i!=id).map(i=>[i,teamPow(g.teams[i]||[])*(1+(Math.random()-.5)*.6*(1-s))]).sort((a,b)=>b[1]-a[1]);return {a:'vote',v:c[0][0]}}};return null}},
  /* --- Enchères (chacun son budget) --- */
  enc:{start(ids){const an=R.opt.an2&&ANIME[R.opt.an2]?R.opt.an2:rnd(S.animes),ts=R.opt.ts||5,b=R.opt.budget||300;const chars=encDraw(an,ids.length*ts+4+ids.length*2);
-   R.enc={an,ts,b,bl:!!R.opt.bl,chars,i:0,ids,m:Object.fromEntries(ids.map(i=>[i,b])),r:Object.fromEntries(ids.map(i=>[i,[]])),votes:{},last:null,unsold:[],filled:null,avgV:chars.reduce((s,c)=>s+charVal(c,an),0)/chars.length,aggr:Object.fromEntries(ids.map(i=>[i,rr(.85,1.2)]))};this.lot()},
+   R.enc={an,ts,b,bl:!!R.opt.bl,chars,i:0,ids,m:Object.fromEntries(ids.map(i=>[i,b])),r:Object.fromEntries(ids.map(i=>[i,[]])),votes:{},last:null,unsold:[],filled:null,avgP:chars.reduce((s,c)=>s+persoPow(c,an),0)/chars.length,aggr:Object.fromEntries(ids.map(i=>[i,rr(.85,1.2)]))};this.lot()},
   lot(){const e=R.enc,n=e.ids.length,o=encOpener(k=>e.r[e.ids[k]].length<e.ts&&e.m[e.ids[k]]>=10,n,e.i%n),op=o==null?null:e.ids[o];Object.assign(e,{price:op==null?0:10,lead:op,opener:op,bids:0,passed:{}});R.phase='encB';rTimer(12000,()=>this.sell())},
   sell(){const e=R.enc,c=e.chars[e.i];rClearT();if(e.lead!=null){e.m[e.lead]-=e.price;e.r[e.lead].push([c,e.price]);e.last={c,w:e.lead,p:e.price}}else{e.unsold.push(c);e.last={c,w:null,p:0}}R.phase='encS';
    rAfter(2600,()=>{e.i++;const rs=e.ids.map(i=>e.r[i]);if(encOver(rs,e.ids.map(i=>e.m[i]),e.ts,e.i,e.chars.length)){const f=e.ids.find(i=>e.r[i].length>=e.ts);e.filled=f!=null?f:null;encFill(rs,e.ts,e.chars.slice(e.i),e.an,e.chars.slice(0,e.i));R.phase='encV';if(e.ids.length<=2)this.resolve()}else this.lot()})},
@@ -2733,14 +2831,14 @@ const RX={
   check(on){const e=R.enc;if(R.phase=='encB'){const rest=e.ids.filter(i=>on.includes(i)&&i!==e.lead&&e.r[i].length<e.ts&&e.m[i]>=e.price+10);if(rest.every(i=>e.passed[i]))this.sell()}
    if(R.phase=='encV'&&e.ids.filter(i=>on.includes(i)).every(i=>e.votes[i]))this.resolve()},
   view(id,v){const e=R.enc,c=e.chars[Math.min(e.i,e.chars.length-1)];const hid=e.bl&&R.phase=='encB'&&id!==e.opener;v.enc={an:e.an,ts:e.ts,bl:e.bl,seer:e.bl&&R.phase=='encB'&&id===e.opener,openN:e.opener!=null?rName(e.opener):'',forced:e.lead!=null&&e.lead===e.opener&&!e.bids,filled:e.filled!=null?rName(e.filled):null,i:e.i,n:e.chars.length,ch:hid?null:c,price:e.price,lead:e.lead,leadN:e.lead!=null?rName(e.lead):'',passed:!!e.passed[id],inG:e.ids.includes(id),last:e.last?{c:e.last.c,w:e.last.w?rName(e.last.w):null,p:e.last.p}:null,unsold:e.unsold,
-   teams:e.ids.map(i=>({id:i,name:rName(i),m:e.m[i],r:e.r[i],pw:R.phase=='encR'?teamPow(e.r[i].map(x=>[x[0],0,e.an])):null})),my:e.votes[id]||null,voted:Object.keys(e.votes).length};if(e.res)v.enc.res={t:e.res.t,win:e.res.win.map(rName),judge:e.res.judge,tb:e.res.tb}},
+   teams:e.ids.map(i=>{const det=R.phase=='encR'?teamDet(e.r[i].map(x=>[x[0],0,e.an])):null;return {id:i,name:rName(i),m:e.m[i],r:e.r[i],pw:det&&det.tot,d:det&&det.d}}),my:e.votes[id]||null,voted:Object.keys(e.votes).length};if(e.res)v.enc.res={t:e.res.t,win:e.res.win.map(rName),judge:e.res.judge,tb:e.res.tb}},
   bot(id,s){const e=R.enc;if(!e)return null;
    if(R.phase=='encB'&&e.ids.includes(id)&&e.lead!==id&&!e.passed[id]&&e.r[id].length<e.ts){const c=e.chars[e.i];return {k:'enc'+e.i+'-'+e.price+'-'+e.lead,ms:e.lead==null?rr(1500,4000):rr(1200,3500),fn:()=>{
-     const seen=!e.bl||id===e.opener,v=seen?charVal(c,e.an):e.avgV*rr(.75,1.25)*(e.lead===e.opener&&e.bids>1?1.15:1),slot=e.m[id]/Math.max(1,e.ts-e.r[id].length),hurry=e.ids.some(i=>i!=id&&e.r[i].length>=e.ts-1)?1.5:1,
-      fair=Math.pow(v/e.avgV,1.5)*slot*1.3,est=fair*e.aggr[id]*hurry*(1+(Math.random()-.5)*(1-s)*.9),cap=Math.min(e.m[id],est);
+     const seen=!e.bl||id===e.opener,rat=seen?Math.pow(persoPow(c,e.an)/e.avgP,.55):rr(.75,1.25)*(e.lead===e.opener&&e.bids>1?1.15:1),slot=e.m[id]/Math.max(1,e.ts-e.r[id].length),hurry=e.ids.some(i=>i!=id&&e.r[i].length>=e.ts-1)?1.5:1,
+      fair=rat*slot*1.3,est=fair*e.aggr[id]*hurry*(1+(Math.random()-.5)*(1-s)*.9),cap=Math.min(e.m[id],est);
      if(e.bl&&id===e.opener&&e.price<=40&&Math.random()<.3)return {a:'raise',v:10};
      if(e.price+10>cap)return {a:'pass'};const gap=cap-e.price;return {a:'raise',v:gap>200&&Math.random()<.5?100:gap>80&&Math.random()<.5?50:10}}}}
-   if(R.phase=='encV'&&e.ids.includes(id)&&!e.votes[id])return {k:'encv',ms:rr(2500,5000),fn:()=>{const c=e.ids.filter(i=>i!=id).map(i=>[i,teamPow(e.r[i].map(x=>[x[0],0,e.an]))+(Math.random()-.5)*120*(1-s)]).sort((a,b)=>b[1]-a[1]);return {a:'vote',v:c[0][0]}}};return null}},
+   if(R.phase=='encV'&&e.ids.includes(id)&&!e.votes[id])return {k:'encv',ms:rr(2500,5000),fn:()=>{const c=e.ids.filter(i=>i!=id).map(i=>[i,teamPow(e.r[i].map(x=>[x[0],0,e.an]))*(1+(Math.random()-.5)*.6*(1-s))]).sort((a,b)=>b[1]-a[1]);return {a:'vote',v:c[0][0]}}};return null}},
  /* --- Chrono 1 minute : chacun tape les noms sur son téléphone --- */
  chr:{start(ids){const pool=catsD(R.opt.d).filter(c=>c.l.length>=6),cat=pickFresh('chr',pool.length?pool:catsD('m'),c=>c.a+':'+c.t,1)[0],dur=(R.opt.dur||60)*1000;
    R.chr={cat,ids,found:Object.fromEntries(ids.map(i=>[i,[]])),fb:{},tgt:{},n:(R.chr?R.chr.n:0)+1};R.phase='chrP';rTimer(dur,()=>this.end())},
@@ -2845,7 +2943,7 @@ setInterval(()=>{if(S.screen!='room')return;document.querySelectorAll('[data-end
 const botTag=(v,n)=>(v.pl.find(p=>p.name==n)||{}).bot?' <span class="aitag">IA</span>':'';
 const rTimerUI=(v,dur)=>v.endAt?`<div class="timer" data-end="${v.endAt}" style="font-size:clamp(44px,13vw,72px)">${Math.max(0,Math.ceil((v.endAt-Date.now())/1000))}</div>${dur?`<div class="bar" data-end="${v.endAt}" data-dur="${dur}"><i style="width:${Math.max(0,Math.min(100,(v.endAt-Date.now())/(dur*10)))}%"></i></div>`:''}`:'';
 function teamVoteUI(v,o,ph){const me=v.me,H=v.host;
- const grid=`<div class="rkgrid">${o.teams.map(t=>`<div class="panel ${o.res&&o.res.win.includes(t.name)?'lead':''}"><h3>${av(t.name)} ${esc(t.name)}${botTag(v,t.name)}${t.id==me?' (toi)':''}</h3>${t.m!=null?`<p class="small" style="margin:4px 0 0">Reste ${M(t.m)}</p>`:''}<div class="roster" style="margin-top:8px">${t.r.map(c=>`<span>${esc(c[0]||c)}${c[1]!=null&&c[0]?`<small>${c[1]} M</small>`:''}${c[1]===null?'<small>🎲 hasard</small>':''}</span>`).join('')||'<span class="small empty">Aucun perso</span>'}</div>${t.pw!=null?`<p class="small" style="margin:8px 0 0">Force selon l'IA : <b>${t.pw}</b></p>`:''}</div>`).join('')}</div>`;
+ const grid=`<div class="rkgrid">${o.teams.map(t=>`<div class="panel ${o.res&&o.res.win.includes(t.name)?'lead':''}"><h3>${av(t.name)} ${esc(t.name)}${botTag(v,t.name)}${t.id==me?' (toi)':''}</h3>${t.m!=null?`<p class="small" style="margin:4px 0 0">Reste ${M(t.m)}</p>`:''}<div class="roster" style="margin-top:8px">${t.r.map((c,i)=>`<span>${esc(c[0]||c)}${c[1]!=null&&c[0]?`<small>${c[1]} M</small>`:''}${c[1]===null?'<small>🎲 hasard</small>':''}${t.d&&t.d[i]?ptsTag(t.d[i]):''}</span>`).join('')||'<span class="small empty">Aucun perso</span>'}</div>${t.pw!=null?`<p class="small" style="margin:8px 0 0">Force selon l'IA : <b>${t.pw} pts</b></p>`:''}</div>`).join('')}</div>${o.teams.some(t=>t.pw!=null)?`<p class="small">${FORCE_TXT}</p>`:''}`;
  if(o.res){const k='tv'+ph+o.res.win.join();if(O.fx!==k){O.fx=k;setTimeout(o.res.win.includes((v.pl.find(p=>p.id==me)||{}).name)?celebrate:sfx.ok,50)}
   return `<div class="card"><p>${o.res.judge?"L'arbitre IA a comparé la force des équipes":''}</p><p>${o.res.win.length>1?'Égalité ! Victoire de':'Victoire de'}</p><div class="big">${o.res.win.map(esc).join(' et ')||'Personne'}</div><p class="small">+2 points${o.res.judge?'':' · '+Object.values(o.res.t).reduce((a,b)=>a+b,0)+' vote(s)'+(o.res.tb?', égalité départagée par la force des équipes':'')}</p></div>${grid}${H?`<button class="pri" data-a="oA" data-x="start">Rejouer</button>`:''}`}
  return `<div class="card"><p>Fin de la partie</p><div class="big">Qui a la meilleure équipe ?</div><p class="small">Débattez, puis votez (pas pour toi !). Votes : ${o.voted} / ${o.teams.length}</p></div>${grid}
@@ -2924,7 +3022,7 @@ function impClueUI(v,m,H){if(!m.order)return `<div class="panel"><p><b>${esc(m.f
  return `<div class="panel"><p class="lab" style="margin-top:0">Les indices</p><p class="small" style="margin-top:0">Chacun son tour donne un indice sur son perso (un mot ou une petite phrase), sans le nommer. L'imposteur doit se fondre dans la masse.</p>${list}
  ${m.ci<m.order.length?(m.myTurn?`<form id="oForm" data-x="clue" class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="oIn" placeholder="Ton indice" autocomplete="off" enterkeyhint="send" maxlength="80"><button class="pri">Envoyer</button></form><p class="small">Pense à regarder ton perso avant !</p>`:`<p style="margin-top:10px">Au tour de <b>${esc(m.curN)}</b>${botTag(v,m.curN)}…</p>${H?`<button class="ghost" data-a="oA" data-x="skipc">Passer son tour</button>`:''}`):'<p class="small" style="margin-top:10px">Tout le monde a parlé : place au vote !</p>'}</div>`}
 /* Choix du mode dans chaque jeu : en ligne ou contre l'IA */
-const modes=k=>T?'':`<div class="modes"><button class="mode" style="--c:var(--teal)" data-a="oFor" data-g="${k}"><span class="ic">${ICON.on}</span><b>Jouer en ligne</b><small>Chacun sur son téléphone</small></button><button class="mode" style="--c:#8b5cf6" data-a="aiGo" data-g="${k}"><span class="ic">${ICON.ai}</span><b>Contre l'IA</b><small>Seul, 3 niveaux</small></button></div>`;
+const modes=k=>T?'':`<div class="where" role="group" aria-label="Où jouer"><button aria-pressed="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>1 téléphone</button><button data-a="oFor" data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="7" width="8" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>En ligne</button><button data-a="aiGo" data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="13" r="1.6" fill="currentColor"/><circle cx="14.5" cy="13" r="1.6" fill="currentColor"/><path d="M12 7V3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Contre l'IA</button></div>`;
 ICON.ai='<svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="21" rx="6" fill="#fff"/><circle cx="15" cy="21" r="3" fill="var(--c)"/><circle cx="25" cy="21" r="3" fill="var(--c)"/><path d="M15 27h10" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round"/><path d="M20 11V6" stroke="#fff" stroke-width="3"/><circle cx="20" cy="5" r="3" fill="#fff"/><path d="M4 18v8M36 18v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
 RULES.ai={t:"Contre l'IA",s:["Choisis le jeu, le nombre d'IA et leur niveau.","Les IA jouent comme de vrais joueurs : elles répondent, devinent, enchérissent, donnent des indices et votent.","Facile : elles hésitent et se trompent. Expert : rapides et incollables."],x:"Tout se joue sur ton téléphone, sans internet. Tu peux aussi ajouter des IA dans un salon en ligne."};
 
@@ -2947,7 +3045,8 @@ if(same){app.classList.remove('enter');patch(app,VIEWS[S.screen]());app.querySel
 else{app.classList.add('enter');app.innerHTML=VIEWS[S.screen]()}
 if(sheetFn&&$('#sheet').open){patch($('#sheet'),sheetFn())}
 if(S.screen!='home'&&!(history.state&&history.state.mp))try{history.pushState({mp:1},'')}catch(e){}
-wake();document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));if(!same)window.scrollTo(0,0);draw.last=S.screen;
+wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));if(!same){window.scrollTo(0,0);document.querySelectorAll('body.setup .panel .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
+if(S.screen=='home'&&$('#gq')?.value)gFilter();
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
 
@@ -2977,7 +3076,7 @@ bRaise(d){bAct({a:'raise',v:+d.v})},
 bStop(){bAct({a:'stop'})},
 bNext(){bAct({a:'next'})},
 bVote(d){bAct({a:'vote',w:+d.w})},
-open(d){S.g={};const k=d.g;
+open(d){S.g={};const k=d.g;markRecent(k);
  if(!S.animes.length){S.animes=['op'];save()}
  if(k=='imp'){S.g={nImp:S.players.length>=7?2:1,mode:'close',talk:180,d:S.lvl,hint:1};S.screen='impSetup'}
  if(k=='enc'){const o=store.get('teams',['Équipe rouge','Équipe bleue']);S.g={names:o,budget:300,an:'rnd',d:S.lvl,tm:store.get('encTm2',10),ts:store.get('encTs',5)};S.screen='encSetup'}
@@ -3000,7 +3099,7 @@ newNight(){S.scores={};store.set('soiree',{})},
 clearHist(){store.set('hist',[])},
 openDaily(){S.screen='dailyView'},
 dShare(){const d=dState(),n=dayNum(today())-dayNum('2026-12-11')+1;const t=`Soirée Manga · Défi du jour n°${n}\n${d.g.map(x=>x[1]?'🟩':'🟥').join('')} ${d.win?d.g.length:'X'}/6`;try{navigator.clipboard.writeText(t).then(()=>{const e=$('#dsh');if(e)e.textContent='Copié ! Colle-le dans tes messages.'}).catch(()=>{const e=$('#dsh');if(e)e.textContent=t})}catch(e){const el=$('#dsh');if(el)el.textContent=t}return 'nodraw'},
-openT(){if(T&&!T.done){if(T.screen=='game')T.screen='tIntro';S.screen=T.screen||'tIntro'}else{S.g={tn:4,d:S.lvl,tg:['vf','qsj','chr'].concat(S.players.length>=3?['imp']:[])};S.screen='tSetup'}},
+openT(){markRecent('tr');if(T&&!T.done){if(T.screen=='game')T.screen='tIntro';S.screen=T.screen||'tIntro'}else{S.g={tn:4,d:S.lvl,tg:['vf','qsj','chr'].concat(S.players.length>=3?['imp']:[])};S.screen='tSetup'}},
 tTog(d){const g=S.g;g.tg=g.tg.includes(d.k)?g.tg.filter(x=>x!=d.k):[...g.tg,d.k]},
 tStart(){played('t');const g=S.g;let plan=[];while(plan.length<g.tn)plan=plan.concat(shuffle(g.tg));plan=plan.slice(0,g.tn);for(let i=1;i<plan.length;i++)if(plan[i]==plan[i-1]){const j=plan.findIndex((x,k)=>k>i&&x!=plan[i]);if(j>0)[plan[i],plan[j]]=[plan[j],plan[i]]}
  T={players:S.players.slice(),plan,i:0,pts:{},done:false,screen:'tIntro',d:dOf(g.d)};tSave();S.screen='tIntro'},
@@ -3057,7 +3156,7 @@ chrNew2(){S.g.turn++;S.g.cat=chrPick()||S.g.cat;S.g.best=[];S.screen='chrSetup'}
 vf(d){played('vf');const g=S.g,q=g.qs[g.i];g.ans=+d.v;if(g.ans==q[2]){g.ok++;sfx.ok();if(S.players.length){const p=S.players[g.turn%S.players.length];pts(p,1);g.pp=g.pp||{};g.pp[p]=(g.pp[p]||0)+1}}else beep(220,.25)},
 vfNext(){const g=S.g;g.i++;g.ans=null;g.turn++;if(g.i>=g.qs.length){const e=Object.entries(g.pp||{}).sort((a,b)=>b[1]-a[1]);rec('Vrai ou faux',e[0]?e[0][0]:'',g.ok+' / '+g.qs.length+' bonnes réponses');celebrate()}},
 vfAgain(){vfDeal()},
-cat(d){S.cat=d.v;draw();const c=$('.cats');if(c&&scrollY>c.offsetTop)scrollTo({top:c.offsetTop,behavior:RM?'auto':'smooth'});return 'nodraw'},
+cat(d){S.cat=d.v;draw();const c=$('.finder');if(c&&scrollY>c.offsetTop)scrollTo({top:c.offsetTop,behavior:RM?'auto':'smooth'});return 'nodraw'},
 setLvl(d){S.lvl=d.v;store.set('lvl',d.v)},
 vib(){S.vib=!S.vib;store.set('vib',S.vib);if(S.vib)buzz(80)},
 ts(d){S.ts=+d.v;store.set('ts',S.ts);applyA11y()},
@@ -3096,6 +3195,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='oForm
 /* Vide le champ après chaque envoi (l'écran n'est plus recréé de zéro) */
 document.addEventListener('submit',e=>{e.target.querySelectorAll('input').forEach(i=>{i.value=''})});
 document.addEventListener('keydown',e=>{if(S.screen!='pdPlay'||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^[a-z]$/.test(k)){pdLetter(k);draw()}});
+document.addEventListener('input',e=>{if(e.target.id=='gq')gFilter()});
 document.addEventListener('change',e=>{if(e.target.id=='catSel'){const v=e.target.value,c=chrPool();S.g.cat=v===''?rnd(c):c[+v];S.g.best=[];draw()}});
 document.addEventListener('click',e=>{const d=$('#sheet');if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet()}});
 document.addEventListener('click',e=>{const d=$('#tipDlg');if(!d)return;const id=e.target.id;
