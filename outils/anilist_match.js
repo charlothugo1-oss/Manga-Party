@@ -7,7 +7,12 @@ const js=h.slice(h.indexOf("const L=s=>"),h.indexOf("const QSJ1=QSJ.length"));
 const D=new Function(js.replace(/const (ANIME|AUC|HARD|QSJ)=/g,"var $1=")+";return {ANIME,AUC,QSJ}")();
 const ALIAS=require('./alias-persos.js');
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ō/g,'o').replace(/ū/g,'u').replace(/['’]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/ou\b/g,'o').replace(/ou/g,'o').replace(/uu/g,'u').replace(/oo/g,'o').replace(/ei/g,'e').replace(/ii/g,'i').replace(/\s+/g,' ').trim();
-const chars=a=>{const s=new Set();for(const c of D.ANIME[a].cats)if(c.p)c.l.forEach(n=>s.add(n));(D.AUC[a]||[]).forEach(n=>s.add(n));D.QSJ.filter(q=>q[0]==a).forEach(q=>s.add(q[1].split('|')[0]));return [...s]};
+const e0=h.indexOf("const ENC_T={"),e1=h.indexOf("};",e0)+2,ENC_T=new Function(h.slice(e0,e1).replace("const ENC_T=","return "))();
+const chars=a=>{const s=new Set();for(const c of D.ANIME[a].cats)if(c.p)c.l.forEach(n=>s.add(n));(D.AUC[a]||[]).forEach(n=>s.add(n));
+ for(const t of Object.values(ENC_T[a]||{}))t.split(',').forEach(x=>x.split('/').forEach(y=>{y=y.replace(/=.*/,'').trim();if(y)s.add(y)}));
+ D.QSJ.filter(q=>q[0]==a).forEach(q=>s.add(q[1].split('|')[0]));return [...s]};
+module.exports.chars=chars;
+if(require.main!==module)return;
 const out={},rep=[];let tot=0,ok=0;
 for(const a of Object.keys(D.ANIME)){
  const list=[],seen=new Set();
