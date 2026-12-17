@@ -2513,7 +2513,7 @@ opm:"Saitama,Garou,Boros,Tatsumaki,Blast,Bang,Orochi,Psykos,Atomic Samurai,Metal
 const POW=Object.fromEntries(Object.entries(POW_RAW).map(([a,s])=>[a,L(s)]));
 /* ---------- Enchères : tous les persos de chaque animé, classés par niveau ----------
    S = les monstres (Empereurs, dieux…), A = très forts, B = solides, C = moyens, D = faibles ou pour rire.
-   Dans chaque niveau, du plus fort au moins fort. « A/B » = même rang, donc même note (ex. Roger et Garp). */
+   Dans chaque niveau, du plus fort au moins fort. « A/B » = même rang, donc même note (ex. Roger et Garp). « Nom=950 » = points de force fixés à la main. */
 const ENC_T={
 op:{S:"Im,Joy Boy,Rocks D. Xebec,Harald,Gol D. Roger/Garp,Barbe Blanche,Shanks,Kaido,Luffy/Loki,Big Mom,Barbe Noire,Mihawk,Dragon",
  A:"Shamrock,Garling,Saint Saturn,Akainu,Aokiji,Kizaru,Fujitora,Ryokugyu,Rayleigh,Sengoku,Kozuki Oden,Scopper Gaban,Zoro,Katakuri,Marco,King,Yamato,Sanji,Trafalgar Law,Eustass Kid,Shiki,Shiryu,Kuma,Ace,Sabo,Benn Beckman,Doflamingo,Queen",
@@ -2535,7 +2535,7 @@ ds:{S:"Yoriichi,Muzan,Kokushibo,Gyomei",
  B:"Shinobu,Inosuke,Zenitsu,Kanao,Genya,Daki,Gyokko,Nakime,Kaigaku,Nezuko,Rui,Jigoro Kuwajima,Shinjuro Rengoku,Kanae Kocho,Sabito",
  C:"Enmu,Urokodaki,Tamayo,Yushiro,Makomo,Kyogai,Démon des mains,Rokuro,Mukago,Kamanue,Wakuraba,Susamaru,Yahaba,Murata,Kagaya Ubuyashiki",
  D:"Aoi,Kiyo,Sumi,Naho,Goto,Hotaru Haganezuka,Kotetsu,Kanzaburo le corbeau,Tanjuro Kamado,Kiriya Ubuyashiki,Démon des marais,Wani"},
-jjk:{S:"Sukuna,Gojo,Yuji,Kenjaku,Yuta,Yuki,Toji",
+jjk:{S:"Sukuna,Gojo=950,Yuji,Kenjaku,Yuta,Yuki,Toji",
  A:"Maki,Geto,Hakari,Todo,Kashimo,Yorozu,Higuruma,Ryu Ishigori,Choso,Jogo,Hanami,Mahito,Uraume,Naoya,Megumi,Takaba",
  B:"Nanami,Mei Mei,Toge,Panda,Naobito,Dagon,Jinichi,Ogi,Takako Uro,Reggie Star,Hana Kurusu,Charles Bernard,Kirara Hoshi,Gakuganji,Masamichi Yaga",
  C:"Nobara,Kamo,Mai,Miwa,Momo Nishimiya,Mechamaru,Arata Nitta,Utahime,Eso,Kechizu,Junpei,Haruta,Takuma Ino,Juzo Kumiya",
@@ -2592,7 +2592,7 @@ opm:{S:"Saitama,Garou,Boros,Tatsumaki,Blast",
  D:"Mumen Rider,King,Charanko,Spring Mustachio,Tanktop Tiger,Tanktop Black Hole,Crablante,Hammerhead,Sitch,Tareo"}
 };
 const TIERS=['S','A','B','C','D'],TIER_V={S:[86,100],A:[66,82],B:[46,62],C:[26,42],D:[6,22]};
-const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((e,i)=>e.split('/').forEach(n=>{if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1))}}))}return [a,m]}));
+const ENC=Object.fromEntries(Object.entries(ENC_T).map(([a,t])=>{const m={};for(const k of TIERS){const l=L(t[k]);l.forEach((e,i)=>e.split('/').forEach(x=>{const [n,f]=x.split('=');if(!m[n])m[n]={t:k,v:Math.round(TIER_V[k][1]-(TIER_V[k][1]-TIER_V[k][0])*i/Math.max(1,l.length-1)),f:f?+f:0}}))}return [a,m]}));
 const encTier=(n,a)=>(ENC[a]||{})[n]||null;
 const encAll=a=>Object.keys(ENC[a]||{});
 /* Tirage d'une vente : un mélange de tous les niveaux, dans un ordre au hasard. Chaque partie est différente. */
@@ -2698,7 +2698,7 @@ const SYN=Object.fromEntries(Object.entries(SYN_T).map(([a,s])=>[a,s.split(';').
    Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %.
    Réglé avec une série de versus (Im contre les 5 amiraux, Roger + Garp contre Xebec, Madara contre les 5 Kage…). */
 const PTS={S:[1000,400],A:[200,40],B:[35,8],C:[6,2],D:[1,1]};
-function persoPow(n,a){const v=charVal(n,a),e=encTier(n,a),t=e?e.t:TIERS.find(k=>v>=TIER_V[k][0]-3)||'D',[lo,hi]=TIER_V[t],r=Math.min(1,Math.max(0,(hi-v)/(hi-lo))),[top,bot]=PTS[t];
+function persoPow(n,a){const v=charVal(n,a),e=encTier(n,a);if(e&&e.f)return e.f;const t=e?e.t:TIERS.find(k=>v>=TIER_V[k][0]-3)||'D',[lo,hi]=TIER_V[t],r=Math.min(1,Math.max(0,(hi-v)/(hi-lo))),[top,bot]=PTS[t];
  return Math.max(1,Math.round(top*Math.pow(bot/top,r)))}
 function teamDet(list){const it=list.map(c=>({n:c.n||c[0],a:c.a||c[2]})),d=it.map(c=>({p:persoPow(c.n,c.a),b:0,g:''}));
  it.forEach((c,i)=>{let best=0,bg='';for(const g of SYN[c.a]||[]){if(!g.m.includes(c.n))continue;const k=Math.min(3,it.filter((o,j)=>j!=i&&o.a==c.a&&g.m.includes(o.n)).length);if(!k)continue;const b=Math.max(1,Math.round(d[i].p*.1*k));if(b>best){best=b;bg=g.n}}d[i].b=best;d[i].g=bg});
