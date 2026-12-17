@@ -10,7 +10,8 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 const e0=h.indexOf("const ENC_T={"),e1=h.indexOf("};",e0)+2,ENC_T=new Function(h.slice(e0,e1).replace("const ENC_T=","return "))();
 const chars=a=>{const s=new Set();for(const c of D.ANIME[a].cats)if(c.p)c.l.forEach(n=>s.add(n));(D.AUC[a]||[]).forEach(n=>s.add(n));
  for(const t of Object.values(ENC_T[a]||{}))t.split(',').forEach(x=>x.split('/').forEach(y=>{y=y.replace(/=.*/,'').trim();if(y)s.add(y)}));
- D.QSJ.filter(q=>q[0]==a).forEach(q=>s.add(q[1].split('|')[0]));return [...s]};
+ D.QSJ.filter(q=>q[0]==a).forEach(q=>{const al=q[1].split('|');if(!al.some(x=>s.has(x)))s.add(al[0])});return [...s]};
+const qsjNames=a=>D.QSJ.filter(q=>q[0]==a).map(q=>q[1].split('|')[0]);
 module.exports.chars=chars;
 if(require.main!==module)return;
 const out={},rep=[];let tot=0,ok=0;
@@ -19,7 +20,7 @@ for(const a of Object.keys(D.ANIME)){
  for(const f of fs.readdirSync(dir).filter(f=>f.startsWith(a+'-'))){for(const c of JSON.parse(fs.readFileSync(path.join(dir,f))).chars){if(seen.has(c.id)||!c.img||/default/.test(c.img))continue;seen.add(c.id);
   const full=norm(c.n),toks=full.split(' ').filter(Boolean);list.push({...c,full,rev:toks.slice().reverse().join(' '),toks,alts:c.alt.map(norm)})}}
  const al=ALIAS[a]||{};out[a]={};
- for(const n of chars(a)){tot++;const qs=[al[n],n,n.replace(/\s*\(.*?\)\s*/g,' ')].filter(Boolean).map(norm);const ps=(n.match(/\((.*?)\)/)||[])[1];if(ps)qs.push(norm(ps));
+ for(const n of [...new Set([...chars(a),...qsjNames(a)])]){tot++;const qs=[al[n],n,n.replace(/\s*\(.*?\)\s*/g,' ')].filter(Boolean).map(norm);const ps=(n.match(/\((.*?)\)/)||[])[1];if(ps)qs.push(norm(ps));
   let best=null;
   for(const c of list){let s=0;
    for(const q of qs){const qt=q.split(' ');let t=0;
