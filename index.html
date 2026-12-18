@@ -332,7 +332,8 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .plist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;min-height:60px;background:var(--s2);border-radius:var(--r)}
 .plist .av{width:44px;height:44px}.plist button>span:not(.av){flex:1;display:grid}.plist small{color:var(--muted);font-weight:500;font-size:13px}.plist i{font-style:normal;color:var(--muted);font-size:20px}
 .phead{display:flex;align-items:center;gap:14px;margin-bottom:6px}.phead h2{overflow-wrap:anywhere}
-#sheet input#pePseudo{margin-bottom:2px}#peMsg{margin:4px 0 0;min-height:1.4em}
+#sheet input#pePseudo{margin-bottom:6px}
+.pfoot{position:sticky;bottom:-22px;z-index:2;margin:12px -22px -22px;padding:10px 22px 22px;background:var(--s1);border-top:1px solid var(--line)}.pfoot #peMsg{margin:0;color:var(--ink);font-weight:700}.pfoot #peMsg:empty{display:none}#sheet .pfoot .row{margin-top:8px;display:grid;grid-template-columns:auto 1fr 1.4fr;gap:8px}#sheet .pfoot .row button{padding:10px 8px}
 .avsec .lab,.pbars>div{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 3.2em;gap:10px;align-items:center}
 .avsec .lab small,.pbars small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .pbars{display:grid;gap:10px;font-size:14px;font-weight:700}
@@ -1832,9 +1833,8 @@ ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-
 const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const pr=progGet(),x=AVI[e.av];
  return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p></div></div>
 <label class="lab" for="pePseudo">Pseudo</label><input id="pePseudo" maxlength="16" value="${esc(e.pseudo)}" autocomplete="off" enterkeyhint="done">
-<p class="small bad" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p>
 ${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0);return `<div class="avsec"><p class="lab"><span>${esc(animeName(a))}</span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></p><div class="avgrid">${AVATARS.filter(y=>y.a==a).map(y=>{const lock=!avOpen(y,pr)&&!p.unlocked.includes(y.id);return `<button class="avc${lock?' locked':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${esc(y.n)}${lock?` : atteins ${y.need} % sur ${esc(animeName(a))}`:''}">${avArt(y,'av av-p')}<span>${esc(y.n)}</span>${lock?`<em>${y.need} %</em>`:''}</button>`}).join('')}</div></div>`}).join('')}
-<div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'}>Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div>`};
+<div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'}>Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
 const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small" style="margin:0">Comment on joue</p>${steps(k)}<div class="row"><button class="pri" data-a="sheetX">J'ai compris</button></div>`;
 const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="back" data-ok="1">Quitter</button></div>`;
 /* Une partie est-elle en cours ? (pour demander avant de quitter) */
