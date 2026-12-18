@@ -43,7 +43,15 @@ module.exports={
   "Gild Tesoro": "Gild Tesoro",
   "Douglas Bullet": "Douglas Bullet",
   "Baby 5": "Baby 5",
-  "Sora": "Sora Vinsmoke"
+  "Sora": "Sora Vinsmoke",
+  "Nyon": "Gloriosa",
+  "Squard": "Squardo",
+  "Bell-mère": "Bellemere",
+  "Elizabello": "Elizabello II",
+  "Decalvan Brothers": "Decalvan",
+  "Little Oars Jr.": "Little Oars Jr",
+  "A.O": "A O",
+  "Lao G": "Lao G"
  },
  "na": {
   "Gaï": "Might Guy",
@@ -112,7 +120,7 @@ module.exports={
   "Rou Kaio Shin": "Rou Dai Kaioshin",
   "Garlic Jr": "Garlic Junior",
   "Saibaman": "Saibaiman",
-  "Kid Boo": "Kid Buu",
+  "Kid Boo": "Majin Buu (Kid)",
   "Super Boo": "Super Buu",
   "Boo maléfique": "Evil Buu",
   "Vegetto": "Vegetto",
@@ -125,7 +133,8 @@ module.exports={
   "Uub": "Oob",
   "Maître Karin": "Karin",
   "Cheelai": "Cheelai",
-  "Arale": "Arale Norimaki"
+  "Arale": "Arale Norimaki",
+  "Grand-père Gohan": "Son Gohan (grandfather)"
  },
  "ds": {
   "Giyu": "Giyuu Tomioka",
@@ -159,7 +168,9 @@ module.exports={
   "Mère araignée": "Kumo Oni Haha",
   "Père araignée": "Kumo Oni Chichi",
   "Grande sœur araignée": "Kumo Oni Ane",
-  "Frère araignée": "Kumo Oni Ani"
+  "Frère araignée": "Kumo Oni Ani",
+  "Démon des mains": "Te Oni",
+  "Démon des marais": "Numa Oni"
  },
  "jjk": {
   "Yuji": "Yuuji Itadori",
@@ -186,7 +197,8 @@ module.exports={
   "Ogi": "Ogi Zenin",
   "Mahoraga": "Yatsuka no Tsurugi Ikaishinshou Makora",
   "Kusakabe": "Atsuya Kusakabe",
-  "Rika": "Rika Orimoto"
+  "Rika": "Rika Orimoto",
+  "Grand-père Itadori": "Wasuke Itadori"
  },
  "mha": {
   "Deku": "Izuku Midoriya",
@@ -250,8 +262,9 @@ module.exports={
   "Keith Shadis": "Keith Shadis",
   "Hansi Zoe": "Hange Zoe",
   "Grisha Jäger": "Grisha Yeager",
-  "Erd": "Erd Gin",
-  "Historia Reiss": "Krista Lenz"
+  "Erd": "Eld Jinn",
+  "Historia Reiss": "Krista Lenz",
+  "Carla Jäger": "Carla Yeager"
  },
  "hxh": {
   "Kirua": "Killua Zoldyck",
@@ -320,7 +333,10 @@ module.exports={
   "Gevanni": "Stephen Loud",
   "Rester": "Anthony Carter",
   "Sidoh": "Shidoh",
-  "Gukku": "Guuk"
+  "Gukku": "Guuk",
+  "Kurou Otoharada": "Kurou Otoharada",
+  "Roi des Shinigami": "Shinigami King",
+  "Armonia Justin Beyondormason": "Armonia Justin Beyondormason"
  },
  "fma": {
   "Le Père": "Father",
@@ -330,7 +346,8 @@ module.exports={
   "Solf J. Kimblee": "Solf Kimblee",
   "Kimblee": "Solf Kimblee",
   "Pride": "Selim Bradley",
-  "Sheska": "Sheska"
+  "Sheska": "Sheska",
+  "Rose Thomas": "Rosé Tomas"
  },
  "ft": {
   "Grey": "Gray Fullbuster",
@@ -358,7 +375,7 @@ module.exports={
   "Jura": "Jura Neekis",
   "Lyon": "Lyon Vastia",
   "Mavis": "Mavis Vermillion",
-  "Grandeeney": "Grandeeney",
+  "Grandeeney": "Grandine",
   "Grey Fullbuster": "Gray Fullbuster",
   "Erza Scarlett": "Erza Scarlet",
   "Gajil Redfox": "Gajeel Redfox",
@@ -371,7 +388,9 @@ module.exports={
   "Kanna": "Cana Alberona",
   "Loki": "Loke",
   "Flare": "Flare Corona",
-  "Chelia": "Chelia Blendy"
+  "Chelia": "Chelia Blendy",
+  "Hot Eye": "Hot-Eye",
+  "Tempester": "Tempesta"
  },
  "csm": {
   "Denji": "Denji",
@@ -388,7 +407,9 @@ module.exports={
   "Démon Zombie": "Zombie no Akuma",
   "Démon Tomate": "Tomato no Akuma",
   "Kurose": "Yuutarou Kurose",
-  "Tendo": "Michiko Tendou"
+  "Tendo": "Michiko Tendou",
+  "Démon du Pistolet": "Juu no Akuma",
+  "Démon des Ténèbres": "Yami no Akuma"
  },
  "hq": {
   "Hinata": "Shouyou Hinata",
@@ -431,6 +452,12 @@ module.exports={
   "Child Emperor": "Child Emperor",
   "Puri-Puri Prisoner": "Puri-Puri-Prisoner",
   "Superalloy Darkshine": "Superalloy Darkshine",
-  "Tank-Top Master": "Tanktop Master"
+  "Tank-Top Master": "Tanktop Master",
+  "Crablante": "Kanirante",
+  "Snek": "Sneck",
+  "Hammerhead": "Hammer-Head"
+ },
+ "bo": {
+  "Isshiki": "Isshiki Ootsutsuki"
  }
 };

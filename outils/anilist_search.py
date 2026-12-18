@@ -4,7 +4,7 @@ Usage : python3 outils/anilist_search.py dossier_cache   (après anilist_fetch.p
 Écrit dossier_cache/<animé>-search.json, que anilist_match.js lit ensuite comme les autres."""
 import json, os, re, sys, time, urllib.request
 TITLE = {'op':'one piece','na':'naruto|boruto','db':'dragon ball','ds':'kimetsu|demon slayer','jjk':'jujutsu','mha':'boku no hero|my hero','snk':'shingeki|attack on titan',
- 'hxh':'hunter','bl':'bleach','dn':'death note','fma':'hagane|fullmetal','ft':'fairy tail','csm':'chainsaw','hq':'haikyu','opm':'one punch|onepunch|one-punch'}
+ 'hxh':'hunter','bl':'bleach','dn':'death note','fma':'hagane|fullmetal','ft':'fairy tail','csm':'chainsaw','hq':'haikyu','opm':'one punch|onepunch|one-punch','bo':'boruto'}
 Q = 'query($s:String){Page(perPage:15){characters(search:$s){id favourites name{full alternative} image{large} media(perPage:15){nodes{title{romaji english}}}}}}'
 d = sys.argv[1]; here = os.path.dirname(os.path.abspath(__file__))
 alias = json.loads(re.sub(r'^.*?module\.exports=', '', open(os.path.join(here, 'alias-persos.js')).read(), flags=re.S).rstrip().rstrip(';'))
