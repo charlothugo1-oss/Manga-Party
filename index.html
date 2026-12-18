@@ -120,7 +120,7 @@ button.bigbid{width:100%;min-height:66px;font-size:20px;font-weight:800}
 .roster span{background:var(--s2);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .roster span.empty{background:none;padding:0;font-weight:400}
 .roster span small{color:var(--gold);margin-left:4px}
-.roster span:has(.pts){border-radius:12px}.roster span small.pts{display:block;margin-left:0;color:var(--blue)}.roster span small.pts em{font-style:normal;color:var(--teal)}
+.roster span:has(.pts){border-radius:12px}.roster span small.pts{display:block;margin-left:0;color:var(--blue)}.roster span small.pts em{font-style:normal;color:var(--teal)}.roster span small.pts em.duo{color:var(--gold);font-weight:700}
 .price{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(40px,12vw,64px);color:var(--gold);line-height:1}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--s3)}.dots i.on{background:var(--gold)}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
@@ -3374,17 +3374,37 @@ opm:"Héros de classe S:Blast,Tatsumaki,Bang,Atomic Samurai,Child Emperor,Metal 
 const SYN=Object.fromEntries(Object.entries(SYN_T).map(([a,s])=>[a,s.split(';').map(g=>{const [n,m]=g.split(':');return {n,m:L(m)}})]));
 /* Force d'une équipe. Chaque niveau vaut environ 5 fois le niveau du dessous, pour qu'un perso batte 5 persos du niveau inférieur :
    S 1000 → 400 pts, A 200 → 40, B 35 → 8, C 6 → 2, D 1. Dans un niveau, du plus fort au moins fort (échelle géométrique).
-   Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %.
+   Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %. Duo : +50 % chacun (voir DUO_T).
    Réglé avec une série de versus (Im contre les 5 amiraux, Roger + Garp contre Xebec, Madara contre les 5 Kage…). */
 const PTS={S:[1000,400],A:[200,40],B:[35,8],C:[6,2],D:[1,1]};
 function persoPow(n,a){const v=charVal(n,a),e=encTier(n,a);if(e&&e.f)return e.f;const t=e?e.t:TIERS.find(k=>v>=TIER_V[k][0]-3)||'D',[lo,hi]=TIER_V[t],r=Math.min(1,Math.max(0,(hi-v)/(hi-lo))),[top,bot]=PTS[t];
  return Math.max(1,Math.round(top*Math.pow(bot/top,r)))}
+/* Duos : deux persos liés dans la même équipe (même animé) gagnent chacun +50 % de leur force, en plus de la synergie.
+   Format : animé|Perso+Perso=Nom du duo|… (mêmes noms que dans ENC_T / AUC) */
+const DUO_T=`op|Luffy+Zoro=Capitaine et bras droit|Luffy+Ace=Les frères|Ace+Sabo=Les frères jurés|Luffy+Sabo=Les frères jurés|Sanji+Zoro=Les rivaux de l'équipage|Gol D. Roger+Rayleigh=Le roi et son bras droit|Gol D. Roger+Kozuki Oden=Le voyage jusqu'au bout|Shanks+Benn Beckman=Le Roux et son second|Barbe Blanche+Marco=Le père et le phénix|Garp+Sengoku=Les héros de la Marine|Kaido+Big Mom=L'alliance des Empereurs|Eustass Kid+Killer=Les amis d'enfance|Doflamingo+Corazon=Les frères Donquixote|Trafalgar Law+Corazon=Le cœur de Law|Usopp+Chopper=Les deux trouillards
+na|Kinkaku+Ginkaku=Les frères d'or et d'argent|Naruto+Sasuke=Les rivaux éternels|Hashirama+Tobirama=Les frères Senju|Hashirama+Madara=Les fondateurs de Konoha|Itachi+Sasuke=Les frères Uchiha|Madara+Izuna=Les frères Uchiha|Itachi+Kisame=Le duo de l'Akatsuki|Deidara+Sasori=Les artistes de l'Akatsuki|Kakuzu+Hidan=Le duo immortel|Kakashi+Gaï=Les rivaux éternels|Minato+Kushina=Les parents de Naruto|Sakon+Ukon=Les jumeaux d'Oto|Izumo+Kotetsu=Les gardiens de la porte|Indra+Ashura=Les fils du sage|Naruto+Kurama=Le jinchûriki et son démon|Killer Bee+Gyuki=Le jinchûriki et son démon|Pain+Konan=Les orphelins d'Ame
+bo|Boruto+Kawaki=Les porteurs de Karma|Boruto+Sarada=Les espoirs de Konoha|Momoshiki+Kinshiki=Les Ôtsutsuki de l'examen|Eida+Daemon=Le frère et la sœur
+db|Goku+Vegeta=La fusion|Goten+Trunks=La fusion Gotenks|C-17+C-18=Les jumeaux cyborgs|Beerus+Whis=Le dieu et son ange|Champa+Vados=Le dieu et son ange|Goku Black+Zamasu=Le duo du futur|Gohan+Piccolo=Le maître et l'élève|Krilin+C-18=Le couple|Tenshinhan+Chaozu=Les inséparables|Gamma 1+Gamma 2=Les Gamma|Kaio Shin+Kibito=Le dieu et son assistant
+ds|Tanjiro+Nezuko=Le frère et la sœur|Daki+Gyutaro=La sixième lune à deux têtes|Yoriichi+Kokushibo=Les jumeaux Tsugikuni|Tamayo+Yushiro=La médecin et son protecteur|Sabito+Makomo=Les élèves d'Urokodaki|Shinobu+Kanae Kocho=Les sœurs Kocho|Zenitsu+Inosuke=Les compagnons de Tanjiro
+jjk|Gojo+Geto=Les plus forts|Yuji+Todo=Les frères de cœur|Maki+Mai=Les jumelles Zen'in|Yuji+Choso=Les frères de sang|Sukuna+Uraume=Le roi et sa servante|Yuta+Rika=Le lien maudit|Jogo+Hanami=Les fléaux alliés|Yuji+Megumi=Les élèves de Gojo
+mha|Deku+Bakugo=Les amis d'enfance|All Might+Deku=Le symbole et son successeur|Shigaraki+All For One=Le maître et son héritier|Twice+Toga=Les inséparables de l'Alliance|Hawks+Endeavor=Le duo des numéros 1 et 2|Kirishima+Bakugo=Les meilleurs potes
+snk|Eren+Mikasa=Le lien d'Ackerman|Livaï+Erwin=Le commandant et son soldat|Reiner+Bertolt=Les guerriers infiltrés|Porco+Pieck=Les guerriers de Mahr|Sasha+Connie=Les deux idiots|Eren+Armin=Les amis d'enfance
+hxh|Gon+Kirua=Les meilleurs amis|Kurapika+Léorio=Les amis de l'examen|Netero+Zeno=Les légendes contre le roi|Kirua+Alluka=Le frère et la sœur|Feitan+Phinks=Les araignées inséparables|Gon+Kite=Le disciple de Ging
+bl|Ichigo+Rukia=Le lien des Shinigami|Aizen+Gin=Le traître et son ombre|Byakuya+Renji=Le capitaine et son lieutenant|Urahara+Yoruichi=Les vieux complices|Kyoraku+Ukitake=Les amis de toujours|Yhwach+Haschwalth=L'empereur et son bras droit
+dn|Light Yagami+Ryuk=Kira et son Shinigami|L+Watari=Le détective et son mentor|Near+Mello=Les héritiers de L|Misa Amane+Rem=La seconde Kira et son Shinigami|Light Yagami+Misa Amane=Les deux Kira
+fma|Edward Elric+Alphonse Elric=Les frères Elric|Roy Mustang+Riza Hawkeye=Le colonel et son ombre|Ling Yao+Lan Fan=Le prince et sa garde|Olivier Armstrong+Alex Louis Armstrong=Les Armstrong
+ft|Natsu+Happy=Les inséparables|Gajil+Panther Lily=Le dragon d'acier et son Exceed|Wendy+Carla=La dragonne céleste et son Exceed|Sting+Rogue=Les dragons jumeaux|Erza+Jellal=Les amis d'enfance|Zeleph+Mavis=La malédiction partagée|Natsu+Grey=Les rivaux de Fairy Tail|Mirajane+Lisanna=Les sœurs Strauss
+csm|Denji+Pochita=Le cœur de Denji|Denji+Power=Le duo de choc|Aki Hayakawa+Himeno=Les partenaires|Asa Mitaka+Yoru=Un corps pour deux
+hq|Hinata+Kageyama=Le duo des monstres|Oikawa+Iwaizumi=Les amis d'enfance|Atsumu+Osamu=Les jumeaux Miya|Bokuto+Akaashi=L'as et son passeur|Kuroo+Kenma=Les amis d'enfance|Tanaka+Nishinoya=Les deux énergumènes|Ushijima+Tendo=L'as et le monstre du contre
+opm|Saitama+Genos=Le maître et son disciple|Tatsumaki+Fubuki=Les sœurs espers|Bang+Bomb=Les frères maîtres`;
+const DUO=(()=>{const o={};for(const line of DUO_T.split('\n')){const [a,...ps]=line.split('|');o[a]=ps.map(x=>{const [pr,n]=x.split('=');return {m:pr.split('+'),n}})}return o})();
 function teamDet(list){const it=list.map(c=>({n:c.n||c[0],a:c.a||c[2]})),d=it.map(c=>({p:persoPow(c.n,c.a),b:0,g:''}));
- it.forEach((c,i)=>{let best=0,bg='';for(const g of SYN[c.a]||[]){if(!g.m.includes(c.n))continue;const k=Math.min(3,it.filter((o,j)=>j!=i&&o.a==c.a&&g.m.includes(o.n)).length);if(!k)continue;const b=Math.max(1,Math.round(d[i].p*.1*k));if(b>best){best=b;bg=g.n}}d[i].b=best;d[i].g=bg});
- return {tot:d.reduce((s,x)=>s+x.p+x.b,0),d}}
+ it.forEach((c,i)=>{let best=0,bg='';for(const g of SYN[c.a]||[]){if(!g.m.includes(c.n))continue;const k=Math.min(3,it.filter((o,j)=>j!=i&&o.a==c.a&&g.m.includes(o.n)).length);if(!k)continue;const b=Math.max(1,Math.round(d[i].p*.1*k));if(b>best){best=b;bg=g.n}}d[i].b=best;d[i].g=bg;
+  for(const u of DUO[c.a]||[]){const j=u.m.indexOf(c.n);if(j<0)continue;const o=u.m[1-j];if(it.some((x,k)=>k!=i&&x.a==c.a&&x.n==o)){d[i].u=Math.max(1,Math.round(d[i].p*.5));d[i].un=u.n;break}}});
+ return {tot:d.reduce((s,x)=>s+x.p+x.b+(x.u||0),0),d}}
 const teamPow=list=>teamDet(list).tot;
-const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts, un <b>A</b> 40 à 200, un <b>B</b> 8 à 35, un <b>C</b> 2 à 6, un <b>D</b> 1. Chaque niveau vaut environ 5 fois le niveau du dessous : un seul dieu bat une équipe entière ! Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %.";
-const ptsTag=x=>`<small class="pts">${x.p} pts${x.b?` <em title="Synergie : ${esc(x.g)}">+${x.b} ${esc(x.g)}</em>`:''}</small>`;
+const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts, un <b>A</b> 40 à 200, un <b>B</b> 8 à 35, un <b>C</b> 2 à 6, un <b>D</b> 1. Chaque niveau vaut environ 5 fois le niveau du dessous : un seul dieu bat une équipe entière ! Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %. Duo : deux persos liés dans la même équipe (Gon et Kirua, Kinkaku et Ginkaku…) gagnent chacun +50 %, en plus de la synergie.";
+const ptsTag=x=>`<small class="pts">${x.p} pts${x.b?` <em title="Synergie : ${esc(x.g)}">+${x.b} ${esc(x.g)}</em>`:''}${x.u?` <em class="duo" title="Duo : ${esc(x.un)}">+${x.u} duo · ${esc(x.un)}</em>`:''}</small>`;
 const RX={
  /* --- Qui a dit ça ? --- */
  qd:{start(ids){const pool=QD.filter(q=>S.animes.includes(q[0]));const qs=pickFresh('qd',pool.length>=5?pool:QD,q=>q[1],R.tour?5:Math.min(R.opt.nq,10)).map(q=>{const opts=shuffle([q[2],...shuffle(qdNames(q[0]).filter(n=>n!=q[2])).slice(0,3)]);return {a:q[0],txt:q[1],opts,ans:opts.indexOf(q[2])}});R.qd={qs,i:0,ans:{},first:null};R.phase='qdQ'},
