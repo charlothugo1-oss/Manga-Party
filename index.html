@@ -335,6 +335,7 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .phead{display:flex;align-items:center;gap:14px;margin-bottom:6px}.phead h2{overflow-wrap:anywhere}
 #sheet input#pePseudo{margin-bottom:6px}
 .pfoot{position:sticky;bottom:-22px;z-index:2;margin:12px -22px -22px;padding:10px 22px 22px;background:var(--s1);border-top:1px solid var(--line)}.pfoot #peMsg{margin:0;color:var(--ink);font-weight:700}.pfoot #peMsg:empty{display:none}#sheet .pfoot .row{margin-top:8px;display:grid;grid-template-columns:auto 1fr 1.4fr;gap:8px}#sheet .pfoot .row button{padding:10px 8px}
+.avsec{border-top:1px solid var(--line)}.avsec summary{cursor:pointer;list-style:none;min-height:48px;margin:0;padding:10px 0}.avsec summary::-webkit-details-marker{display:none}.avsec summary>span:first-child small{color:var(--muted);font-weight:500;text-align:left}.avsec[open] .avgrid{margin-bottom:14px}
 .avsec .lab,.pbars>div{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 3.2em;gap:10px;align-items:center}
 .avsec .lab small,.pbars small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .pbars{display:grid;gap:10px;font-size:14px;font-weight:700}
@@ -342,7 +343,7 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .avc{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;min-height:0;background:var(--s2);border:1px solid var(--line);border-radius:14px;font-size:11.5px;font-weight:700;line-height:1.15}
 .avc .av{width:48px;height:48px}.avc>span:not(.av){overflow-wrap:anywhere;text-align:center}
 .avc[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-.avc.locked .av{filter:grayscale(1) brightness(.45)}.avc.locked>span:not(.av){color:var(--muted)}
+.avc.locked .av{filter:grayscale(1) brightness(.45)}.avc.hidden .av{filter:brightness(0) opacity(.6)}.avc.locked>span:not(.av){color:var(--muted)}
 .avc.locked::before{content:'';position:absolute;top:22px;left:50%;width:16px;height:16px;transform:translateX(-50%);background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;z-index:1}
 .avc em{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
 </style>
@@ -1688,31 +1689,73 @@ let tick=null,actx=null;
    mp_anime_progress_v1 : {op:0-100, na:0-100, ...}
    mp_anime_progress_day: {date, g:{op:gagné aujourd'hui}} pour le plafond quotidien
    Progression : +1 % par partie terminée avec cet animé, +2 % si le défi du jour de cet animé est réussi,
-   3 % maximum par animé et par jour (100 % demande donc au moins 34 jours). Gains seulement en fin de
-   partie ou au défi validé. Les têtes se débloquent au seuil indiqué. */
-const PROF_MAX=8,PROG_DAY_CAP=3,PROG_GAME=1,PROG_WIN=2;
-const AV_ANIMES=['op','na','db','ds','jjk','mha'];
+   2 % maximum par animé et par jour (100 % demande donc au moins 50 jours). Gains seulement en fin de
+   partie ou au défi validé.
+   mp_feats_v1 : compteurs d'exploits (séries d'Entraînement, défis cachés), voir AVATARS. */
+const PROF_MAX=8,PROG_DAY_CAP=2,PROG_GAME=1,PROG_WIN=2;
+const AV_ANIMES=['op','na','db','ds','jjk','mha','snk','hxh','bl','dn','fma','ft','csm','hq','opm'];
+/* Comment se débloque chaque tête (entrées séparées par « ; ») :
+   - nombre seul : pourcentage atteint sur l'animé (0 = dispo d'entrée, 100 = les persos les plus adorés)
+   - 's:N' : série de N Entraînements de cet animé réussis d'affilée en Expert ou Impossible (9/10 ou plus)
+   - 'h:type:N:indice' : défi caché, affiché « ??? » en silhouette avec seulement l'indice
+   Types de défis cachés : imp (victoires de l'imposteur), enc (Enchères finies), bt (Blind tests trouvés),
+   mi (Mots interdits finis), tour (tournois finis), pdp (Pendus sans erreur), chr (record de noms au Chrono),
+   d1 (défis du jour trouvés du 1er coup), dmiss (défis du jour ratés), dstreak (record de série au défi),
+   surv (record en Survie Expert/Impossible), clm (record en Contre-la-montre), boss (boss du jour battus),
+   perf (10/10 en Entraînement Expert sur cet animé). */
+const FEAT_V={perf:(f,a)=>(f.perf||{})[a]};
 const AVATARS=(()=>{const T={
- op:[[0,'Luffy,Zoro,Nami,Sanji,Usopp,Chopper,Robin'],[15,'Franky,Brook,Jinbe'],[25,'Sabo,Koby,Boa Hancock'],[35,'Ace,Trafalgar Law'],[45,'Marco,Doflamingo,Crocodile'],[55,'Mihawk,Akainu,Yamato'],[65,'Katakuri,Kizaru,Garp'],[75,'Kaido,Big Mom,Dragon'],[85,'Barbe Noire'],[100,'Im,Joy Boy,Rocks D. Xebec,Gol D. Roger,Shanks,Barbe Blanche']],
- na:[[0,'Naruto,Sasuke,Sakura,Kakashi'],[15,'Rock Lee,Hinata,Shikamaru'],[25,'Gaara,Jiraiya,Tsunade'],[40,'Orochimaru,Killer Bee,Kurama'],[55,'Pain,Obito'],[65,'Minato,Tobirama'],[80,'Hashirama'],[100,'Madara,Kaguya,Hagoromo,Itachi']],
- db:[[0,'Goku,Vegeta,Gohan,Piccolo'],[15,'Krilin,Trunks,Goten'],[25,'Freezer,Bardock'],[40,'Cell,C-17'],[55,'Boo,Hit'],[70,'Goku Black,Jiren'],[85,'Broly'],[100,'Beerus,Whis,Zeno,Grand Prêtre']],
- ds:[[0,'Tanjiro,Nezuko,Zenitsu,Inosuke'],[20,'Giyu,Shinobu'],[35,'Tengen,Mitsuri'],[50,'Akaza,Doma'],[65,'Rengoku,Gyomei'],[100,'Muzan,Yoriichi,Kokushibo']],
- jjk:[[0,'Yuji,Megumi,Nobara'],[20,'Maki,Todo,Panda'],[40,'Nanami,Yuta'],[55,'Toji,Mahito'],[70,'Geto'],[85,'Kenjaku'],[100,'Gojo,Sukuna']],
- mha:[[0,'Deku,Bakugo,Todoroki,Uraraka'],[20,'Iida,Kirishima'],[35,'Aizawa,Hawks'],[50,'Endeavor,Toga'],[65,'Dabi'],[80,'Shigaraki'],[100,'All Might,All For One']]};
+ op:"Luffy|0;Zoro|0;Nami|0;Usopp|5;Chopper|8;Sanji|12;Robin|18;Franky|25;Brook|30;Koby|35;Jinbe|40;Boa Hancock|48;Crocodile|52;Smoker|56;Enel|60;Rob Lucci|64;Doflamingo|68;Eustass Kid|72;Yamato|76;Fujitora|80;Aokiji|84;Garp|88;Sengoku|90;Dragon|92;Rayleigh|95;Sabo|s:5;Marco|s:7;Kozuki Oden|s:9;Ace|s:12;Trafalgar Law|s:15;Barbe Noire|h:imp:10:Les traîtres finissent toujours par gagner…;Mihawk|h:d1:5:Un seul coup d'épée suffit.;Akainu|h:surv:30:Justice absolue : pas la moindre erreur.;Kizaru|h:clm:30:Plus vite que la lumière.;Katakuri|h:chr:30:Voir l'avenir… et parler vite.;Kaido|h:boss:25:Le plus fort des êtres vivants cherche plus fort que lui.;Big Mom|h:enc:20:Elle veut tout acheter. Tout.;King|h:tour:5:Le bras droit ne quitte jamais l'arène.;Kuma|h:dmiss:15:Il encaisse la douleur des autres.;Vegapunk|h:perf:5:Un génie ne se trompe jamais.;Harald|h:pdp:5:Un géant ne fait aucune faute.;Loki|h:bt:10:Le prince maudit chante faux.;Im|100;Joy Boy|100;Rocks D. Xebec|100;Gol D. Roger|100;Shanks|100;Barbe Blanche|100",
+ na:"Naruto|0;Sasuke|0;Sakura|0;Kakashi|8;Rock Lee|12;Hinata|16;Shikamaru|20;Neji|25;Gaï|30;Gaara|35;Tsunade|42;Kisame|48;Deidara|52;Sasori|56;Konan|60;Kabuto|64;Danzo|68;Hiruzen|74;Tobirama|80;Kawaki|84;Boruto|86;Momoshiki|90;Hashirama|94;Jiraiya|s:6;Shisui|s:9;Minato|s:12;Orochimaru|h:pdp:5:Changer de peau sans faire de faute.;Killer Bee|h:bt:10:Yo ! Le rythme avant tout.;Pain|h:dmiss:15:Il faut connaître la douleur.;Obito|h:tour:5:Derrière le masque, un plan en plusieurs manches.;Kurama|h:perf:3:Un sans-faute, et la bête se réveille.;Indra|h:imp:8:La haine d'un frère trahi.;Ashura|h:d1:3:Le cœur trouve du premier coup.;Madara|100;Kaguya|100;Hagoromo|100;Itachi|100",
+ db:"Goku|0;Vegeta|0;Gohan|0;Piccolo|6;Krilin|10;Mr Satan|14;Yamcha|18;Tenshinhan|22;Trunks|26;Goten|30;C-18|34;Raditz|38;Nappa|42;Ginyu|46;Bardock|52;C-17|58;Cooler|62;Hit|68;Kaio Shin|72;Toppo|76;Moro|80;Granolah|84;Champa|88;Vados|92;Freezer|s:6;Cell|s:9;Goku Black|s:12;Boo|h:mi:10:Il absorbe tous les mots…;Jiren|h:dstreak:30:La vraie force, c'est la régularité.;Broly|h:chr:40:Une puissance que rien ne retient.;Zamasu|h:imp:8:Un dieu qui se fait passer pour un autre.;Beerus|100;Whis|100;Zeno|100;Grand Prêtre|100",
+ ds:"Tanjiro|0;Nezuko|0;Zenitsu|0;Inosuke|8;Kanao|14;Urokodaki|20;Sabito|24;Genya|30;Giyu|36;Shinobu|42;Tamayo|46;Rui|50;Enmu|54;Mitsuri|58;Obanai|62;Muichiro|66;Sanemi|70;Daki|74;Gyutaro|78;Tengen|82;Hantengu|86;Gyokko|88;Nakime|90;Gyomei|94;Rengoku|s:10;Akaza|h:boss:15:Un démon qui ne vit que pour se battre.;Doma|h:surv:25:Un sourire, mais aucune émotion.;Muzan|100;Yoriichi|100;Kokushibo|100",
+ jjk:"Yuji|0;Megumi|0;Nobara|0;Panda|8;Maki|14;Toge|18;Todo|24;Mai|28;Nanami|34;Jogo|40;Hanami|46;Mahito|52;Choso|56;Mei Mei|60;Hakari|64;Uraume|70;Naoya|74;Higuruma|78;Kashimo|84;Yuki|88;Geto|92;Yuta|s:12;Toji|h:clm:35:Pas d'énergie, que des réflexes.;Kenjaku|h:surv:40:Changer de corps, mais jamais de mémoire.;Gojo|100;Sukuna|100",
+ mha:"Deku|0;Bakugo|0;Uraraka|0;Todoroki|8;Iida|12;Kirishima|16;Tsuyu|20;Tokoyami|24;Shinso|28;Aizawa|34;Mirio|40;Twice|46;Mirko|50;Stain|54;Overhaul|58;Best Jeanist|62;Hawks|66;Lady Nagant|70;Endeavor|76;Star and Stripe|82;Gigantomachia|88;Dabi|s:10;Toga|h:imp:6:Elle se fait passer pour une autre…;Shigaraki|h:surv:35:Effondrement : une seule erreur et tout s'écroule.;All Might|100;All For One|100",
+ snk:"Eren|0;Mikasa|0;Armin|10;Jean|20;Sasha|26;Connie|30;Hansi|40;Historia|46;Annie|52;Reiner|58;Bertolt|62;Pieck|66;Porco|70;Zeke|78;Kenny|84;Grisha|90;Erwin|s:10;Ymir Fritz|h:dstreak:20:Deux mille ans d'attente.;Livaï|100",
+ hxh:"Gon|0;Kirua|0;Léorio|10;Kurapika|18;Biscuit|26;Kite|32;Knuckle|38;Feitan|44;Nobunaga|48;Machi|52;Uvogin|58;Silva|70;Neferpitou|76;Ging|84;Chrollo|90;Hisoka|s:10;Illumi|h:imp:8:Une aiguille, et tu deviens un autre.;Netero|100;Meruem|100",
+ bl:"Ichigo|0;Rukia|0;Orihime|10;Chad|16;Uryu|22;Renji|28;Urahara|34;Yoruichi|40;Toshiro|46;Byakuya|52;Grimmjow|58;Kenpachi|64;Ulquiorra|70;Starrk|76;Kyoraku|82;Unohana|88;Yamamoto|92;Gin|s:10;Haschwalth|h:tour:3:L'équilibre du monde, manche après manche.;Aizen|100;Yhwach|100",
+ dn:"Light Yagami|0;Ryuk|0;Misa Amane|12;Matsuda|20;Soichiro Yagami|28;Rem|36;Watari|44;Teru Mikami|52;Mello|62;Near|74;Kiyomi Takada|h:d1:3:Elle écrit sans jamais rater.;L|100",
+ fma:"Edward Elric|0;Alphonse Elric|0;Winry Rockbell|10;Roy Mustang|18;Riza Hawkeye|24;Maes Hughes|30;Izumi Curtis|36;Alex Louis Armstrong|42;Lust|48;Envy|54;Greed|60;Ling Yao|66;Olivier Armstrong|72;Scar|78;Pride|84;King Bradley|90;Van Hohenheim|s:10;Solf J. Kimblee|h:chr:35:Une explosion de noms.;Le Père|100",
+ ft:"Natsu|0;Lucy|0;Happy|8;Grey|14;Erza|20;Wendy|26;Gajil|32;Juvia|38;Mirajane|44;Luxus|50;Jellal|56;Gildarts|62;Makarof|68;Irene Belserion|76;August|84;Mavis|90;Zeleph|s:10;Mystogan|h:imp:5:Un mage qui cache son vrai visage.;Acnologia|100",
+ csm:"Denji|0;Power|0;Aki Hayakawa|12;Kobeni|18;Himeno|24;Kishibe|32;Angel|38;Beam|44;Quanxi|52;Reze|60;Asa Mitaka|66;Yoru|72;Nayuta|80;Pochita|s:10;Santa Claus|h:enc:10:Un cadeau qui coûte très cher.;Makima|100",
+ hq:"Hinata|0;Kageyama|0;Tanaka|10;Nishinoya|16;Daichi|22;Sugawara|28;Asahi|34;Tsukishima|40;Kuroo|48;Kenma|54;Bokuto|60;Akaashi|66;Atsumu|72;Ushijima|80;Kita|s:10;Tendo|h:mi:5:Il devine tout avant tout le monde.;Oikawa|100",
+ opm:"Genos|0;Mumen Rider|0;King|18;Fubuki|26;Sonic|32;Metal Bat|38;Bang|46;Atomic Samurai|52;Zombieman|58;Child Emperor|64;Tatsumaki|72;Boros|80;Blast|90;Flashy Flash|s:10;Garou|h:surv:30:Un monstre qui refuse de perdre.;Saitama|100"};
  const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
- return Object.entries(T).flatMap(([a,tiers])=>tiers.flatMap(([need,ns])=>ns.split(',').map(n=>({id:a+'_'+slug(n),a,n,need}))))})();
+ return Object.entries(T).flatMap(([a,l])=>l.split(';').map(e=>{const [n,r]=e.split('|'),x={id:a+'_'+slug(n),a,n,need:0};
+  if(r[0]=='s')x.streak=+r.slice(2);else if(r[0]=='h'){const [,k,v,...h]=r.split(':');x.feat={k,n:+v,h:h.join(':')}}else x.need=+r;return x}))})();
 const AVI=Object.fromEntries(AVATARS.map(x=>[x.id,x]));
-const AV_START=AVATARS.filter(x=>!x.need).map(x=>x.id);
+const AV_START=AVATARS.filter(x=>!x.need&&!x.streak&&!x.feat).map(x=>x.id);
 var PROFS=null;
 const strHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const progGet=()=>store.get('anime_progress_v1',{});
-const avOpen=(x,prog)=>!x.need||(prog[x.a]|0)>=x.need;
+/* Exploits (compteurs locaux) : mp_feats_v1 + records déjà stockés par le mode solo et le défi */
+const featGet=()=>store.get('feats_v1',{});
+function featStats(){const f=Object.assign({imp:0,enc:0,bt:0,mi:0,tour:0,pdp:0,chr:0,d1:0,dmiss:0,train:{},perf:{}},featGet()),sp=store.get('solo',{});
+ f.surv=Math.max((sp.surv||{}).x|0,(sp.surv||{}).z|0);f.clm=sp.clm|0;f.boss=(sp.boss&&sp.boss.wins)|0;f.dstreak=(store.get('dstreak',{}).best)|0;return f}
+const avCtx=()=>({prog:progGet(),f:featStats()});
+const avOpen=(x,c)=>{c=c||avCtx();if(x.streak)return (((c.f.train||{})[x.a]||{}).b|0)>=x.streak;if(x.feat){const k=x.feat.k;return ((FEAT_V[k]?FEAT_V[k](c.f,x.a):c.f[k])|0)>=x.feat.n}return !x.need||(c.prog[x.a]|0)>=x.need};
+/* Ce qu'il faut faire pour une tête verrouillée (les défis cachés ne donnent qu'un indice) */
+function avHow(x,c){c=c||avCtx();if(x.streak){const t=(c.f.train||{})[x.a]||{};return `${x.n} — réussis ${x.streak} Entraînements ${animeName(x.a)} d'affilée en Expert (9/10 ou plus). Record : ${t.b|0}`}
+ if(x.feat)return `Défi caché — « ${x.feat.h} »`;return `${x.n} — atteins ${x.need} % sur ${animeName(x.a)}`}
+/* Vérifie les nouveaux déblocages et les annonce */
+function avCheck(){const c=avCtx(),seen=store.get('av_open',null),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);
+ if(seen){const now=open.filter(id=>!seen.includes(id)).map(id=>AVI[id]);if(now.length)setTimeout(()=>{try{stamp(now.length>1?now.length+' têtes débloquées':now[0].n+' débloqué')}catch(e){}},900)}
+ store.set('av_open',open);profSync()}
+function featAdd(k,v){const f=featGet();f[k]=(f[k]|0)+(v||1);store.set('feats_v1',f)}
+function featMax(k,v){const f=featGet();if((v|0)>(f[k]|0)){f[k]=v|0;store.set('feats_v1',f)}}
+/* Appelé à chaque fin de partie (rec) : met à jour les exploits */
+function featGame(game,winner){const g=S.g||{};
+ if(game=='Imposteur'&&winner)featAdd('imp');else if(game=='Enchères')featAdd('enc');else if(game=='Blind test fredonné'&&winner)featAdd('bt');
+ else if(game=='Mot interdit')featAdd('mi');else if(game=='Tournoi')featAdd('tour');else if(game=='Pendu manga'&&winner&&!g.err)featAdd('pdp');
+ else if(game=='Chrono 1 minute')featMax('chr',g.n);
+ else if(/^Solo/.test(game)&&g.solo=='train'&&ANIME[g.k]){const f=featGet(),t=(f.train=f.train||{})[g.k]=f.train[g.k]||{s:0,b:0},hard=['x','z'].includes(dOf(g.d));
+  if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1}store.set('feats_v1',f)}}
 function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice()}}
 function profs(){if(PROFS)return PROFS;let P=store.get('profiles_v1',null);if(!P||!Array.isArray(P.list))P={list:[]};
  P.list=P.list.filter(p=>p&&p.pseudo).map(p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[p.avatarId||p.avatar]?(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:(p.unlocked||[]).filter(id=>AVI[id])}));
  return PROFS=P}
 /* Aligne les profils sur S.players (les noms restent la référence des jeux et des scores) */
-function profSync(){const P=profs(),old=P.list,prog=progGet(),open=AVATARS.filter(x=>avOpen(x,prog)).map(x=>x.id);
+function profSync(){const P=profs(),old=P.list,c=avCtx(),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);
  P.list=S.players.map(n=>old.find(p=>p.pseudo===n)||profNew(n));
  P.list.forEach(p=>{p.unlocked=[...new Set([...p.unlocked,...open])];if(!p.unlocked.includes(p.avatarId))p.avatarId=p.unlocked[0]});
  store.set('profiles_v1',P)}
@@ -1724,13 +1767,12 @@ function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to==
  const st=store.get('stats',{});if(st[from]){st[to]=st[from];delete st[from];store.set('stats',st)}
  try{if(T&&T.players){T.players=T.players.map(x=>x===from?to:x);if(T.pts&&from in T.pts){T.pts[to]=T.pts[from];delete T.pts[from]}store.set('tourney',T)}}catch(e){}
  return true}
-/* Progression : ajoute v % à un animé (plafond quotidien), renvoie les têtes débloquées */
-function progAdd(a,v){if(!ANIME[a]||!v)return [];const prog=progGet(),d=today(),day=store.get('anime_progress_day',{date:'',g:{}});if(day.date!==d){day.date=d;day.g={}}
- const add=Math.max(0,Math.min(v,PROG_DAY_CAP-(day.g[a]||0),100-(prog[a]|0)));if(!add)return [];
- const before=AVATARS.filter(x=>x.a===a&&avOpen(x,prog));prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;
+/* Progression : ajoute v % à un animé (plafond quotidien), renvoie le gain */
+function progAdd(a,v){if(!ANIME[a]||!v)return 0;const prog=progGet(),d=today(),day=store.get('anime_progress_day',{date:'',g:{}});if(day.date!==d){day.date=d;day.g={}}
+ const add=Math.max(0,Math.min(v,PROG_DAY_CAP-(day.g[a]||0),100-(prog[a]|0)));if(!add)return 0;
+ prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;
  store.set('anime_progress_v1',prog);store.set('anime_progress_day',day);
- const now=AVATARS.filter(x=>x.a===a&&avOpen(x,prog)&&!before.includes(x));if(now.length){profSync();setTimeout(()=>{try{stamp(now.length>1?now.length+' têtes débloquées':now[0].n+' débloqué')}catch(e){}},900)}
- return now}
+ return add}
 /* Animés réellement joués dans la partie en cours (lus dans l'état du jeu) */
 function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(c[a]||0)+1};
  const walk=(v,d)=>{if(!v||d>3||typeof v!='object')return;
@@ -1771,7 +1813,7 @@ const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;re
 const avArt=(x,cls)=>{const k=picKey(x.n,x.a),own=PICS[k],m=own?'':picMal(x.n,x.a);return `<span class="${cls}" style="--pc:${PIC_AN[x.a]||'#5b8cff'}">${own?`<img src="${own}" alt="">`:picSvg(x.n,x.a)+(m?`<img class="mal" src="${m}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}</span>`};
 /* av(nom) : la tête choisie dans le profil du joueur, sinon un rond de couleur avec l'initiale */
 const av=n=>{const p=profOf(n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
-function rec(game,winner,detail){try{progGame(game)}catch(e){}const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
+function rec(game,winner,detail){try{progGame(game);featGame(game,winner);avCheck()}catch(e){}const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
 function statsView(){const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]),st=Object.entries(store.get('stats',{})).sort((a,b)=>b[1].pts-a[1].pts),h=store.get('hist',[]);
  const when=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()==n.toDateString();return (same?"Aujourd'hui":d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
  const pod=e.slice(0,3);
@@ -1829,12 +1871,12 @@ const progRows=()=>{const pr=progGet();return `<div class="pbars">${AV_ANIMES.ma
 const profHubSheet=()=>{const L=profs().list;return `<h2 id="sheetT">Joueurs</h2><p class="small" style="margin:0">Touche un joueur pour changer son pseudo ou sa tête.</p>
 <ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b><small>${esc((AVI[p.avatarId]||{}).n||'')}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
 ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Pseudo du joueur</label><input id="pname" maxlength="16" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>`:`<p class="small">${PROF_MAX} profils maximum.</p>`}
-<p class="lab">Progression par animé</p>${progRows()}<p class="small" style="margin-top:6px">+1 % par partie terminée avec l'animé, +2 % par défi du jour réussi, 3 % max par animé et par jour.</p>
+<p class="lab">Progression par animé</p>${progRows()}<p class="small" style="margin-top:6px">Têtes à débloquer avec le pourcentage (+1 % par partie terminée, +2 % par défi du jour réussi, 2 % max par animé et par jour), des séries d'Entraînement en Expert et des défis cachés.</p>
 <div class="row"><button class="pri" data-a="sheetX">OK</button></div>`};
-const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const pr=progGet(),x=AVI[e.av];
+const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(),pr=c.prog,x=AVI[e.av];
  return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p></div></div>
 <label class="lab" for="pePseudo">Pseudo</label><input id="pePseudo" maxlength="16" value="${esc(e.pseudo)}" autocomplete="off" enterkeyhint="done">
-${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0);return `<div class="avsec"><p class="lab"><span>${esc(animeName(a))}</span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></p><div class="avgrid">${AVATARS.filter(y=>y.a==a).map(y=>{const lock=!avOpen(y,pr)&&!p.unlocked.includes(y.id);return `<button class="avc${lock?' locked':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${esc(y.n)}${lock?` : atteins ${y.need} % sur ${esc(animeName(a))}`:''}">${avArt(y,'av av-p')}<span>${esc(y.n)}</span>${lock?`<em>${y.need} %</em>`:''}</button>`}).join('')}</div></div>`}).join('')}
+${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0),L=AVATARS.filter(y=>y.a==a),nOpen=L.filter(y=>avOpen(y,c)||p.unlocked.includes(y.id)).length;return `<details class="avsec" ${a==x.a?'open':''}><summary class="lab"><span>${esc(animeName(a))}<small> ${nOpen}/${L.length}</small></span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></summary><div class="avgrid">${L.map(y=>{const lock=!avOpen(y,c)&&!p.unlocked.includes(y.id),hid=lock&&y.feat;return `<button class="avc${lock?' locked':''}${hid?' hidden':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${hid?'Défi caché':esc(y.n)}${lock&&!hid?' : verrouillé':''}">${avArt(y,'av av-p')}<span>${hid?'???':esc(y.n)}</span>${lock?`<em>${hid?'Caché':y.streak?'Série '+y.streak:y.need+' %'}</em>`:''}</button>`}).join('')}</div></details>`}).join('')}
 <div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'}>Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
 const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small" style="margin:0">Comment on joue</p>${steps(k)}<div class="row"><button class="pri" data-a="sheetX">J'ai compris</button></div>`;
 const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="back" data-ok="1">Quitter</button></div>`;
@@ -2129,7 +2171,7 @@ function dailyView(){const d=dState(),q=dailyQ(),miss=d.g.filter(x=>!x[1]).lengt
  </div></main>${nav()}`}
 function dTry(txt){const d=dState();if(d.done)return;const q=dailyQ(),ok=guessOk(txt,q[1]);d.g.push([txt,ok]);
  if(ok||d.g.length>=6){d.done=true;d.win=ok;const st=store.get('dstreak',{n:0,best:0,last:''});const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
-  st.n=ok?(st.last==yd?st.n+1:1):0;if(ok)st.last=today();st.best=Math.max(st.best||0,st.n);store.set('dstreak',st);if(ok)progAdd(q[0],PROG_WIN);rec('Défi du jour',ok&&S.players[0]?'':'',`${qName(q)} · ${ok?'trouvé en '+d.g.length:'raté'}`);ok?celebrate():sfx.end()}else sfx.bad();
+  st.n=ok?(st.last==yd?st.n+1:1):0;if(ok)st.last=today();st.best=Math.max(st.best||0,st.n);store.set('dstreak',st);if(ok)progAdd(q[0],PROG_WIN);if(ok&&d.g.length==1)featAdd('d1');if(!ok)featAdd('dmiss');rec('Défi du jour',ok&&S.players[0]?'':'',`${qName(q)} · ${ok?'trouvé en '+d.g.length:'raté'}`);ok?celebrate():sfx.end()}else sfx.bad();
  store.set('daily',d)}
 
 /* --- Tournoi --- */
@@ -3352,8 +3394,8 @@ rules(d){if(RULES[d.k])openSheet(rulesSheet(d.k));return 'nodraw'},
 pEdit(){openSheet(playersSheet);return 'nodraw'},
 profHub(){profSync();openSheet(profHubSheet);return 'nodraw'},
 profEdit(d){const p=profs().list[+d.i];if(!p)return 'nodraw';S.pe={i:+d.i,pseudo:p.pseudo,av:p.avatarId,msg:''};openSheet(profEditSheet);$('#sheet').scrollTop=0;return 'nodraw'},
-profAv(d){const e=S.pe,p=profs().list[e.i],y=AVI[d.id],pr=progGet();if(!p||!y)return 'nodraw';
- if(!avOpen(y,pr)&&!p.unlocked.includes(y.id)){e.msg=`${y.n} — atteins ${y.need} % sur ${animeName(y.a)}`;sfx.bad()}else{e.av=y.id;e.msg=''}},
+profAv(d){const e=S.pe,p=profs().list[e.i],y=AVI[d.id];if(!p||!y)return 'nodraw';
+ if(!avOpen(y)&&!p.unlocked.includes(y.id)){e.msg=avHow(y);sfx.bad()}else{e.av=y.id;e.msg=''}},
 profSave(){const e=S.pe,p=profs().list[e.i];if(!p)return;const v=(e.pseudo||'').trim().slice(0,16);
  if(!v){e.msg='Choisis un pseudo.';return}if(v!==p.pseudo&&S.players.includes(v)){e.msg='Ce pseudo est déjà pris.';return}
  if(v!==p.pseudo)renamePlayer(p.pseudo,v);p.avatarId=e.av;save();openSheet(profHubSheet)},
