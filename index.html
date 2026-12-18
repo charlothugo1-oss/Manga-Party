@@ -6,7 +6,7 @@
 <title>Soirée Manga</title>
 <meta name="claude:search" content="Application de jeux de soirée sur les mangas et animés, à jouer en se passant le téléphone. Jeux : Imposteur, Enchères en équipes ou à l'aveugle, Chrono 1 minute, Vrai ou faux, Qui suis-je, défi du jour façon Wordle et mode tournoi, sur quinze animés dont One Piece, Naruto et Dragon Ball Z. Interface sombre façon appli de jeu, avec un bandeau rouge flamboyant et des cartes colorées par jeu.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f1330">
+<meta name="theme-color" content="#0d1129">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,7 +16,13 @@
 <meta name="apple-mobile-web-app-title" content="Soirée Manga">
 <style>
 @font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
-:root{color-scheme:dark;--bg:#0f1330;--s1:#181d42;--s2:#232955;--s3:#2e3566;--ink:#f5f6ff;--muted:#aab0d8;--red:#ff5a5f;--gold:#ffd23f;--orange:#ff9f43;--teal:#2dd4bf;--pink:#ff6fb5;--blue:#5b8cff;--dark:#141433;--ok:#2ec46b;--line:rgba(255,255,255,.09);--r:18px}
+:root{color-scheme:dark;
+/* Couleurs : fond navy, surfaces, texte, accent or mat (boutons primaires) */
+--bg:#0d1129;--s1:#151a3a;--s2:#1c2348;--s3:#262d55;--ink:#f2f3fa;--muted:#9aa3c7;--dark:#12101a;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.14);
+--gold:#e5b820;--gold-h:#eec43a;--red:#ff5a5f;--orange:#ff9f43;--teal:#2dd4bf;--pink:#ff6fb5;--blue:#5b8cff;--ok:#2ec46b;
+--hero:linear-gradient(165deg,#a81f1a 0%,#7a1512 48%,#3d0c10 100%);--daily:linear-gradient(135deg,#e6c25a,#d4a83a);
+/* Rayons, espacements (grille de 8 px), barres */
+--r:16px;--r-lg:20px;--r-xl:24px;--sp:8px;--glass:rgba(13,17,41,.94);--fade:rgba(13,17,41,0)}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -29,7 +35,7 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:48px;border:1px solid var(--line);background:var(--s2);border-radius:14px;padding:10px 18px;font-weight:700;transition:transform .08s,background .15s,opacity .15s}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.pri{background:linear-gradient(180deg,#ffd84f,#ffc21f);border:0;color:var(--dark);box-shadow:0 8px 24px -8px rgba(255,210,63,.6)}
+button.pri{background:var(--gold);border:0;color:var(--dark)}
 button.ink{background:var(--ink);color:var(--dark);border:0}
 button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
 button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
@@ -51,7 +57,7 @@ input,select{min-height:48px;border:1px solid var(--line);border-radius:14px;pad
 .sec{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;margin:8px 0 2px}
 .game{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--s1)),var(--s1) 60%);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .game:hover{border-color:var(--c)}
-.game .ic{width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--c)}
+.game .ic{width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center}
 .game .ic svg{width:40px;height:40px}
 .game b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:20px;display:block;line-height:1.15}
 .game span{color:var(--muted);font-weight:400;font-size:15px;line-height:1.35;display:block;margin-top:2px}
@@ -65,20 +71,20 @@ input,select{min-height:48px;border:1px solid var(--line);border-radius:14px;pad
 
 .x{min-width:48px;padding:0}
 .lab{font-weight:700;font-size:14px;margin:16px 0 8px;color:var(--muted)}
-.card{border-radius:24px;padding:clamp(22px,5vw,36px);text-align:center;background:radial-gradient(120% 120% at 50% 0%,var(--s3),var(--s1));border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.card{border-radius:var(--r-xl);padding:clamp(22px,5vw,36px);text-align:center;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line)}
 .card .big{font-size:clamp(34px,9vw,56px);overflow-wrap:anywhere}
 .tag{display:inline-block;background:color-mix(in srgb,var(--red) 18%,transparent);color:#ff9a9d;font-weight:700;padding:3px 12px;border-radius:99px;font-size:13px;border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
-.timer{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(72px,24vw,128px);line-height:1;text-align:center}
-.timer.low{color:var(--red)}
-.bar{height:10px;background:var(--s2);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
+.timer{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(64px,22vw,112px);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.timer.low{color:#ff6b6f}
+.bar{height:6px;background:var(--s2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .count{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(44px,12vw,72px);text-align:center;line-height:1}
 .plus{width:100%;min-height:110px;font-size:36px;font-family:"Bricolage Grotesque",sans-serif;font-weight:400;border-radius:24px}
 .score{display:grid;gap:6px}
 .score div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-weight:700;background:var(--s2);border-radius:12px}
 .score div:first-child{background:color-mix(in srgb,var(--gold) 18%,var(--s2));color:var(--gold)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(12px,3vw);background:rgba(15,19,48,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(12px,3vw);background:var(--glass);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:17px;text-align:center;flex:1}
 .clue{background:var(--s2);border-radius:14px;padding:14px 16px;margin:10px 0;font-weight:700;font-size:18px;display:flex;gap:12px;align-items:flex-start}
 .clue em{font-style:normal;background:var(--pink);color:var(--dark);border-radius:10px;min-width:34px;height:34px;display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif}
 .vf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -113,9 +119,8 @@ button.bigbid{width:100%;min-height:66px;font-size:20px;font-weight:800}
 @keyframes stampIn{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.95) rotate(-8deg);opacity:1}80%{transform:scale(1) rotate(-8deg)}100%{transform:scale(1) rotate(-8deg);opacity:0}}
 #app.enter .card,.card.pop{animation:pop .3s ease both}
 .fb{animation:rise .25s cubic-bezier(.2,.8,.3,1) both}
-.timer.low{animation:pulse 1s ease-in-out infinite}
 .stamp{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:60}
-.stamp b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(48px,15vw,104px);color:var(--gold);border:7px solid var(--gold);border-radius:18px;padding:6px 26px;background:rgba(15,19,48,.82);animation:stampIn 1.35s cubic-bezier(.2,1.4,.4,1) both}
+.stamp b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(48px,15vw,104px);color:var(--gold);border:7px solid var(--gold);border-radius:18px;padding:6px 26px;background:var(--glass);animation:stampIn 1.35s cubic-bezier(.2,1.4,.4,1) both}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 .av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;color:#fff;font-weight:900;font-size:14px;flex:none;vertical-align:middle}
 .players li .av{width:44px;height:44px;font-size:18px}
@@ -131,21 +136,21 @@ footer{padding:28px max(16px,4vw);color:var(--muted);font-size:14px;text-align:c
 /* --- Finitions pro --- */
 body{font-size:17px}
 .band{padding-block:clamp(16px,3vw,28px)}
-button.pri{box-shadow:none;background:var(--gold)}
-button.pri:hover{background:#ffdc5c}
-.game .ic{box-shadow:none}
+button.pri:hover{background:var(--gold-h)}
 .appbar{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,4vw) 14px;max-width:920px;margin:0 auto}
 .appbar .logo{width:48px;height:48px;flex:none}
 .appbar h1{font-size:24px}
 .appbar p{margin:2px 0 0;color:var(--muted);font-size:15px}
 .appbar>div{flex:1}
 .sec{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:19px;margin:10px 0 -4px;color:var(--ink)}
-.feat{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:20px;border:0;border-radius:22px;background:linear-gradient(135deg,#ffd23f,#ff9f43 85%);color:var(--dark)}
-.feat>div{flex:1;display:grid;gap:4px}
-.feat .kick{font-size:14px;font-weight:700;opacity:.85}
-.feat b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(21px,5vw,26px);line-height:1.15}
-.feat span:not(.kick){font-weight:400;opacity:.9;font-size:15px}
-.feat i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:99px;background:rgba(20,20,51,.12);display:grid;place-items:center;flex:none}
+/* Défi du jour : carte or calme */
+.feat{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border:0;border-radius:var(--r-lg);background:var(--daily);color:#1a1408}
+.feat>div{flex:1;display:grid;gap:2px}
+.feat .kick{font-size:13px;font-weight:700;opacity:.75}
+.feat b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(19px,5vw,22px);line-height:1.15}
+.feat span:not(.kick){font-weight:400;opacity:.85;font-size:14px;line-height:1.35}
+.feat i,.feat .fic{font-style:normal;font-size:20px;width:44px;height:44px;border-radius:99px;border:1.5px solid rgba(26,20,8,.35);display:grid;place-items:center;flex:none}
+.feat .fic svg{width:22px;height:22px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{--c:var(--red);display:grid;gap:6px;align-content:start;text-align:left;padding:16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);min-height:132px}
 .tile:hover{border-color:var(--c)}
@@ -153,19 +158,19 @@ button.pri:hover{background:#ffdc5c}
 .tile .ic svg{width:30px;height:30px}
 .tile b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:17px;line-height:1.2}
 .tile span:not(.ic){color:var(--muted);font-weight:400;font-size:14px;line-height:1.35}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(15,19,48,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--glass);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{display:grid;justify-items:center;gap:2px;background:none;border:0;border-radius:12px;padding:6px 2px;min-height:56px;color:var(--muted);font-weight:700;font-size:12px}
-.tabs button svg{width:24px;height:24px}
+.tabs button svg{width:22px;height:22px}
 .tabs button[aria-current]{color:var(--ink)}
 .tabs button[aria-current] svg{color:var(--gold)}
 body.hasnav #app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-.back{width:48px;min-height:48px;padding:0;display:grid;place-items:center;background:var(--s2);border-radius:14px}
+.back{width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px}
 .back svg{width:22px;height:22px}
 .players li span:not(.av){flex:1;font-weight:700;padding:11px 14px;background:var(--s2);border-radius:14px}
 .players li span.av{flex:none;padding:0;width:44px;height:44px;border-radius:99px}
-.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--dark)}
 .chip[aria-pressed=true]::before{content:'✓';color:var(--dark);font-weight:900}
+.cats .chip[aria-pressed=true]::before{content:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .small{font-size:15px}
 .chip{font-size:15px}
@@ -214,7 +219,7 @@ ol.rank{margin:8px 0;padding-left:1.6em;display:grid;gap:4px}ol.rank li{font-wei
 .pdword{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px;margin:10px 0}.pdword b{min-width:26px;height:40px;border-bottom:3px solid var(--ink);display:grid;place-items:end center;font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:28px;line-height:1}.pdword b.pun{border:0;min-width:10px}.pdword b.miss{color:var(--red)}.pdword i.sp{width:14px}
 .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}.kb button{min-height:46px;padding:0;font-size:18px}.kb button.good{background:var(--ok);color:#fff;opacity:.85}.kb button.bad{background:transparent;opacity:.3}
 .bar i{transition:width .25s linear}
-.cta{position:sticky;bottom:0;z-index:4;margin-top:-4px;padding:14px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(15,19,48,0),var(--bg) 35%)}.cta button{width:100%;min-height:56px;font-size:18px}
+.cta{position:sticky;bottom:0;z-index:4;margin-top:-4px;padding:14px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(var(--fade),var(--bg) 40%)}.cta button{width:100%;min-height:52px;font-size:17px}
 .top .help{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;color:var(--gold)}
 .steps{list-style:none;counter-reset:st;padding:0;margin:12px 0 4px;display:grid;gap:10px}.steps li{counter-increment:st;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;font-weight:700;line-height:1.35}.steps li::before{content:counter(st);width:34px;height:34px;border-radius:10px;background:var(--gold);color:var(--dark);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:18px}
 details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px;font-weight:700;color:var(--muted)}details.how summary::-webkit-details-marker{display:none}details.how summary::after{content:'+';font-size:22px;color:var(--gold)}details.how[open] summary::after{content:'−'}
@@ -222,23 +227,24 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 #sheet{max-width:min(460px,calc(100vw - 24px));width:100%;max-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:22px;background:var(--s1);color:var(--ink);padding:22px;overscroll-behavior:contain}
 #sheet[open]{animation:rise .22s cubic-bezier(.2,.8,.3,1) both}#sheet::backdrop{background:rgba(5,7,26,.7);backdrop-filter:blur(3px)}
 #sheet h2{font-size:24px;margin-bottom:4px}#sheet .row{margin-top:16px}#sheet .row button{flex:1}
-.cd{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(15,19,48,.92);backdrop-filter:blur(6px)}.cd b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(120px,40vw,220px);color:var(--gold);line-height:1;animation:cdIn .7s cubic-bezier(.2,1.3,.4,1) both}.cd p{position:absolute;bottom:18%;margin:0;font-weight:700;color:var(--muted)}
+.cd{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(6px)}.cd b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(120px,40vw,220px);color:var(--gold);line-height:1;animation:cdIn .7s cubic-bezier(.2,1.3,.4,1) both}.cd p{position:absolute;bottom:18%;margin:0;font-weight:700;color:var(--muted)}
 @keyframes cdIn{0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.6}}
 .tp{display:grid;gap:10px;margin-top:12px}.tp>div{border-radius:18px;padding:18px 14px;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(20px,5vw,26px);line-height:1.2}.tp .t{background:var(--teal);color:#06231d}.tp .f{background:#d93a42;color:#fff}.tp b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;color:var(--muted)}
 .opts small{display:block;font-family:"DM Sans",sans-serif;font-size:13px;opacity:.8;margin-top:2px}.opts.dr button{font-size:18px;min-height:64px;line-height:1.15}
-.panel.lead{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
-.hhero{position:relative;overflow:hidden;background:radial-gradient(120% 120% at 90% 0%,#ff6a3d 0%,#e8261b 38%,#7a0f14 78%,#2a0a0e 100%);padding:calc(18px + env(safe-area-inset-top,0px)) 0 20px;border-radius:0 0 28px 28px}
-.hhero::after{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 85% 0%,rgba(255,255,255,.06) 0 4deg,transparent 4deg 12deg);pointer-events:none}
-.hhero .wrap{position:relative;z-index:1;display:grid;gap:16px}.hrow{display:flex;align-items:center;gap:14px}.hrow .logo{width:58px;height:58px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}.hrow h1{font-size:clamp(30px,8vw,40px)}.hrow p{margin:2px 0 0;font-weight:700;opacity:.85;font-size:15px}
-.hplayers{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 14px}.hplayers .avs{display:flex}.hplayers .avs .av{margin-right:-8px;box-shadow:0 0 0 2px #7a0f14}.hplayers>span:nth-child(2){flex:1;display:grid;margin-left:8px}.hplayers small{font-weight:400;opacity:.8;font-size:13px}.hplayers i{font-style:normal;font-size:24px}
-.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw);position:sticky;top:0;z-index:6;background:linear-gradient(var(--bg) 75%,rgba(15,19,48,0));padding-block:10px 14px}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none;white-space:nowrap}
-.gsec{display:grid;gap:6px}.gsec .sec{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:22px}.gsec .sec::before{content:'';width:6px;height:22px;border-radius:9px;background:var(--c)}.gsec>.small{margin:0 0 6px}
+.panel.lead{border-color:var(--gold)}
+/* Hero : rouge mat, centré, sans glow */
+.hhero{position:relative;background:var(--hero);padding:calc(20px + env(safe-area-inset-top,0px)) 0 14px;border-radius:0 0 var(--r-xl) var(--r-xl)}
+.hhero .wrap{display:grid;gap:12px;justify-items:center;text-align:center}.hrow{display:grid;justify-items:center;gap:6px}.hrow .logo{width:56px;height:56px;flex:none}.hrow h1{font-size:clamp(30px,8vw,38px)}.hrow p{margin:0;font-weight:500;opacity:.8;font-size:15px}
+.hplayers{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;padding:12px 4px 2px;color:var(--ink);font-weight:500}.hplayers .avs{display:flex;padding-right:8px}.hplayers .avs .av{width:36px;height:36px;margin-right:-8px;box-shadow:0 0 0 2px #5e1210}.hplayers .hp-t{opacity:.85;font-size:15px}.hplayers .hp-t b{font-weight:700}.hplayers i{font-style:normal;font-size:20px;opacity:.6}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw);position:sticky;top:0;z-index:6;background:linear-gradient(var(--bg) 75%,var(--fade));padding-block:10px 14px}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none;white-space:nowrap}
+/* Sections de jeux */
+.gsec{display:grid;gap:4px}.gsec+.gsec{margin-top:8px;padding-top:20px;border-top:1px solid var(--line)}.gsec .sec{display:flex;align-items:center;gap:10px;margin:0;font-size:21px}.gsec .sec::before{content:'';width:4px;height:20px;border-radius:4px;background:var(--c)}.gsec>.small{margin:0 0 8px;font-size:14px}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:620px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.gcard{--c:var(--red);position:relative;display:grid;gap:6px;align-content:start;text-align:left;padding:16px 14px 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,var(--s1)),var(--s1) 72%);min-height:172px;transition:transform .12s,border-color .15s;overflow:hidden}
-.gcard:hover{border-color:var(--c)}.gcard:active{transform:scale(.97)}
-.gcard .ic{width:52px;height:52px;border-radius:16px;background:var(--c);display:grid;place-items:center;margin-bottom:6px;box-shadow:0 10px 22px -10px var(--c)}.gcard .ic svg{width:32px;height:32px}
-.gcard b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:19px;line-height:1.15}.gcard>span:not(.ic){color:#d6d9f5;font-weight:400;font-size:14px;line-height:1.35}.gcard small{margin-top:auto;padding-top:6px;color:var(--muted);font-size:12.5px;font-weight:700}
-.gcard .new{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:var(--dark);padding:3px 8px;border-radius:99px}
+.gcard{--c:var(--red);position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:4px;align-content:start;text-align:left;padding:14px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,var(--s1)),var(--s1) 70%);min-height:150px;transition:transform .12s,border-color .15s;overflow:hidden}
+.gcard:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}.gcard:active{transform:scale(.97)}
+.gcard .ic{width:44px;height:44px;border-radius:12px;background:var(--c);display:grid;place-items:center;margin-bottom:6px}.gcard .ic svg{width:26px;height:26px}
+.gcard b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:17px;line-height:1.15}.gcard>span:not(.ic){color:var(--muted);font-weight:400;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gcard small{padding-top:8px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.gcard .new{position:absolute;top:12px;right:12px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--s3);color:var(--ink);border:1px solid var(--line2);padding:2px 8px;border-radius:99px}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:11px}}form.row button{flex:none}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{--c:var(--teal);display:grid;justify-items:start;gap:2px;text-align:left;padding:12px 14px;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 28%,var(--s1)),var(--s1) 75%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);min-height:0}
@@ -262,30 +268,31 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 .gp .x{min-height:32px;padding:2px 10px;font-size:13px}
 
 /* --- Accueil : accès rapide, recherche, rejouer --- */
+.tban{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-radius:var(--r);background:var(--s1);border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line));text-align:left;font-weight:500}.tban b{font-weight:700}.tban em{font-style:normal;font-weight:700;color:var(--gold);flex:none}
+/* Raccourcis : En ligne / Contre l'IA / Solo */
 .qmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.qmode{--c:var(--teal);display:grid;justify-items:start;gap:1px;text-align:left;padding:12px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--s1)),var(--s1) 80%);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);min-height:0;transition:transform .12s,border-color .15s}
-.qmode:hover{border-color:var(--c)}.qmode:active{transform:scale(.97)}
-.qmode .ic{width:36px;height:36px;border-radius:11px;background:var(--c);display:grid;place-items:center;margin-bottom:6px}.qmode .ic svg{width:24px;height:24px}
-.qmode b{font-size:15px;line-height:1.2}.qmode small{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.25}
+.qmode{--c:var(--teal);display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;padding:14px 8px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);min-height:96px;transition:transform .12s,border-color .15s}
+.qmode:hover{border-color:var(--line2)}.qmode:active{transform:scale(.97)}
+.qmode .ic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 80%,var(--s1));display:grid;place-items:center;margin-bottom:6px}.qmode .ic svg{width:24px;height:24px}
+.qmode b{font-size:15px;line-height:1.2}.qmode small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.25}
 .rlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw)}.rlist::-webkit-scrollbar{display:none}
 .rchip{--c:var(--red);flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--s1);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);font-size:15px}
 .rchip .ic{width:34px;height:34px;border-radius:99px;background:var(--c);display:grid;place-items:center}.rchip .ic svg{width:22px;height:22px}
-.finder{position:sticky;top:0;z-index:6;margin:0 calc(-1*max(16px,4vw));padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw) 6px;background:linear-gradient(var(--bg) 82%,rgba(15,19,48,0));display:grid;gap:4px}
+.finder{position:sticky;top:0;z-index:6;margin:0 calc(-1*max(16px,4vw));padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw) 6px;background:linear-gradient(var(--bg) 82%,var(--fade));display:grid;gap:4px}
 .finder .cats{position:static;margin:0 calc(-1*max(16px,4vw));padding:4px max(16px,4vw) 8px;background:none}
 .cats .chip em{font-style:normal;font-size:12px;font-weight:800;opacity:.6;margin-left:2px}
 .search{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:0 14px;min-height:50px;color:var(--muted)}
-.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.search:focus-within{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
 .search svg{width:20px;height:20px;flex:none}
 .search input{border:0;background:none;padding:0;min-height:48px;outline:none;color:var(--ink)}
 .search input:focus-visible{outline:none}
 body.searching .gsec>.small,body.searching .recent{display:none}
 .gsec[hidden],.gcard[hidden]{display:none}
-.gcard{min-height:160px}
 @media(max-width:360px){.qmode small{display:none}}
 
 /* --- Écran de réglages d'un jeu --- */
-.ghead{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 34%,var(--s1)),var(--s1) 75%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
-.ghead .ic{width:64px;height:64px;border-radius:18px;background:var(--c);display:grid;place-items:center;box-shadow:0 12px 26px -12px var(--c)}.ghead .ic svg{width:40px;height:40px}
+.ghead{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:var(--r-lg);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,var(--s1)),var(--s1) 80%);border:1px solid color-mix(in srgb,var(--c) 28%,var(--line))}
+.ghead .ic{width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center}.ghead .ic svg{width:40px;height:40px}
 .ghead h2{font-size:24px}.ghead p{margin:4px 0 0;color:#d6d9f5;font-size:15px;line-height:1.35}.ghead small{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--ink);background:rgba(0,0,0,.25);border-radius:99px;padding:3px 10px}
 details.hw{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:4px 16px}
 details.hw summary{min-height:56px;color:var(--ink)}details.hw summary span{display:grid;gap:0}details.hw summary small{font-weight:400;color:var(--muted);font-size:13px}
@@ -1785,15 +1792,16 @@ const GTAGS={imp:'bluff mensonge vote',enc:'équipes argent vente',dr:'équipes 
 const RECENT=store.get('recent',[]);
 const markRecent=k=>{const i=RECENT.indexOf(k);if(i>=0)RECENT.splice(i,1);RECENT.unshift(k);RECENT.length=Math.min(RECENT.length,4);store.set('recent',RECENT)};
 function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done,P=S.players,cat=CATS.some(c=>c[0]==S.cat)?S.cat:'all';
- const G=Object.fromEntries(GAMES.map(([k,t,ds,c])=>[k,{a:'open',g:k,t,ds,c,ic:ICON[k]}]));G.tr={a:'openT',t:tOn?'Reprendre le tournoi':'Tournoi',ds:tOn?`Manche ${T.i+1} sur ${T.plan.length} en cours.`:'Plusieurs jeux à la suite, un seul classement.',c:'var(--blue)',ic:ICON.tr};
+ const G=Object.fromEntries(GAMES.map(([k,t,ds,c])=>[k,{a:'open',g:k,t,ds,c,ic:ICON[k]}]));G.tr={a:'openT',t:'Tournoi',ds:tOn?`Manche ${T.i+1} sur ${T.plan.length} en cours.`:'Plusieurs jeux à la suite, un seul classement.',c:'var(--blue)',ic:ICON.tr};
  const card=k=>{const x=G[k];return `<button class="gcard" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''} data-q="${esc((x.t+' '+x.ds+' '+GMETA[k]+' '+(GTAGS[k]||'')+' '+(CATS.find(c=>c[4].includes(k))||[,''])[1]).toLowerCase())}">${GNEW.includes(k)?'<em class="new">Nouveau</em>':''}<span class="ic">${x.ic}</span><b>${x.t}</b><span>${x.ds}</span><small>${GMETA[k]}</small></button>`};
  const secs=CATS.filter(c=>cat=='all'||cat==c[0]);
  const rec=RECENT.filter(k=>G[k]);
  const qm=(a,v,g,c,ic,t,s)=>`<button class="qmode" style="--c:${c}" data-a="${a}" ${v?`data-v="${v}"`:''} ${g?`data-g="${g}"`:''}><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`;
- return `<header class="hhero"><div class="wrap"><div class="hrow">${LOGO}<div><h1>Soirée Manga</h1><p>${S.animes.length} animé${S.animes.length>1?'s':''} · ${GAMES.length+1} jeux</p></div></div>
-<button class="hplayers" data-a="pEdit"><span class="avs">${P.slice(0,6).map(av).join('')}</span><span><b>${P.length} joueur${P.length>1?'s':''}</b><small>Touche pour modifier</small></span><i aria-hidden="true">›</i></button></div></header>
+ return `<header class="hhero"><div class="wrap"><div class="hrow">${LOGO}<h1>Soirée Manga</h1><p>${S.animes.length} animé${S.animes.length>1?'s':''} · ${GAMES.length+1} jeux</p></div>
+<button class="hplayers" data-a="pEdit" aria-label="Joueurs et profils"><span class="avs">${P.slice(0,5).map(av).join('')}</span><span class="hp-t"><b>${P.length} joueur${P.length>1?'s':''}</b> · Profils</span><i aria-hidden="true">›</i></button></div></header>
 <main class="band"><div class="wrap stack">
-<button class="feat" data-a="openDaily"><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><i aria-hidden="true">${d.done?'✓':'›'}</i></button>
+${tOn?`<button class="tban" data-a="openT"><span><b>Tournoi en cours</b> · Manche ${T.i+1}/${T.plan.length}</span><em>Reprendre</em></button>`:''}
+<button class="feat" data-a="openDaily"><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><i aria-hidden="true">${d.done?'✓':'›'}</i></button>
 <div class="qmodes">${qm('openRoom','','','var(--teal)',ICON.on,'En ligne','Chacun son tél.')}${qm('aiGo','','vf','#8b5cf6',ICON.ai,"Contre l'IA",'Seul, sans réseau')}${qm('go','solo','','var(--pink)',ICON.solo,'Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
 ${rec.length?`<section class="gsec recent" style="--c:var(--gold)"><h2 class="sec">Rejouer</h2><div class="rlist">${rec.map(k=>{const x=G[k];return `<button class="rchip" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}><span class="ic">${x.ic}</span>${x.t}</button>`}).join('')}</div></section>`:''}
 <div class="finder"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="sr">Rechercher un jeu</span><input id="gq" type="search" placeholder="Rechercher un jeu" autocomplete="off" enterkeyhint="search"></label>
