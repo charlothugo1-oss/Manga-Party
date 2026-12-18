@@ -31,6 +31,9 @@ for(const a of Object.keys(D.ANIME)){
   if(best){ok++;out[a][n]=best.c.img.replace('https://s4.anilist.co/file/anilistcdn/character/','');rep.push(`${a}\t${n}\t=> ${best.c.n}\t${best.s.toFixed(0)}`)}else rep.push(`${a}\t${n}\t=> ???`)}
 }
 
+// Dernier recours : images des wikis Fandom (outils/fandom_images.py), adresse complète
+const FD=fs.existsSync(path.join(__dirname,'images-fandom.json'))?JSON.parse(fs.readFileSync(path.join(__dirname,'images-fandom.json'))):{};
+for(const a in FD)for(const [n,u] of Object.entries(FD[a]))if(out[a]&&!out[a][n]){out[a][n]=u;ok++;const i=rep.indexOf(`${a}\t${n}\t=> ???`);if(i>=0)rep[i]=`${a}\t${n}\t=> (Fandom)`}
 fs.writeFileSync(path.join(__dirname,'rapport-images.txt'),rep.join('\n')+'\n');
 console.log(`${ok} / ${tot} persos ont une image`);
 // Met la liste à jour directement dans index.html (entre les marqueurs /*PIC_IMG*/ … /*/PIC_IMG*/)

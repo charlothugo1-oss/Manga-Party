@@ -5,7 +5,7 @@ Les fichiers JSON vont dans dossier_cache (un par saison). Ensuite : node outils
 import json, os, sys, time, urllib.request
 IDS = {'op':[21],'na':[20,1735,34566],'db':[223,813,30694,36946],'ds':[38000,47778,51019,55701],'jjk':[40748,51009,48561],
  'mha':[31964,33486,36456,38408,41587,49918,54789],'snk':[16498,25777,35760,38524,40028,48583,51535],'hxh':[11061],'bl':[269,41467],
- 'dn':[1535],'fma':[5114],'ft':[6702,22043,35972,49785],'csm':[44511],'hq':[20583,28891,32935,38883],'opm':[30276,34134]}
+ 'dn':[1535],'fma':[5114],'ft':[6702,22043,35972,49785],'csm':[44511],'hq':[20583,28891,32935,38883],'opm':[30276,34134],'bo':[34566]}
 Q = 'query($m:Int,$p:Int){Media(idMal:$m,type:ANIME){title{romaji} characters(page:$p,perPage:25,sort:[ROLE,FAVOURITES_DESC]){pageInfo{hasNextPage} edges{role node{id favourites name{full native alternative} image{large}}}}}}'
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 def call(m, p):
