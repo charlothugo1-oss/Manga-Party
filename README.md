@@ -15,7 +15,7 @@ Jeux de soirée sur les mangas et animés (One Piece, Naruto, Dragon Ball Z), à
 - **Draft d'équipe** : chacun choisit ses persos à tour de rôle, puis on vote pour la meilleure équipe.
 - **Tournoi** (aussi en ligne), **mode solo**, **défi du jour** et **jeu en ligne** (chacun sur son téléphone).
 
-**Profils joueurs** : chaque joueur a un pseudo et une tête de perso. Les têtes se débloquent avec la progression par animé (+1 % par partie terminée, +2 % au défi du jour réussi, 3 % max par animé et par jour ; Im, Joy Boy et Rocks à 100 % sur One Piece). Tout reste sur le téléphone.
+**Profils joueurs** : chaque joueur a un pseudo et une tête de perso. Les têtes se débloquent avec la progression par animé (pourcentage : +1 % par partie terminée, +2 % au défi du jour réussi, 2 % max par animé et par jour ; séries d’Entraînement en Expert ; défis cachés ; les persos les plus adorés à 100 %). Tout reste sur le téléphone.
 
 Chaque jeu explique ses règles en 3 étapes (bouton « ? » en haut à droite pendant la partie).
 
