@@ -211,7 +211,8 @@ form.row input{flex:1;width:auto}
 .opts button.right{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}.opts button.wrong{background:#d93a42;border-color:#d93a42;color:#fff;opacity:1}.opts button.dim{opacity:.45}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.stats div{background:var(--s2);border-radius:12px;padding:10px 6px;text-align:center;display:grid}.stats b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:24px}.stats span{font-size:12px;color:var(--muted);line-height:1.2}
 .mast{display:grid;gap:6px;margin-top:10px}.mast button{display:grid;grid-template-columns:minmax(0,9em) 1fr 3.2em;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 12px}.mast .bar{height:8px}.mast small{color:var(--muted);text-align:right}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.badges div{background:var(--s2);border-radius:12px;padding:10px 12px;display:grid;gap:2px;opacity:.5}.badges div.on{opacity:1;background:color-mix(in srgb,var(--gold) 16%,var(--s2))}.badges b{font-size:15px}.badges div.on b{color:var(--gold)}.badges span{font-size:13px;color:var(--muted)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.badges div{background:var(--s2);border-radius:12px;padding:10px 12px;display:grid;gap:2px;opacity:.5}.badges div.on{opacity:1;background:color-mix(in srgb,var(--gold) 16%,var(--s2))}.badges b{font-size:15px}.badges div.on b{color:var(--gold)}.badges span{font-size:13px;color:var(--muted)}.bbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.bbar u{display:block;height:100%;background:var(--gold)}
+.tlist{display:grid;gap:8px;margin:6px 0 14px}.trow{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;background:var(--s2);border-radius:14px;padding:8px 10px}.trow .av{width:48px;height:48px}.trow b{display:block;font-size:15px}.trow span{font-size:13px;color:var(--muted)}.trow.ok b{color:var(--gold)}.trow.lk .av{filter:grayscale(1) brightness(.45)}.trow.hid .av{filter:brightness(0) opacity(.6)}
 .hearts{color:var(--red);letter-spacing:2px;font-size:18px}
 ol.rank{margin:8px 0;padding-left:1.6em;display:grid;gap:4px}ol.rank li{font-weight:700}ol.rank li::marker{color:var(--gold)}
 .rkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
@@ -2080,6 +2081,7 @@ const profHubSheet=()=>{const L=profs().list;return `<h2 id="sheetT">Joueurs</h2
 <ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}${p.id===profActive().id?' <em class="solo">Solo</em>':''}</b>${profBar(p)}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
 ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Pseudo du joueur</label><input id="pname" maxlength="16" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>`:`<p class="small">${PROF_MAX} profils maximum.</p>`}
 ${profs().saved.length?`<p class="lab">Joueurs enregistrés</p><p class="small" style="margin:0">Retirés de la partie, leur progression est gardée.</p><ul class="plist saved">${profs().saved.map(p=>`<li><button data-a="profBack" data-id="${p.id}" ${L.length>=PROF_MAX?'disabled':''}>${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b>${profBar(p)}</span><em class="back-in">Remettre</em></button></li>`).join('')}</ul>`:''}
+<button class="ghost" data-a="tetesGo" style="width:100%">Voir les têtes à débloquer et comment les avoir</button>
 <p class="small" style="margin-top:6px">Chacun a sa progression. Les parties à plusieurs comptent pour tous les joueurs, le solo et le défi du jour pour le joueur « Solo ».</p>
 <div class="row"><button class="pri" data-a="sheetX">OK</button></div>`};
 const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(p),pr=c.prog,x=AVI[e.av],isMe=p.id===profActive().id;
@@ -2183,6 +2185,7 @@ function settings(){return `<header class="appbar">${LOGO}<div><h1>Réglages</h1
 <p class="lab">Animations</p><div class="row"><button class="chip" data-a="rm" data-v="0" aria-pressed="${!S.rm}">Activées</button><button class="chip" data-a="rm" data-v="1" aria-pressed="${!!S.rm}">Réduites</button></div></div>
 <div class="panel"><h3>Questions déjà vues</h3><p class="small">L'appli retient ${seenCount()} question${seenCount()>1?'s':''}, persos et catégories déjà joués pour ne pas te les reproposer tout de suite. Quand tout a été vu, elle recommence.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="clearSeen" ${seenCount()?'':'disabled'}>Tout revoir depuis le début</button></p></div>
 <div class="panel"><h3>Images des persos</h3><p class="small">Vois le portrait de chaque perso, ou mets ta propre photo à la place.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="go" data-v="galerie">Voir les images des persos</button></p></div>
+<div class="panel"><h3>Têtes à débloquer</h3><p class="small">Toutes les têtes de chaque animé et ce qu'il faut faire pour les avoir.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="go" data-v="tetes">Voir les têtes</button></p></div>
 <p class="links"><button class="ghost" data-a="go" data-v="about">À propos de Soirée Manga</button></p>
 </div></main>${nav()}`}
 
@@ -2480,44 +2483,67 @@ function rkResult(rk,ids){const n=rk.chars.length,avg=rk.chars.map((_,c)=>{const
  return {avg,table,close:dist.length>1?dist[0][0]:null,orig:dist.length>2?dist[dist.length-1][0]:null}}
 
 /* ---------- Mode solo ---------- */
-const SP=Object.assign({xp:0,n:0,good:0,combo:0,best:0,games:0,expert:0,days:{last:'',n:0,best:0},daily:null,surv:{},clm:0,ult:0,ultG:0,an:{},badges:{},pm:0,flou:0,ch:0,q20:0,boss:{date:'',won:0,last:'',n:0,best:0,wins:0}},store.get('solo',{}));
+const SP=Object.assign({xp:0,n:0,good:0,combo:0,best:0,games:0,expert:0,days:{last:'',n:0,best:0},daily:null,surv:{},clm:0,ult:0,ultG:0,an:{},badges:{},pm:0,flou:0,ch:0,q20:0,dTot:0,perfN:0,zg:0,boss:{date:'',won:0,last:'',n:0,best:0,wins:0}},store.get('solo',{}));
+/* Nouveaux compteurs : on part de ce qu'on sait déjà */
+SP.dTot=Math.max(SP.dTot|0,SP.days.best|0);if(SP.perfect&&!SP.perfN)SP.perfN=1;
 const spSave=()=>store.set('solo',SP);
 const LVT=[[1,'Débutant'],[3,'Apprenti'],[5,'Fan'],[8,'Otaku'],[12,'Sensei'],[16,'Maître'],[20,'Légende']];
 const spLvl=xp=>Math.floor(Math.sqrt(xp/40))+1,spXpFor=l=>(l-1)*(l-1)*40,spTitle=l=>LVT.filter(x=>l>=x[0]).pop()[1];
 const qTotal=a=>VF.filter(q=>q[0]==a).length+QSJ.filter(q=>q[0]==a).length;
 const mastery=a=>Math.min(100,Math.round(((SP.an[a]||[]).length/Math.max(1,qTotal(a)))*100));
+/* Badges : [id, nom, description, valeur actuelle, objectif]. Un badge gagné le reste. */
+const nAn=()=>Object.keys(ANIME).length,nMast=p=>Object.keys(ANIME).filter(a=>mastery(a)>=p).length;
+const soloAv=()=>{try{return avCount(profActive())}catch(e){return 0}};
+const avFull=()=>{try{const p=profActive(),c=avCtx(p),u=new Set(p.unlocked||[]);return AV_ANIMES.some(a=>AVATARS.filter(x=>x.a==a).every(x=>u.has(x.id)||avOpen(x,c)))?1:0}catch(e){return 0}};
 const BADGES=[
-['first','Premiers pas','Termine ta première partie solo.',()=>SP.games>=1],
-['q100','Centurion','100 bonnes réponses en solo.',()=>SP.good>=100],
-['q500','Encyclopédie','500 bonnes réponses en solo.',()=>SP.good>=500],
-['c10','En feu','10 bonnes réponses d\'affilée.',()=>SP.best>=10],
-['c25','Inarrêtable','25 bonnes réponses d\'affilée.',()=>SP.best>=25],
-['d1','Rendez-vous','Termine ton premier quiz du jour.',()=>SP.days.n>=1],
-['d10','Sans faute','10 sur 10 au quiz du jour.',()=>SP.perfect],
-['s3','Régulier','Quiz du jour 3 jours de suite.',()=>SP.days.best>=3],
-['s7','Une semaine de manga','Quiz du jour 7 jours de suite.',()=>SP.days.best>=7],
-['s30','Otaku du mois','Quiz du jour 30 jours de suite.',()=>SP.days.best>=30],
-['sv15','Survivant','15 bonnes réponses en Survie.',()=>Math.max(0,...Object.values(SP.surv))>=15],
-['svx','Survivant expert','10 bonnes réponses en Survie Expert.',()=>(SP.surv.x||0)>=10],
-['svz','Intouchable','10 bonnes réponses en Survie Impossible.',()=>(SP.surv.z||0)>=10],
-['tr5','Pas dupe','Évite 5 questions pièges en Survie.',()=>(SP.trap||0)>=5],
-['bo1','Chasseur de boss','Bats un Boss du jour.',()=>(SP.boss.wins||0)>=1],
-['bo7','Fléau des méchants','Bats le Boss du jour 7 jours de suite.',()=>(SP.boss.best||0)>=7],
-['pm10','Œil de recruteur','10 bonnes réponses en Plus ou moins.',()=>(SP.pm||0)>=10],
-['fl300','Œil de lynx','300 points au Perso flou.',()=>(SP.flou||0)>=300],
-['ch15','Mémoire d\'éléphant','Une chaîne de 15 noms.',()=>(SP.ch||0)>=15],
-['q20','Détective','Trouve le perso mystère en 6 questions ou moins.',()=>(SP.q20||0)>=7],
-['cl20','Éclair','20 bonnes réponses en Contre-la-montre.',()=>SP.clm>=20],
-['ex50','Vrai fan','50 bonnes réponses en Expert.',()=>SP.expert>=50],
-['m50','Spécialiste','Maîtrise un animé à 50 %.',()=>Object.keys(ANIME).some(a=>mastery(a)>=50)],
-['m100','Incollable','Maîtrise un animé à 100 %.',()=>Object.keys(ANIME).some(a=>mastery(a)>=100)],
-['all','Touche-à-tout','Bonne réponse sur chacun des animés.',()=>Object.keys(ANIME).every(a=>(SP.an[a]||[]).length)],
-['l10','Niveau 10','Atteins le niveau 10.',()=>spLvl(SP.xp)>=10],
-['u1','Tête brûlée','Termine un Défi ultime.',()=>SP.ultG>=1],
-['u5','Érudit','5 sur 10 au Défi ultime.',()=>SP.ult>=5],
-['u8','Légende vivante','8 sur 10 au Défi ultime.',()=>SP.ult>=8],
-['u10','Dieu des mangas','10 sur 10 au Défi ultime. Presque impossible.',()=>SP.ult>=10]];
-function spBadges(){const nw=[];for(const [id,n,,ok] of BADGES)if(!SP.badges[id]&&ok()){SP.badges[id]=today();nw.push(n)}return nw}
+['first','Premiers pas','Termine 10 parties solo.',()=>SP.games,10],
+['g100','Marathonien','Termine 100 parties solo.',()=>SP.games,100],
+['g500','Insatiable','Termine 500 parties solo.',()=>SP.games,500],
+['q100','Centurion','300 bonnes réponses en solo.',()=>SP.good,300],
+['q500','Encyclopédie','2 000 bonnes réponses en solo.',()=>SP.good,2000],
+['q5k','Bibliothèque vivante','5 000 bonnes réponses en solo.',()=>SP.good,5000],
+['c10','En feu','15 bonnes réponses d\'affilée.',()=>SP.best,15],
+['c25','Inarrêtable','40 bonnes réponses d\'affilée.',()=>SP.best,40],
+['c75','Machine','75 bonnes réponses d\'affilée.',()=>SP.best,75],
+['d1','Rendez-vous','Termine 10 quiz du jour.',()=>SP.dTot|0,10],
+['d100','Habitué','Termine 100 quiz du jour.',()=>SP.dTot|0,100],
+['d10','Sans faute','Fais 10 sur 10 au quiz du jour 5 fois.',()=>SP.perfN|0,5],
+['d10b','Perfectionniste','Fais 10 sur 10 au quiz du jour 25 fois.',()=>SP.perfN|0,25],
+['s3','Régulier','Quiz du jour 7 jours de suite.',()=>SP.days.best,7],
+['s7','Deux semaines de manga','Quiz du jour 14 jours de suite.',()=>SP.days.best,14],
+['s30','Otaku de la saison','Quiz du jour 60 jours de suite.',()=>SP.days.best,60],
+['s100','Cent jours','Quiz du jour 100 jours de suite.',()=>SP.days.best,100],
+['s365','Une année de manga','Quiz du jour 365 jours de suite.',()=>SP.days.best,365],
+['sv15','Survivant','30 bonnes réponses en Survie.',()=>Math.max(0,...Object.values(SP.surv)),30],
+['svx','Survivant expert','25 bonnes réponses en Survie Expert.',()=>SP.surv.x||0,25],
+['svz','Intouchable','20 bonnes réponses en Survie Impossible.',()=>SP.surv.z||0,20],
+['tr5','Pas dupe','Évite 25 questions pièges en Survie.',()=>SP.trap||0,25],
+['bo1','Chasseur de boss','Bats 10 Boss du jour.',()=>SP.boss.wins||0,10],
+['bo50','Exterminateur','Bats 60 Boss du jour.',()=>SP.boss.wins||0,60],
+['bo7','Fléau des méchants','Bats le Boss du jour 14 jours de suite.',()=>SP.boss.best||0,14],
+['pm10','Œil de recruteur','25 bonnes réponses en Plus ou moins.',()=>SP.pm||0,25],
+['fl300','Œil de lynx','700 points au Perso flou.',()=>SP.flou||0,700],
+['ch15','Mémoire d\'éléphant','Une chaîne de 30 noms.',()=>SP.ch||0,30],
+['q20','Détective','Trouve le perso mystère en 4 questions ou moins.',()=>Math.max(0,(SP.q20||0)-(Q20_MAX-4)),1],
+['cl20','Éclair','35 bonnes réponses en Contre-la-montre.',()=>SP.clm,35],
+['ex50','Vrai fan','300 bonnes réponses en Expert ou Impossible.',()=>SP.expert,300],
+['z150','Cerveau de sensei','150 bonnes réponses en Impossible.',()=>SP.zg|0,150],
+['m50','Spécialiste','Maîtrise un animé à 75 %.',()=>Math.max(0,...Object.keys(ANIME).map(mastery)),75],
+['m100','Incollable','Maîtrise un animé à 100 %.',()=>nMast(100),1],
+['m3','Triple couronne','Maîtrise 3 animés à 100 %.',()=>nMast(100),3],
+['all','Touche-à-tout','25 questions différentes réussies sur chacun des animés.',()=>Object.keys(ANIME).filter(a=>(SP.an[a]||[]).length>=25).length,nAn()],
+['l10','Niveau 15','Atteins le niveau 15 en solo.',()=>spLvl(SP.xp),15],
+['l25','Niveau 25','Atteins le niveau 25 en solo.',()=>spLvl(SP.xp),25],
+['l40','Niveau 40','Atteins le niveau 40 en solo.',()=>spLvl(SP.xp),40],
+['av40','Collectionneur','Débloque 40 têtes avec le joueur Solo.',soloAv,40],
+['av120','Grand collectionneur','Débloque 120 têtes avec le joueur Solo.',soloAv,120],
+['avan','Fan absolu','Débloque toutes les têtes d\'un animé avec le joueur Solo.',avFull,1],
+['u1','Tête brûlée','Termine 10 Défis ultimes.',()=>SP.ultG||0,10],
+['u5','Érudit','6 sur 10 au Défi ultime.',()=>SP.ult||0,6],
+['u8','Légende vivante','9 sur 10 au Défi ultime.',()=>SP.ult||0,9],
+['u10','Dieu des mangas','10 sur 10 au Défi ultime. Presque impossible.',()=>SP.ult||0,10]];
+const bdgVal=b=>{try{return Math.max(0,+b[3]()||0)}catch(e){return 0}};
+function spBadges(){const nw=[];for(const b of BADGES)if(!SP.badges[b[0]]&&bdgVal(b)>=b[4]){SP.badges[b[0]]=today();nw.push(b[1])}return nw}
 const INTRUS_SKIP=["Les fusions","Les transformations"];
 function soloQ(an,d,rand){rand=rand||Math.random;const pick=a=>a[Math.floor(rand()*a.length)];d=dOf(d);
  for(let tries=0;tries<40;tries++){const a=pick(an),t=rand();
@@ -2547,7 +2573,8 @@ function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&
  <div class="panel"><h3>Défi ultime</h3><p class="small">${SM_MODES.ult.d} Record : <b>${SP.ult||0}/10</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="ult">Tenter le Défi ultime</button></p></div>
  <div class="panel"><h3>Contre-la-montre</h3><p class="small">${SM_MODES.clm.d} Record : <b>${SP.clm}</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="clm">Lancer les 60 secondes</button></p></div>
  <div class="panel"><h3>Entraînement et maîtrise</h3><p class="small">${SM_MODES.train.d} La maîtrise compte les questions différentes que tu as réussies.</p><div class="mast">${Object.keys(ANIME).map(a=>`<button data-a="soloGo" data-v="train" data-k="${a}"><span>${ANIME[a].name}</span><span class="bar"><i style="width:${mastery(a)}%"></i></span><small>${mastery(a)} %</small></button>`).join('')}</div></div>
- <div class="panel"><h3>Badges</h3><div class="badges">${BADGES.map(([id,n,dsc])=>`<div class="${SP.badges[id]?'on':''}"><b>${SP.badges[id]?'★':'☆'} ${n}</b><span>${dsc}</span></div>`).join('')}</div></div>
+ <div class="panel"><h3>Badges</h3><p class="small" style="margin:0">Un badge gagné le reste, même si l'objectif change.</p><div class="badges">${BADGES.map(b=>{const [id,n,dsc,,goal]=b,on=SP.badges[id],v=Math.min(goal,bdgVal(b));return `<div class="${on?'on':''}"><b>${on?'★':'☆'} ${n}</b><span>${dsc}</span>${on?'':goal>1?`<i class="bbar" aria-label="${v} sur ${goal}"><u style="width:${Math.round(100*v/goal)}%"></u></i><span>${v} / ${goal}</span>`:''}</div>`}).join('')}</div></div>
+ <button class="ghost" data-a="go" data-v="tetes">Voir les têtes à débloquer</button>
  </div></main>${nav()}`}
 const SURV_LIVES=1;
 /* Questions pièges du mode Survie : noms qui se ressemblent, « Aucune de ces réponses », question à l'envers */
@@ -2581,7 +2608,7 @@ function soloJoker(){const g=S.g,q=g.q;if(!g.joker||g.ans!=null||q.opts.length<3
 function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over||q.k=='flou'&&!q.ready)return;g.ans=i;const ok=i==q.ans;
  if(q.k=='flou'){stopT();const p=ok?flouPts(q):0;g.pts+=p;q.ex='C\'était '+q.opts[q.ans]+'.'+(ok?' +'+p+' points.':'')}(g.res=g.res||[]).push(ok);g.log.push(q.id);if(!ok)g.miss.push({a:q.a,t:q.txt,c:q.clues||null,r:q.opts[q.ans],y:q.opts[i]});markSeen('solo',[q.id]);SP.n++;
  if(ok&&q.trap)SP.trap=(SP.trap||0)+1;
- if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
+ if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(dOf(g.d)=='z')SP.zg++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
  else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm')g.end-=3000}
  if(ok&&g.solo=='boss'){g.hp--;if(g.hp>0)stamp(['Touché !','Coup critique !','Ça fait mal !','Il vacille !'][BOSS_HP-1-g.hp]||'Touché !')}
  spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
@@ -2589,7 +2616,7 @@ const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train
 function soloAfter(){const g=S.g;g.i++;g.ans=null;if(soloFin(g,g.i))return soloEnd();g.q=soloNext();if(g.q&&g.q.k=='flou'&&g.q.ready)flouTick()}
 function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
  if(g.solo=='daily'){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
-  if(SP.days.last!=today()){SP.days.n=SP.days.last==yd?SP.days.n+1:1;SP.days.last=today();SP.days.best=Math.max(SP.days.best,SP.days.n)}SP.daily={date:today(),score:g.score,done:true};if(g.score>=10)SP.perfect=1}
+  if(SP.days.last!=today()){SP.days.n=SP.days.last==yd?SP.days.n+1:1;SP.days.last=today();SP.days.best=Math.max(SP.days.best,SP.days.n);SP.dTot++;if(g.score>=10){SP.perfect=1;SP.perfN++}}SP.daily={date:today(),score:g.score,done:true}}
  if(g.solo=='surv'){g.rec=g.score>(SP.surv[g.k]||0);SP.surv[g.k]=Math.max(SP.surv[g.k]||0,g.score)}
  if(g.solo=='clm'){g.rec=g.score>SP.clm;SP.clm=Math.max(SP.clm,g.score)}
  if(g.solo=='pm'){const r=SP.pmr=SP.pmr||{};g.rec=g.score>(r[g.k]||0);r[g.k]=Math.max(r[g.k]||0,g.score);SP.pm=Math.max(SP.pm||0,g.score)}
@@ -3583,7 +3610,7 @@ function navTrack(from,to){if(!from||from==to)return;
  if(to=='home'){NS=[];return}
  const i=NS.lastIndexOf(to);if(i>=0){NS.length=i;return}
  if(TABS.includes(to)){NS=['home'];return}
- if(from=='home'||TABS.includes(from)||/Setup$/.test(from)||['about','galerie','roomMenu','bMenu'].includes(from))NS.push(from)}
+ if(from=='home'||TABS.includes(from)||/Setup$/.test(from)||['about','galerie','tetes','roomMenu','bMenu'].includes(from))NS.push(from)}
 function backTarget(){const sc=S.screen;
  if(T&&T.screen=='game'&&!T_SCR.includes(sc))return 'tIntro';
  if(sc=='room'&&!O.ai)return 'roomMenu';
@@ -3673,6 +3700,8 @@ delP(d){S.players.splice(+d.i,1);save()},
 resetScores(){S.scores={};store.set('soiree',{})},
 openStats(){S.screen='statsView'},
 go(d){stopT();bClose();oClose();S.screen=d.v},
+tetesP(d){S.tp=d.v},
+tetesGo(){closeSheet();S.screen='tetes'},
 animeAll(){S.animes=Object.keys(ANIME);save()},
 newNight(){S.scores={};store.set('soiree',{})},
 clearHist(){store.set('hist',[])},
@@ -3863,6 +3892,23 @@ function galerie(){const g=S.gal=S.gal||{a:S.animes[0]||'op',q:''},a=ANIME[g.a]?
 <p class="small">${list.length} perso${list.length>1?'s':''} · ${ANIME[a].name}</p>
 <div class="galgrid">${list.map(n=>{const k=picKey(n,a);return `<div class="gp"><label>${pic(n,a,'md')}<input type="file" accept="image/*" class="galFile" data-k="${esc(k)}" hidden><span>${esc(n)}</span></label>${PICS[k]?`<button class="ghost x" data-a="galDel" data-k="${esc(k)}" aria-label="Retirer la photo de ${esc(n)}">Retirer</button>`:''}</div>`}).join('')||'<p class="small">Aucun perso trouvé.</p>'}</div></div></main>`}
 VIEWS.galerie=galerie;
+/* Têtes à débloquer : ce qu'il faut faire pour chaque tête (les défis secrets ne donnent qu'un indice) */
+function avReq(x,c){const an=animeName(x.a);
+ if(x.streak){const t=(c.f.train||{})[x.a]||{};return [`Réussis ${x.streak} Entraînements ${an} d'affilée en Expert ou Impossible (9/10 ou plus).`,`Record : ${Math.min(t.b|0,x.streak)} / ${x.streak}`]}
+ if(x.feat&&x.feat.vis){const k=x.feat.k,v=(FEAT_V[k]?FEAT_V[k](c.f,x.a):c.f[k])|0;return [MISSION[k](x.feat.n,x.a)+'.',`${Math.min(v,x.feat.n)} / ${x.feat.n}`]}
+ if(x.feat)return ['Défi secret : « '+x.feat.h+' »',''];
+ if(!x.need)return ['Disponible dès le départ.',''];
+ return [`Atteins ${x.need} % de progression sur ${an}.`,`${Math.min(100,c.prog[x.a]|0)} / ${x.need} %`]}
+function tetes(){const P=profs(),L=P.list,p=L.find(q=>q.id===S.tp)||profActive(),c=avCtx(p),u=new Set(p.unlocked||[]),tot=avCount(p);
+ return `${top('Têtes à débloquer')}<main class="band"><div class="wrap stack">
+<div class="panel"><p class="small" style="margin-top:0">Chaque joueur débloque ses propres têtes. La progression d'un animé monte de 1 % par partie terminée avec cet animé et de 2 % quand son défi du jour est réussi, 2 % au plus par jour. Les défis secrets ne disent pas tout : à toi de deviner.</p>
+${L.length>1?`<div class="row">${L.map(q=>`<button class="chip" data-a="tetesP" data-v="${q.id}" aria-pressed="${q.id===p.id}">${esc(q.pseudo)}</button>`).join('')}</div>`:''}
+<p style="margin-bottom:0"><b>${esc(p.pseudo)}</b> : ${tot} tête${tot>1?'s':''} sur ${AVATARS.length}</p></div>
+${AV_ANIMES.map((a,ai)=>{const A=AVATARS.filter(x=>x.a==a),n=A.filter(x=>u.has(x.id)||avOpen(x,c)).length,v=Math.min(100,c.prog[a]|0);
+ return `<details class="avsec" ${ai==0?'open':''}><summary class="lab"><span>${esc(animeName(a))}<small> ${n}/${A.length}</small></span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></summary><div class="tlist">${A.map(x=>{const ok=u.has(x.id)||avOpen(x,c),hid=!ok&&x.feat&&!x.feat.vis,[t,pr]=avReq(x,c);
+  return `<div class="trow ${ok?'ok':hid?'hid lk':'lk'}">${avArt(x,'av av-p')}<div><b>${ok?'✓ ':''}${hid?'???':esc(x.n)}</b><span>${ok?'Débloquée':esc(t)+(pr?' · '+esc(pr):'')}</span></div></div>`}).join('')}</div></details>`}).join('')}
+</div></main>`}
+VIEWS.tetes=tetes;
 Object.assign(A,{galDel(d){picDel(d.k)}});
 document.addEventListener('change',e=>{const f=e.target;if(f.id=='galAn'){S.gal.a=f.value;S.gal.q='';draw();return}if(!f.classList||!f.classList.contains('galFile')||!f.files||!f.files[0])return;picSave(f.dataset.k,f.files[0]).then(()=>draw(),()=>{})});
 document.addEventListener('input',e=>{if(e.target.id=='galQ'){S.gal.q=e.target.value;draw()}});
