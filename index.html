@@ -305,24 +305,24 @@ details.hw[open]{padding-bottom:14px}details.hw .steps{margin-top:4px}
 .where button:not([aria-pressed]):hover{color:var(--ink);background:var(--s2)}
 @media(max-width:370px){.where button svg{display:none}}
 body.setup .wrap.stack{gap:12px}
-body.setup .panel:not(.who){padding:6px 16px 16px}
-body.setup .panel:not(.who)>h3{margin-top:12px}
-body.setup .panel .lab{color:var(--ink);font-size:15px;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
-body.setup .panel .lab:first-child,body.setup .panel>h3+.small+.lab{border-top:0;padding-top:4px;margin-top:10px}
-body.setup .panel .small{font-size:13.5px;margin:8px 0 0;line-height:1.4}
+:is(body.setup .panel,.panel.opt):not(.who){padding:6px 16px 16px}
+:is(body.setup .panel,.panel.opt):not(.who)>h3{margin-top:12px}
+:is(body.setup .panel,.panel.opt) .lab{color:var(--ink);font-size:15px;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+:is(body.setup .panel,.panel.opt) .lab:first-child,:is(body.setup .panel,.panel.opt)>h3+.small+.lab,.panel.opt>h3+.lab{border-top:0;padding-top:4px;margin-top:10px}
+:is(body.setup .panel,.panel.opt) .small{font-size:13.5px;margin:8px 0 0;line-height:1.4}
 /* Choix courts : contrôle segmenté pleine largeur */
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5))){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip{justify-content:center;border:0;background:none;border-radius:10px;min-height:44px;padding:6px 8px;color:var(--muted);text-align:center;line-height:1.15}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]{background:var(--gold);color:var(--dark)}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]::before{content:none}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-f[aria-pressed=true]{background:var(--teal)}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-x[aria-pressed=true]{background:var(--red);color:#fff}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-z[aria-pressed=true]{background:#111;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
-body.setup .panel .row:has(>.chip):not(:has(>:nth-child(5)))>.chip:disabled{opacity:.3}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5))){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip{justify-content:center;border:0;background:none;border-radius:10px;min-height:44px;padding:6px 8px;color:var(--muted);text-align:center;line-height:1.15}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]{background:var(--gold);color:var(--dark)}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip[aria-pressed=true]::before{content:none}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-f[aria-pressed=true]{background:var(--teal)}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-x[aria-pressed=true]{background:var(--red);color:#fff}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip.lv-z[aria-pressed=true]{background:#111;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip):not(:has(>:nth-child(5)))>.chip:disabled{opacity:.3}
 /* Longues listes (animés) : bande qui défile */
-body.setup .panel .row:has(>.chip:nth-child(6)){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-body.setup .panel .row:has(>.chip:nth-child(6))::-webkit-scrollbar{display:none}
-body.setup .panel .row:has(>.chip:nth-child(6))>.chip{flex:none;white-space:nowrap;scroll-snap-align:start}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip:nth-child(6)){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip:nth-child(6))::-webkit-scrollbar{display:none}
+:is(body.setup .panel,.panel.opt) .row:has(>.chip:nth-child(6))>.chip{flex:none;white-space:nowrap;scroll-snap-align:start}
 body.setup .cta{margin-top:0}
 body.setup .panel.who{padding:8px 8px 8px 16px}
 /* --- Profils joueurs et têtes --- */
@@ -2866,7 +2866,7 @@ function room(){const t=top(O.ai?"Contre l'IA":'Salon en ligne'),v=O.v;
   ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
   ${v.game=='qsj'||v.game=='tour'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div><p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`:''}
   ${lobbyX(v)}`;
-  const sets=setHtml.replace(/\s/g,'')?`<div class="panel">${step(2,'Réglages')}${setHtml}</div>`:'';
+  const sets=setHtml.replace(/\s/g,'')?`<div class="panel opt">${step(2,'Réglages')}${setHtml}</div>`:'';
   const go=`<button class="pri" data-a="oA" data-x="start" ${v.nOn>=mn?'':'disabled'}>${v.nOn>=mn?'Lancer : '+OG[v.game]:v.ai?`Ajoute des IA (${mn} joueurs minimum)`:`En attente de joueurs (${mn} minimum)…`}</button>`;
   body=H?(v.ai?head+games+sets+players()+go:head+players()+games+sets+go):head+`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>${v.game=='qsj'?` (${v.opt.an&&ANIME[v.opt.an]?animeName(v.opt.an):'tous les animés'})`:''}. Ça va commencer…</p></div>`+players()}
  if(v.imp&&v.phase.startsWith('imp')){const m=v.imp;
@@ -3534,12 +3534,14 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.repla
  for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 function patch(el,html){const t=document.createElement(el.nodeName=='DIALOG'?'div':el.nodeName);t.innerHTML=html;const bc=[...t.childNodes],ac=[...el.childNodes];
  bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else el.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
+/* Enchères : chaque nouveau perso remet l'écran en haut, sur le perso */
+function persoKey(){if(S.screen=='encPlay')return 'l'+S.g.i;const v=S.screen=='room'&&O.v;if(v&&v.enc&&/^enc[^VR]/.test(v.phase))return 'o'+v.enc.i;const b=S.screen=='blind'&&B.view;if(b&&(b.phase=='bid'||b.phase=='reveal'))return 'b'+b.round;return ''}
 function draw(){const same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];
 if(same){app.classList.remove('enter');patch(app,VIEWS[S.screen]());app.querySelectorAll('.card').forEach((c,i)=>{const b=c.querySelector('.big');if(b&&b.textContent!==old[i]&&!RM){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}})}
 else{navTrack(draw.last,S.screen);app.classList.add('enter');app.innerHTML=VIEWS[S.screen]()}
 if(sheetFn&&$('#sheet').open){patch($('#sheet'),sheetFn())}
 if(S.screen!='home'&&!(history.state&&history.state.mp))try{history.pushState({mp:1},'')}catch(e){}
-wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));if(!same){window.scrollTo(0,0);document.querySelectorAll('body.setup .panel .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
+wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));const pk=persoKey();if(!same||pk&&pk!==draw.pk)window.scrollTo(0,0);draw.pk=pk;if(!same){document.querySelectorAll(':is(body.setup .panel,.panel.opt) .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
 if(S.screen=='home'&&$('#gq')?.value)gFilter();
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
