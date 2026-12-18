@@ -1692,12 +1692,12 @@ let tick=null,actx=null;
 const PROF_MAX=8,PROG_DAY_CAP=3,PROG_GAME=1,PROG_WIN=2;
 const AV_ANIMES=['op','na','db','ds','jjk','mha'];
 const AVATARS=(()=>{const T={
- op:[[0,'Luffy,Zoro,Nami,Sanji,Usopp,Chopper,Robin'],[15,'Franky,Brook,Jinbe'],[25,'Ace,Sabo,Koby'],[30,'Trafalgar Law,Boa Hancock'],[40,'Shanks,Marco,Doflamingo'],[50,'Mihawk,Akainu,Yamato'],[60,'Katakuri,Kizaru'],[70,'Kaido,Big Mom'],[75,'Barbe Noire,Garp'],[85,'Barbe Blanche,Dragon,Gol D. Roger'],[100,'Im,Joy Boy,Rocks D. Xebec']],
- na:[[0,'Naruto,Sasuke,Sakura,Kakashi'],[15,'Rock Lee,Hinata,Shikamaru'],[25,'Gaara,Itachi,Jiraiya'],[40,'Minato,Orochimaru,Killer Bee'],[50,'Pain,Obito'],[65,'Kurama,Tsunade'],[75,'Hashirama,Tobirama'],[85,'Madara'],[100,'Kaguya,Hagoromo']],
- db:[[0,'Goku,Vegeta,Gohan,Piccolo'],[15,'Krilin,Trunks,Goten'],[25,'Freezer,Bardock'],[40,'Cell,C-17'],[50,'Boo,Broly'],[60,'Goku Black,Hit'],[75,'Beerus,Jiren'],[90,'Whis'],[100,'Zeno,Grand Prêtre']],
- ds:[[0,'Tanjiro,Nezuko,Zenitsu,Inosuke'],[20,'Giyu,Shinobu'],[35,'Rengoku,Tengen'],[50,'Akaza,Doma'],[65,'Gyomei'],[75,'Kokushibo'],[90,'Yoriichi'],[100,'Muzan']],
- jjk:[[0,'Yuji,Megumi,Nobara'],[20,'Gojo,Maki,Todo'],[40,'Nanami,Yuta'],[55,'Toji,Mahito'],[70,'Geto'],[85,'Kenjaku'],[100,'Sukuna']],
- mha:[[0,'Deku,Bakugo,Todoroki,Uraraka'],[20,'Iida,Kirishima'],[35,'All Might,Aizawa'],[50,'Hawks,Endeavor'],[65,'Dabi,Toga'],[80,'Shigaraki'],[100,'All For One']]};
+ op:[[0,'Luffy,Zoro,Nami,Sanji,Usopp,Chopper,Robin'],[15,'Franky,Brook,Jinbe'],[25,'Sabo,Koby,Boa Hancock'],[35,'Ace,Trafalgar Law'],[45,'Marco,Doflamingo,Crocodile'],[55,'Mihawk,Akainu,Yamato'],[65,'Katakuri,Kizaru,Garp'],[75,'Kaido,Big Mom,Dragon'],[85,'Barbe Noire'],[100,'Im,Joy Boy,Rocks D. Xebec,Gol D. Roger,Shanks,Barbe Blanche']],
+ na:[[0,'Naruto,Sasuke,Sakura,Kakashi'],[15,'Rock Lee,Hinata,Shikamaru'],[25,'Gaara,Jiraiya,Tsunade'],[40,'Orochimaru,Killer Bee,Kurama'],[55,'Pain,Obito'],[65,'Minato,Tobirama'],[80,'Hashirama'],[100,'Madara,Kaguya,Hagoromo,Itachi']],
+ db:[[0,'Goku,Vegeta,Gohan,Piccolo'],[15,'Krilin,Trunks,Goten'],[25,'Freezer,Bardock'],[40,'Cell,C-17'],[55,'Boo,Hit'],[70,'Goku Black,Jiren'],[85,'Broly'],[100,'Beerus,Whis,Zeno,Grand Prêtre']],
+ ds:[[0,'Tanjiro,Nezuko,Zenitsu,Inosuke'],[20,'Giyu,Shinobu'],[35,'Tengen,Mitsuri'],[50,'Akaza,Doma'],[65,'Rengoku,Gyomei'],[100,'Muzan,Yoriichi,Kokushibo']],
+ jjk:[[0,'Yuji,Megumi,Nobara'],[20,'Maki,Todo,Panda'],[40,'Nanami,Yuta'],[55,'Toji,Mahito'],[70,'Geto'],[85,'Kenjaku'],[100,'Gojo,Sukuna']],
+ mha:[[0,'Deku,Bakugo,Todoroki,Uraraka'],[20,'Iida,Kirishima'],[35,'Aizawa,Hawks'],[50,'Endeavor,Toga'],[65,'Dabi'],[80,'Shigaraki'],[100,'All Might,All For One']]};
  const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
  return Object.entries(T).flatMap(([a,tiers])=>tiers.flatMap(([need,ns])=>ns.split(',').map(n=>({id:a+'_'+slug(n),a,n,need}))))})();
 const AVI=Object.fromEntries(AVATARS.map(x=>[x.id,x]));
