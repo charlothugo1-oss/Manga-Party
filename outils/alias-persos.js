@@ -38,7 +38,12 @@ module.exports={
   "Rocks D. Xebec": "Xebec Rocks",
   "Jaguar D. Saul": "Saul Jaguar",
   "Kozuki Hiyori": "Hiyori Kouzuki",
-  "Denjiro": "Denjirou"
+  "Denjiro": "Denjirou",
+  "Corazon": "Rosinante Donquixote",
+  "Gild Tesoro": "Gild Tesoro",
+  "Douglas Bullet": "Douglas Bullet",
+  "Baby 5": "Baby 5",
+  "Sora": "Sora Vinsmoke"
  },
  "na": {
   "Gaï": "Might Guy",
@@ -63,7 +68,8 @@ module.exports={
   "Kaguya": "Kaguya Ootsutsuki",
   "Fu": "Fuu",
   "Zetsu Noir": "Black Zetsu",
-  "Isshiki": "Isshiki Ootsutsuki"
+  "Isshiki": "Isshiki Ootsutsuki",
+  "Rin": "Rin Nohara"
  },
  "db": {
   "Goku": "Son Gokuu",
@@ -114,7 +120,12 @@ module.exports={
   "Baby": "Baby Vegeta",
   "Super C-17": "Super Android 17",
   "C-21": "Android 21",
-  "Kefla": "Kefla"
+  "Kefla": "Kefla",
+  "Shenron": "Shen Long",
+  "Uub": "Oob",
+  "Maître Karin": "Karin",
+  "Cheelai": "Cheelai",
+  "Arale": "Arale Norimaki"
  },
  "ds": {
   "Giyu": "Giyuu Tomioka",
@@ -144,7 +155,11 @@ module.exports={
   "Urokodaki": "Sakonji Urokodaki",
   "Yoriichi": "Yoriichi Tsugikuni",
   "Kagaya Ubuyashiki": "Kagaya Ubuyashiki",
-  "Aoi": "Aoi Kanzaki"
+  "Aoi": "Aoi Kanzaki",
+  "Mère araignée": "Kumo Oni Haha",
+  "Père araignée": "Kumo Oni Chichi",
+  "Grande sœur araignée": "Kumo Oni Ane",
+  "Frère araignée": "Kumo Oni Ani"
  },
  "jjk": {
   "Yuji": "Yuuji Itadori",
@@ -168,7 +183,10 @@ module.exports={
   "Kamo": "Noritoshi Kamo",
   "Miwa": "Kasumi Miwa",
   "Mai": "Mai Zen'in",
-  "Ogi": "Ogi Zenin"
+  "Ogi": "Ogi Zenin",
+  "Mahoraga": "Yatsuka no Tsurugi Ikaishinshou Makora",
+  "Kusakabe": "Atsuya Kusakabe",
+  "Rika": "Rika Orimoto"
  },
  "mha": {
   "Deku": "Izuku Midoriya",
@@ -203,7 +221,9 @@ module.exports={
   "Mr Compress": "Atsuhiro Sako",
   "Mt. Lady": "Yuu Takeyama",
   "Toru Hagakure": "Tooru Hagakure",
-  "Hagakure": "Tooru Hagakure"
+  "Hagakure": "Tooru Hagakure",
+  "Camie": "Camie Utsushimi",
+  "Melissa Shield": "Melissa Shield"
  },
  "snk": {
   "Livaï": "Levi",
@@ -284,7 +304,13 @@ module.exports={
   "Halibel": "Tier Harribel",
   "Szayelaporro": "Szayel Aporro Grantz",
   "Nel": "Nelliel Tu Oderschvank",
-  "Barragan": "Barragan Luisenbarn"
+  "Barragan": "Barragan Luisenbarn",
+  "Oetsu Nimaiya": "Ouetsu Nimaiya",
+  "Senjumaru Shutara": "Senjumaru Shutara",
+  "Nemu": "Nemu Kurotsuchi",
+  "Riruka": "Riruka Dokugamine",
+  "Kirio Hikifune": "Kirio Hikifune",
+  "Tenjiro Kirinji": "Tenjirou Kirinji"
  },
  "dn": {
   "L": "L Lawliet",
@@ -303,7 +329,8 @@ module.exports={
   "Ling Yao": "Ling Yao",
   "Solf J. Kimblee": "Solf Kimblee",
   "Kimblee": "Solf Kimblee",
-  "Pride": "Selim Bradley"
+  "Pride": "Selim Bradley",
+  "Sheska": "Sheska"
  },
  "ft": {
   "Grey": "Gray Fullbuster",
@@ -341,7 +368,10 @@ module.exports={
   "Kanna Alberona": "Cana Alberona",
   "Cana": "Cana Alberona",
   "Metalicana": "Metalicana",
-  "Kanna": "Cana Alberona"
+  "Kanna": "Cana Alberona",
+  "Loki": "Loke",
+  "Flare": "Flare Corona",
+  "Chelia": "Chelia Blendy"
  },
  "csm": {
   "Denji": "Denji",
@@ -356,7 +386,9 @@ module.exports={
   "Démon de la Chauve-souris": "Koumori no Akuma",
   "Démon Sangsue": "Hiru no Akuma",
   "Démon Zombie": "Zombie no Akuma",
-  "Démon Tomate": "Tomato no Akuma"
+  "Démon Tomate": "Tomato no Akuma",
+  "Kurose": "Yuutarou Kurose",
+  "Tendo": "Michiko Tendou"
  },
  "hq": {
   "Hinata": "Shouyou Hinata",
