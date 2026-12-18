@@ -1824,6 +1824,78 @@ VF.push(
 const ULTRA=['op','na','db'];
 const qAlt=q=>QX[q[0]+':'+q[1].split('|')[0]]||{a:[],u:[]};
 const isUltra=q=>ULTRA.includes(q[0])&&qAlt(q).u.length>=2;
+/* Défi ultime : 20 questions très pointues tirées de cette banque (One Piece, Naruto, Dragon Ball Z). Réponses vérifiées sur les wikis Fandom. [animé, question, [bonne réponse, 3 pièges], explication] */
+const ULT_Q=[
+['op',"Quelle est la prime de Zoro après Wano ?",["1 111 000 000 berrys","1 100 000 000 berrys","1 032 000 000 berrys","1 000 000 000 berrys"],"1 111 000 000 berrys. Celle de Jinbe est de 1 100 000 000 et celle de Sanji de 1 032 000 000."],
+['op',"Quelle est la prime de Sanji après Wano ?",["1 032 000 000 berrys","1 111 000 000 berrys","1 100 000 000 berrys","930 000 000 berrys"],"1 032 000 000 berrys, juste derrière Zoro (1 111 000 000)."],
+['op',"Quelle est la prime de Jinbe après Wano ?",["1 100 000 000 berrys","1 032 000 000 berrys","1 111 000 000 berrys","438 000 000 berrys"],"1 100 000 000 berrys."],
+['op',"Quelle était la prime de Kaido ?",["4 611 100 000 berrys","4 388 000 000 berrys","4 048 900 000 berrys","5 046 000 000 berrys"],"4 611 100 000 berrys. 4 388 000 000, c'est Big Mom, et 4 048 900 000, Shanks."],
+['op',"Quelle était la prime de Barbe Blanche ?",["5 046 000 000 berrys","5 564 800 000 berrys","4 611 100 000 berrys","3 996 000 000 berrys"],"5 046 000 000 berrys, la deuxième plus grosse prime connue après celle de Roger."],
+['op',"Combien mesure Barbe Blanche ?",["6,66 m","7,10 m","8,80 m","5,46 m"],"666 cm. Kaido mesure 7,10 m et Big Mom 8,80 m."],
+['op',"Combien mesure Kaido ?",["7,10 m","6,66 m","8,80 m","7,77 m"],"710 cm."],
+['op',"Quel âge a Kaido ?",["59 ans","68 ans","72 ans","48 ans"],"59 ans. Big Mom en a 68."],
+['op',"Combien d'enfants a Big Mom ?",["85","43","46","78"],"85 enfants, nés de 43 maris."],
+['op',"Comment s'appelle la mère de Sanji ?",["Sora","Reiju","Olvia","Bell-mère"],"Vinsmoke Sora. Reiju est sa grande sœur."],
+['op',"Comment s'appelle la mère de Robin ?",["Nico Olvia","Nico Sora","Nico Clover","Nico Saul"],"Nico Olvia, archéologue d'Ohara."],
+['op',"Quel fruit du démon a mangé Sengoku ?",["Le fruit Hito Hito, modèle Daibutsu","Le fruit Hito Hito, modèle Nika","Le fruit Hito Hito","Le fruit Bari Bari"],"Le Hito Hito no Mi, modèle Daibutsu : il devient un bouddha géant doré."],
+['op',"Qui a forgé le Wado Ichimonji ?",["Shimotsuki Kozaburo","Shimotsuki Koshiro","Shimotsuki Ushimaru","Shimotsuki Ryuma"],"Shimotsuki Kozaburo, qui a aussi forgé Enma."],
+['op',"Comment s'appelle le dojo de Koshiro où Zoro a appris le sabre ?",["Le dojo Isshin","Le dojo Ittoryu","Le dojo Shimotsuki","Le dojo Kozuki"],"Le dojo Isshin, dans le village de Shimotsuki."],
+['op',"Comment s'appelle le marchand de Loguetown qui offre son sabre de famille à Zoro ?",["Ipponmatsu","Kozaburo","Tenguyama","Kawamatsu"],"Ipponmatsu, impressionné quand Zoro défie la malédiction du Sandai Kitetsu."],
+['op',"Dans quel chapitre Luffy éveille-t-il son fruit (Gear 5) ?",["Chapitre 1044","Chapitre 1043","Chapitre 1049","Chapitre 1000"],"Chapitre 1044, « Le guerrier de la libération »."],
+['op',"Quel âge a Brook après l'ellipse ?",["90 ans","88 ans","92 ans","80 ans"],"90 ans (88 au moment de son arrivée)."],
+['op',"Quand est né Zoro ?",["Le 11 novembre","Le 2 mars","Le 1er novembre","Le 11 septembre"],"Le 11 novembre. Le 2 mars, c'est Sanji."],
+['op',"Quand est né Sanji ?",["Le 2 mars","Le 11 novembre","Le 3 avril","Le 3 mars"],"Le 2 mars. Le 3 avril, c'est Brook."],
+['op',"Qui commandait la 16e flotte de Barbe Blanche ?",["Izo","Vista","Thatch","Joz"],"Izo, venu de Wano. Thatch avait la 4e, Vista la 5e et Joz la 3e."],
+['na',"Quand est né Sasuke ?",["Le 23 juillet","Le 9 juin","Le 10 octobre","Le 23 juin"],"Le 23 juillet. Le 9 juin, c'est Itachi."],
+['na',"Quand est né Itachi ?",["Le 9 juin","Le 23 juillet","Le 15 septembre","Le 9 juillet"],"Le 9 juin. Le 15 septembre, c'est Kakashi."],
+['na',"À quel âge Kakashi est-il devenu chûnin ?",["6 ans","5 ans","10 ans","12 ans"],"À 6 ans. Il sort de l'académie à 5 ans et devient jônin à 12 ans."],
+['na',"Comment s'appelait le père de Kakashi ?",["Sakumo","Dan","Hizashi","Shisui"],"Sakumo Hatake, le Croc Blanc de Konoha."],
+['na',"Comment s'appelle le sabre de Zabuza ?",["Kubikiribôchô","Samehada","Hiramekarei","Kabutowari"],"Kubikiribôchô, l'un des sabres des Sept Épéistes de la Brume."],
+['na',"Quel Kazekage était le père de Gaara ?",["Le Quatrième","Le Troisième","Le Deuxième","Le Cinquième"],"Rasa était le Quatrième Kazekage. Gaara est le Cinquième."],
+['na',"Comment s'appelle le démon à cinq queues ?",["Kokuô","Saiken","Chômei","Son Gokû"],"Kokuô, scellé dans Han d'Iwa. Saiken a six queues, Chômei sept et Son Gokû quatre."],
+['na',"Qui était le jinchûriki de Son Gokû, le démon à quatre queues ?",["Rôshi","Han","Yagura","Utakata"],"Rôshi, d'Iwa. Han portait Kokuô (cinq queues)."],
+['na',"Qui était la jinchûriki de Chômei, le démon à sept queues ?",["Fû","Yugito","Karin","Konan"],"Fû, de Taki. Yugito portait Matatabi (deux queues)."],
+['na',"Comment s'appelle la mère de Sasuke et d'Itachi ?",["Mikoto","Kushina","Tsume","Yoshino"],"Mikoto Uchiha."],
+['na',"Qui arbitre les éliminatoires de l'examen chûnin ?",["Hayate Gekkô","Genma Shiranui","Ibiki Morino","Anko Mitarashi"],"Hayate Gekkô. Ibiki fait passer l'épreuve écrite, Anko la forêt de la mort et Genma arbitre la finale."],
+['na',"Qui a fondé l'Akatsuki avec Nagato et Konan ?",["Yahiko","Obito","Madara","Jiraiya"],"Yahiko. Au départ, c'était un groupe d'orphelins d'Ame qui voulaient la paix."],
+['na',"Comment s'appelait le petit frère de Tsunade ?",["Nawaki","Dan","Itama","Kawarama"],"Nawaki. Dan était son fiancé. Itama et Kawarama sont des frères de Hashirama."],
+['na',"Comment s'appelait le fiancé de Tsunade ?",["Dan","Nawaki","Sakumo","Hizashi"],"Dan Katô, l'oncle de Shizune."],
+['na',"Comment s'appelle l'invocation du Troisième Hokage ?",["Enma","Katsuyu","Manda","Gamabunta"],"Enma, le roi des singes, qui se change en bâton."],
+['na',"Comment s'appelait le père de Neji ?",["Hizashi","Hiashi","Hiruzen","Shikaku"],"Hizashi Hyûga, le frère jumeau de Hiashi."],
+['na',"Quel est le QI de Shikamaru ?",["Plus de 200","Plus de 180","Plus de 160","Plus de 250"],"Plus de 200, découvert par Asuma pendant leurs parties de shôgi."],
+['na',"Combien de fois Naruto a-t-il raté l'examen de sortie de l'académie ?",["3 fois","2 fois","4 fois","1 fois"],"Trois fois, avant d'être diplômé grâce à l'affaire Mizuki."],
+['na',"Quel âge a Kakuzu ?",["91 ans","80 ans","72 ans","101 ans"],"91 ans, grâce aux cœurs volés à ses victimes."],
+['na',"Combien de Sharingan Danzô a-t-il dans le bras droit ?",["10","8","12","6"],"Dix, implantés dans un bras qui appartenait à Shin Uchiha, avec des cellules de Hashirama."],
+['na',"De quel village vient Kushina ?",["Uzushiogakure","Kirigakure","Takigakure","Amegakure"],"Uzushiogakure, le village du clan Uzumaki."],
+['na',"Comment s'appelle le pouvoir du Mangekyô de Shisui ?",["Kotoamatsukami","Izanagi","Kamui","Amaterasu"],"Kotoamatsukami, qui manipule l'esprit sans que la victime s'en rende compte."],
+['na',"À qui appartient Tora, le chat de la toute première mission de l'équipe 7 ?",["À la femme du daimyô du Feu","À la femme du Troisième Hokage","À la mère d'Ino","À Teuchi, le patron d'Ichiraku"],"À Madame Shijimi, la femme du daimyô du pays du Feu."],
+['db',"Selon Vegeta en VO, quelle est la puissance de Goku face à Nappa ?",["Plus de 8 000","Plus de 9 000","Plus de 10 000","Plus de 18 000"],"« Plus de 8 000 ». Le célèbre « plus de 9 000 » vient du doublage anglais."],
+['db',"Quelle puissance Freezer annonce-t-il pour sa première forme ?",["530 000","1 000 000","180 000","120 000 000"],"530 000, en le disant à Vegeta, Krilin et Gohan sur Namek."],
+['db',"À combien de fois la gravité terrestre Goku s'entraîne-t-il dans son vaisseau vers Namek ?",["100 fois","10 fois","50 fois","300 fois"],"Jusqu'à 100 fois. Le vaisseau de Bulma peut aller de 1 à 100 fois."],
+['db',"Quelle est la gravité de la planète de Maître Kaio ?",["10 fois celle de la Terre","5 fois celle de la Terre","20 fois celle de la Terre","100 fois celle de la Terre"],"Environ 10 fois, comme sur la planète Vegeta."],
+['db',"Comment s'appelle la mère de Goku ?",["Gine","Kale","Chichi","Fasha"],"Gine, la femme de Bardock."],
+['db',"Qui détruit C-19 ?",["Vegeta","Goku","Trunks du futur","Piccolo"],"Vegeta, avec son Big Bang Attack, juste après être devenu Super Saiyan."],
+['db',"Qui tue le Dr Gero ?",["C-17","C-18","Cell","Trunks du futur"],"C-17, juste après avoir été réveillé."],
+['db',"Combien de jours Cell laisse-t-il avant le début de ses Jeux ?",["10 jours","7 jours","3 jours","30 jours"],"10 jours, annoncés à la télévision."],
+['db',"Quel membre du commando Ginyu peut arrêter le temps ?",["Guldo","Jeice","Recoome","Burter"],"Guldo, tant qu'il retient sa respiration."],
+['db',"Comment s'appelle le père de Babidi ?",["Bibidi","Dabra","Bojack","Moro"],"Bibidi, le sorcier qui a créé Boo."],
+['db',"Quel est le vrai nom de Mr Satan ?",["Mark","Marco","Satan Junior","Kenji"],"Mark. Mr Satan est son nom de combattant."],
+['db',"Comment s'appelle le chien de Mr Satan et de Boo ?",["Bee","Pochi","Puar","Spike"],"Bee, un labrador sauvé par Boo."],
+['db',"Combien de temps dure une fusion par la danse ?",["Environ 30 minutes","Environ 1 heure","Environ 10 minutes","Pour toujours"],"Environ 30 minutes, selon la quantité de ki dépensée."],
+['db',"Avec quel Namek Piccolo fusionne-t-il en premier ?",["Nail","Kami-sama","Dende","Moori"],"Nail, sur Namek. Il fusionne avec Kami-sama ensuite, avant l'arrivée de Cell."],
+['db',"Combien d'étoiles a la Dragon Ball accrochée au chapeau de Gohan enfant ?",["4","1","3","7"],"Quatre, comme celle que Goku garde de son grand-père."],
+['db',"Combien de vœux Porunga exauce-t-il ?",["3","1","2","7"],"Trois. Porunga est le dragon des Dragon Balls de Namek."],
+['db',"Qui tue Dodoria ?",["Vegeta","Goku","Freezer","Zarbon"],"Vegeta, sur Namek, après lui avoir fait avouer que Freezer a détruit la planète Vegeta."],
+['db',"Pendant quel Championnat du monde d'arts martiaux arrive Babidi ?",["Le 25e","Le 23e","Le 24e","Le 21e"],"Le 25e, auquel participent Gohan, Videl et Mr Satan."],
+['db',"Combien de temps après la mort de Raditz arrivent Vegeta et Nappa ?",["Un an","Six mois","Deux ans","Trois ans"],"Un an, comme Raditz l'avait annoncé avant de mourir."],
+['db',"Qui écrase la tête de C-16 ?",["Cell","Cell junior","Freezer","C-17"],"Cell, pendant ses Jeux. C'est ce qui fait craquer Gohan."],
+['db',"Combien de fois Goku meurt-il dans Dragon Ball Z ?",["2 fois","1 fois","3 fois","4 fois"],"Deux fois : contre Raditz, puis en se téléportant avec Cell."]
+];
+const ULT_N=20;
+/* Tire les 20 questions du Défi ultime : autant pour chaque animé, celles pas encore vues d'abord. */
+function ultQs(){const by=ULTRA.map(a=>{const l=shuffle(ULT_Q.filter(q=>q[0]==a));return l.filter(q=>!seenHas('solo','u:'+q[1])).concat(l.filter(q=>seenHas('solo','u:'+q[1])))});
+ const out=[];for(let i=0;out.length<ULT_N&&i<99;i++){const l=by[i%by.length];if(l.length)out.push(l.shift())}
+ return shuffle(out).map(q=>{const opts=shuffle(q[2]);return {k:'ult',a:q[0],id:'u:'+q[1],txt:q[1],ul:1,opts,ans:opts.indexOf(q[2][0]),ex:q[3]}})}
 /* Tire les indices d'une partie : pour chaque niveau d'indice, l'original ou son remplaçant. En Impossible ultra : les indices pointus. */
 function qClues(q,lv,rand){rand=rand||Math.random;const x=qAlt(q);
  if(lv=='i'&&isUltra(q)){const u=x.u.slice();for(let i=u.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[u[i],u[j]]=[u[j],u[i]]}return u}
@@ -2563,9 +2635,9 @@ const BADGES=[
 ['av120','Grand collectionneur','Débloque 120 têtes avec le joueur Solo.',soloAv,120],
 ['avan','Fan absolu','Débloque toutes les têtes d\'un animé avec le joueur Solo.',avFull,1],
 ['u1','Tête brûlée','Termine 10 Défis ultimes.',()=>SP.ultG||0,10],
-['u5','Érudit','6 sur 10 au Défi ultime.',()=>SP.ult||0,6],
-['u8','Légende vivante','9 sur 10 au Défi ultime.',()=>SP.ult||0,9],
-['u10','Dieu des mangas','10 sur 10 au Défi ultime. Presque impossible.',()=>SP.ult||0,10]];
+['u5','Érudit','12 sur 20 au Défi ultime.',()=>SP.ul2||0,12],
+['u8','Légende vivante','18 sur 20 au Défi ultime.',()=>SP.ul2||0,18],
+['u10','Dieu des mangas','20 sur 20 au Défi ultime. Presque impossible.',()=>SP.ul2||0,20]];
 const bdgVal=b=>{try{return Math.max(0,+b[3]()||0)}catch(e){return 0}};
 function spBadges(){const nw=[];for(const b of BADGES)if(!SP.badges[b[0]]&&bdgVal(b)>=b[4]){SP.badges[b[0]]=today();nw.push(b[1])}return nw}
 const INTRUS_SKIP=["Les fusions","Les transformations"];
@@ -2584,7 +2656,7 @@ function soloQ(an,d,rand){rand=rand||Math.random;const pick=a=>a[Math.floor(rand
  return null}
 function shuffleR(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seedR(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
-const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Une seule vie : la moindre erreur et c\'est fini. Attention, des questions pièges se glissent de temps en temps.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},boss:{n:'Boss du jour',d:'Un méchant par jour, le même pour tout le monde. Il a 5 PV, tu as 2 vies, et les questions sont de plus en plus dures.'},pm:{n:'Plus ou moins',d:'Deux persos : lequel est le plus fort, le plus grand, le plus âgé ou a la plus grosse prime ? Choisis ta variante. Une erreur et c\'est fini.'},flou:{n:'Perso flou',d:'L\'image d\'un perso est floue et devient nette petit à petit. Plus tu trouves vite, plus tu marques. 10 images.'},ch:{n:'La chaîne',d:'Cite les persos d\'une catégorie un par un. Le chrono repart à chaque bonne réponse, mais il est de plus en plus court.'},q20:{n:'Perso mystère',d:'Le jeu pense à un perso. Tu connais son animé. Pose des questions oui ou non et trouve-le en 12 questions maximum. Ça peut être n\'importe quel perso, même un second rôle.'},ult:{n:'Défi ultime',d:'10 questions Impossible sur One Piece, Naruto et Dragon Ball Z : dates d\'anniversaire, primes, doubleurs, détails oubliés. Un seul indice et 6 choix pour les persos. Pas de joker.'}};
+const SM_MODES={daily:{n:'Quiz du jour',d:'10 questions, les mêmes pour tout le monde, une fois par jour.'},surv:{n:'Survie',d:'Une seule vie : la moindre erreur et c\'est fini. Attention, des questions pièges se glissent de temps en temps.'},clm:{n:'Contre-la-montre',d:'60 secondes pour un maximum de bonnes réponses. Une erreur coûte 3 secondes.'},train:{n:'Entraînement',d:'10 questions sur l\'animé de ton choix pour faire monter ta maîtrise.'},boss:{n:'Boss du jour',d:'Un méchant par jour, le même pour tout le monde. Il a 5 PV, tu as 2 vies, et les questions sont de plus en plus dures.'},pm:{n:'Plus ou moins',d:'Deux persos : lequel est le plus fort, le plus grand, le plus âgé ou a la plus grosse prime ? Choisis ta variante. Une erreur et c\'est fini.'},flou:{n:'Perso flou',d:'L\'image d\'un perso est floue et devient nette petit à petit. Plus tu trouves vite, plus tu marques. 10 images.'},ch:{n:'La chaîne',d:'Cite les persos d\'une catégorie un par un. Le chrono repart à chaque bonne réponse, mais il est de plus en plus court.'},q20:{n:'Perso mystère',d:'Le jeu pense à un perso. Tu connais son animé. Pose des questions oui ou non et trouve-le en 12 questions maximum. Ça peut être n\'importe quel perso, même un second rôle.'},ult:{n:'Défi ultime',d:'20 questions très dures sur One Piece, Naruto et Dragon Ball Z : primes exactes, dates de naissance, tailles, âges, noms de famille, détails que seuls les vrais fans connaissent. Pas de joker.'}};
 function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&SP.daily.date==today()?SP.daily:null,nb=Object.keys(SP.badges).length;
  const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');const streak=SP.days.last==today()||SP.days.last==yd?SP.days.n:0;
  return `<header class="appbar">${LOGO}<div><h1>Mode solo</h1><p>Niveau ${l} · ${spTitle(l)}</p></div></header><main class="band"><div class="wrap stack">
@@ -2594,7 +2666,7 @@ function solo(){const l=spLvl(SP.xp),lo=spXpFor(l),hi=spXpFor(l+1),dd=SP.daily&&
  ${(()=>{const [a,n]=bossToday(),B=SP.boss,dn=bossDone();return `<button class="feat" data-a="soloGo" data-v="boss" ${dn?'disabled':''}>${pic(n,a,'md')}<div><span class="kick">Boss du jour · ${animeName(a)}</span><b>${dn?(B.won?n+' est vaincu !':n+' t\'a battu'):'Affronte '+esc(n)}</b><span>${dn?'Un nouveau boss arrive demain.':B.n?`Série de ${B.n} boss battu${B.n>1?'s':''} !`:'5 PV pour lui, 2 vies pour toi.'}</span></div><i aria-hidden="true">${dn?'✓':'›'}</i></button>`})()}
  <div class="panel"><h3>Survie</h3><p class="small">${SM_MODES.surv.d}</p><div class="row" style="margin-top:8px">${Object.entries(DL).map(([k,n])=>`<button data-a="soloGo" data-v="surv" data-k="${k}">${n}<small class="small" style="margin-left:6px">record ${SP.surv[k]||0}</small></button>`).join('')}</div></div>
  <div class="panel"><h3>Nouveaux défis</h3><div class="stack" style="gap:12px">${[['flou','Jouer',SP.flou+' pts'],['pm','Jouer',SP.pm],['ch','Jouer',SP.ch],['q20','Jouer',SP.q20+' pts']].map(([k,b,r])=>`<div><b>${SM_MODES[k].n}</b><p class="small" style="margin:2px 0 6px">${SM_MODES[k].d} Record : <b>${r||0}</b>.</p><button class="pri" ${k=='pm'?'data-a="go" data-v="pmSetup"':`data-a="soloGo" data-v="${k}"`}>${k=='pm'?'Choisir une variante':b}</button></div>`).join('')}</div></div>
- <div class="panel"><h3>Défi ultime</h3><p class="small">${SM_MODES.ult.d} Record : <b>${SP.ult||0}/10</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="ult">Tenter le Défi ultime</button></p></div>
+ <div class="panel"><h3>Défi ultime</h3><p class="small">${SM_MODES.ult.d} Record : <b>${SP.ul2||0}/${ULT_N}</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="ult">Tenter le Défi ultime</button></p></div>
  <div class="panel"><h3>Contre-la-montre</h3><p class="small">${SM_MODES.clm.d} Record : <b>${SP.clm}</b>.</p><p style="margin-top:8px"><button class="pri" data-a="soloGo" data-v="clm">Lancer les 60 secondes</button></p></div>
  <div class="panel"><h3>Entraînement et maîtrise</h3><p class="small">${SM_MODES.train.d} La maîtrise compte les questions différentes que tu as réussies.</p><div class="mast">${Object.keys(ANIME).map(a=>`<button data-a="soloGo" data-v="train" data-k="${a}"><span>${ANIME[a].name}</span><span class="bar"><i style="width:${mastery(a)}%"></i></span><small>${mastery(a)} %</small></button>`).join('')}</div></div>
  <div class="panel"><h3>Badges</h3><p class="small" style="margin:0">Un badge gagné le reste, même si l'objectif change.</p><div class="badges">${BADGES.map(b=>{const [id,n,dsc,,goal]=b,on=SP.badges[id],v=Math.min(goal,bdgVal(b));return `<div class="${on?'on':''}"><b>${on?'★':'☆'} ${n}</b><span>${dsc}</span>${on?'':goal>1?`<i class="bbar" aria-label="${v} sur ${goal}"><u style="width:${Math.round(100*v/goal)}%"></u></i><span>${v} / ${goal}</span>`:''}</div>`}).join('')}</div></div>
@@ -2620,12 +2692,13 @@ function soloTrap(an,d){d=dOf(d);const a=rnd(an),kind=rnd(['near','none','none',
  return {k:'qsj',a,trap:1,id:'t:a:'+q[1],txt:'Qui suis-je ?',clues,opts,ans:3,ex:'Piège : la bonne réponse, '+nm+', n\'était pas dans la liste.'}}
 function soloStart(mode,k){const g=S.g={solo:mode,k,i:0,score:0,lives:mode=='surv'||mode=='pm'?SURV_LIVES:mode=='boss'?BOSS_LIVES:3,pts:0,lastTrap:0,combo:0,bc:0,xp:0,ans:null,log:[],miss:[],hid:[],joker:mode=='surv'||mode=='train'?1:0,d:mode=='surv'?k:mode=='daily'?'m':mode=='ult'?'z':S.lvl};
  if(mode=='daily'){const r=seedR(dayNum(today())*7919+13);g.qs=[];const seen=new Set();for(let i=0;g.qs.length<10&&i<60;i++){const q=soloQ(Object.keys(ANIME),'m',r);if(q&&!seen.has(q.id)){seen.add(q.id);g.qs.push(q)}}}
+ if(mode=='ult')g.qs=ultQs();
  if(mode=='clm'){g.end=Date.now()+60000;g.dur=60;runTimer(()=>soloEnd())}
  if(mode=='boss'){const [a,n]=bossToday();g.boss={a,n};g.hp=BOSS_HP;g.d='m';g.qs=bossQs(a)}
  if(mode=='ch'){chStart(g);S.screen='soloCh';return}
  if(mode=='q20'){q20Start(g);S.screen='soloQ20';return}
  g.q=soloNext();S.screen='soloPlay'}
-function soloNext(){const g=S.g;g.hid=[];if(g.solo=='daily'||g.solo=='boss')return g.qs[g.i];if(g.solo=='pm')return pmNext();if(g.solo=='flou')return flouNext();const an=g.solo=='train'?[g.k]:g.solo=='ult'?ULTRA:S.animes;
+function soloNext(){const g=S.g;g.hid=[];if(g.solo=='daily'||g.solo=='boss'||g.solo=='ult')return g.qs[g.i];if(g.solo=='pm')return pmNext();if(g.solo=='flou')return flouNext();const an=g.solo=='train'?[g.k]:g.solo=='ult'?ULTRA:S.animes;
  if(g.solo=='surv'&&g.i>=3&&g.i-g.lastTrap>=4&&Math.random()<.3){for(let i=0;i<15;i++){const q=soloTrap(an,g.d);if(q&&!g.log.includes(q.id)){g.lastTrap=g.i;return q}}}
  for(let i=0;i<40;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id)&&!(i<25&&seenHas('solo',q.id)))return q}for(let i=0;i<20;i++){const q=soloQ(an,g.d);if(q&&!g.log.includes(q.id))return q}return soloQ(an,g.d)}
 function soloJoker(){const g=S.g,q=g.q;if(!g.joker||g.ans!=null||q.opts.length<3)return;g.joker--;const wrong=shuffle(q.opts.map((_,i)=>i).filter(i=>i!=q.ans));g.hid=wrong.slice(0,q.opts.length-2)}
@@ -2636,7 +2709,7 @@ function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over||q.k=='flou'&&!q
  else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm')g.end-=3000}
  if(ok&&g.solo=='boss'){g.hp--;if(g.hp>0)stamp(['Touché !','Coup critique !','Ça fait mal !','Il vacille !'][BOSS_HP-1-g.hp]||'Touché !')}
  spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
-const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train','ult','flou'].includes(g.solo)&&c>=10||g.solo=='boss'&&(g.lives<=0||g.hp<=0||c>=g.qs.length);
+const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train','flou'].includes(g.solo)&&c>=10||g.solo=='ult'&&c>=ULT_N||g.solo=='boss'&&(g.lives<=0||g.hp<=0||c>=g.qs.length);
 function soloAfter(){const g=S.g;g.i++;g.ans=null;if(soloFin(g,g.i))return soloEnd();g.q=soloNext();if(g.q&&g.q.k=='flou'&&g.q.ready)flouTick()}
 function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
  if(g.solo=='daily'){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
@@ -2650,7 +2723,7 @@ function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
  if(g.solo=='boss'){const B=SP.boss,won=g.hp<=0,y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
   if(B.date!=today()){if(won){B.n=B.last==yd?B.n+1:1;B.last=today();B.best=Math.max(B.best,B.n);B.wins++}else B.n=0}B.date=today();B.won=won?1:0;g.won=won;
   g.big=won?g.boss.n+' est vaincu !':g.boss.n+' t\'a battu';g.endx=`<div class="panel" style="text-align:center">${pic(g.boss.n,g.boss.a,'lg')}<p>${won?`Série de boss battus : <b>${B.n}</b> jour${B.n>1?'s':''}`:'Reviens demain pour un nouveau boss.'}</p></div>`}
- if(g.solo=='ult'){SP.ultG=(SP.ultG||0)+1;g.rec=g.score>(SP.ult||0);SP.ult=Math.max(SP.ult||0,g.score)}
+ if(g.solo=='ult'){SP.ultG=(SP.ultG||0)+1;g.rec=g.score>(SP.ul2||0);SP.ul2=Math.max(SP.ul2||0,g.score)}
  g.nb=spBadges();spSave();rec('Solo · '+SM_MODES[g.solo].n,'',g.big||g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':''));
  S.screen='soloEnd';if(g.solo=='boss'?g.won:g.solo=='q20'?g.win:g.score)celebrate();else sfx.end();if(g.nb.length)setTimeout(()=>stamp('Nouveau badge !'),700);draw()}
 function soloPlay(){const g=S.g;if(!g.q&&g.solo=='flou'&&!g.over)g.q=flouNext();const q=g.q;if(!q)return `${top('Mode solo')}<main class="band"><div class="wrap stack"><div class="panel"><p>${g.solo=='flou'?'Les images des persos se chargent… Il faut internet la première fois. Si rien ne vient, coche plus d\'animés dans les Réglages.':'Pas assez de questions pour ce choix. Coche plus d\'animés dans les Réglages.'}</p>${g.solo=='flou'?'<button class="pri" data-a="flouRetry">Réessayer</button>':''}</div></div></main>`;
@@ -2659,16 +2732,16 @@ function soloPlay(){const g=S.g;if(!g.q&&g.solo=='flou'&&!g.over)g.q=flouNext();
   :g.solo=='boss'?`<div class="panel" style="text-align:center">${pic(g.boss.n,g.boss.a,'md')}<p style="margin:6px 0 2px"><b>${esc(g.boss.n)}</b> · Boss du jour</p><div class="row" style="justify-content:center;gap:12px"><span class="small">PV du boss <b class="bad">${'■'.repeat(Math.max(0,g.hp))}<span style="opacity:.25">${'■'.repeat(BOSS_HP-Math.max(0,g.hp))}</span></b></span><span class="small">Tes vies <b class="hearts">${'♥'.repeat(Math.max(0,g.lives))}<span style="opacity:.25">${'♥'.repeat(BOSS_LIVES-Math.max(0,g.lives))}</span></b></span></div></div>`
   :g.solo=='pm'?`<div class="row" style="justify-content:space-between"><span class="small">Une seule vie</span><span class="small">${PM_K[(pmSets()[g.k]||pmSets().all).k][2]} · ${esc((pmSets()[g.k]||pmSets().all).t)} · record ${(SP.pmr||{})[g.k]||0}</span></div>`
   :g.solo=='flou'?`<div class="row" style="justify-content:space-between"><span class="small">Image ${g.i+1} sur 10 · <b>${g.pts}</b> points</span><span class="small">${q.ready&&!done?'Vaut <b id="flouPts">'+flouPts(q)+'</b> points':''}</span></div>`
-  :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(SURV_LIVES-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur 10'}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
+  :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(SURV_LIVES-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur '+(g.solo=='ult'?ULT_N:10)}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
  return `${top('Mode solo')}<main class="band"><div class="wrap stack">${head}
  <div class="row" style="justify-content:space-between"><span class="small">Score <b>${g.score}</b></span><span class="small">${g.combo>=3?'🔥 Série de '+g.combo:''}</span><span class="small">+${g.xp} XP</span></div>
- <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.img?`<div class="flou">${q.ready?`<img id="flouImg" src="${esc(q.img)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${done?0:flouBlur(q).toFixed(1)}px)">`:'<p class="small">Chargement de l\'image…</p>'}</div>`:''}${q.ul?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
+ <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.img?`<div class="flou">${q.ready?`<img id="flouImg" src="${esc(q.img)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${done?0:flouBlur(q).toFixed(1)}px)">`:'<p class="small">Chargement de l\'image…</p>'}</div>`:''}${q.ul&&q.clues?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
  <div class="opts ${q.opts.length==2?'two':''} ${q.pa?'pm':''}">${q.opts.map((o,i)=>`<button data-a="soloAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):(g.hid||[]).includes(i)?'dim':''}" ${done||(g.hid||[]).includes(i)||q.k=='flou'&&!q.ready?'disabled':''}>${q.pa?pic(o,q.pa,'md')+(done&&!(pmSets()[g.k]||{}).v?tierTag(o,q.pa):''):''}${(g.hid||[]).includes(i)&&!done?'<s>'+esc(o)+'</s>':esc(o)}</button>`).join('')}</div>
  ${!done&&g.joker&&q.opts.length>2&&g.solo!='clm'?'<p style="margin:0"><button class="ghost" data-a="soloJoker">Joker 50/50 (1 par partie)</button></p>':''}
  ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?(q.trap?'Piège évité !':'Bonne réponse'):(q.trap?'Tombé dans le piège':'Raté')}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${soloFin(g,g.i+1)?'Voir le résultat':'Question suivante'}</button>`:''}
  </div></main>`}
 function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''}${g.solo=='pm'&&pmSets()[g.k]?' · '+PM_K[pmSets()[g.k].k][2]+' · '+esc(pmSets()[g.k].t):''}</p><div class="big">${g.big?esc(g.big):g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':'')}</div>
- ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${['Le Défi ultime ne pardonne pas.','Le Défi ultime ne pardonne pas.','Pas mal, c\'est déjà dur.','Pas mal, c\'est déjà dur.','Très solide !','Impressionnant !','Impressionnant !','Tu es une légende.','Tu es une légende.','Presque parfait, incroyable.','Parfait. Personne ne fait ça.'][g.score]} Record : ${SP.ult}/10.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
+ ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${g.score>=ULT_N?'Parfait. Personne ne fait ça.':g.score>=18?'Presque parfait, incroyable.':g.score>=15?'Tu es une légende.':g.score>=12?'Impressionnant !':g.score>=9?'Très solide !':g.score>=5?'Pas mal, c\'est déjà dur.':'Le Défi ultime ne pardonne pas.'} Record : ${SP.ul2}/${ULT_N}.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
  ${g.nb.length?`<div class="panel" style="margin-top:12px"><p class="lab" style="margin-top:0">Nouveau${g.nb.length>1?'x':''} badge${g.nb.length>1?'s':''}</p><div class="roster" style="justify-content:center">${g.nb.map(n=>`<span>★ ${esc(n)}</span>`).join('')}</div></div>`:''}
  <p class="row" style="justify-content:center;margin-top:12px">${shareBtn('solo')}${g.solo=='daily'?'<button class="ink" data-a="soloCopy">Copier mon résultat</button>':''}</p><p class="small" id="ssh"></p></div>${g.endx||''}
  ${g.miss&&g.miss.length?`<details class="panel"><summary><b>Revoir mes erreurs (${g.miss.length})</b></summary>${g.miss.map(m=>`<div style="margin-top:10px"><span class="tag">${animeName(m.a)}</span><p style="margin:6px 0 2px">${esc(m.t)}${m.c?' '+m.c.map(x=>'« '+esc(x)+' »').join(' '):''}</p><p class="small" style="margin:0">Bonne réponse : <b class="good">${esc(m.r)}</b> · ta réponse : ${esc(m.y)}</p></div>`).join('')}</details>`:''}
