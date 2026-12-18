@@ -6,7 +6,7 @@
 <title>Soirée Manga</title>
 <meta name="claude:search" content="Application de jeux de soirée sur les mangas et animés, à jouer en se passant le téléphone. Jeux : Imposteur, Enchères en équipes ou à l'aveugle, Chrono 1 minute, Vrai ou faux, Qui suis-je, défi du jour façon Wordle et mode tournoi, sur quinze animés dont One Piece, Naruto et Dragon Ball Z. Interface sombre façon appli de jeu, avec un bandeau rouge flamboyant et des cartes colorées par jeu.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d1129">
+<meta name="theme-color" content="#111a42">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -18,11 +18,11 @@
 @font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
 :root{color-scheme:dark;
 /* Couleurs : fond navy, surfaces, texte, accent or mat (boutons primaires) */
---bg:#0d1129;--s1:#151a3a;--s2:#1c2348;--s3:#262d55;--ink:#f2f3fa;--muted:#9aa3c7;--dark:#12101a;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.14);
---gold:#e5b820;--gold-h:#eec43a;--red:#ff5a5f;--orange:#ff9f43;--teal:#2dd4bf;--pink:#ff6fb5;--blue:#5b8cff;--ok:#2ec46b;
---hero:linear-gradient(165deg,#a81f1a 0%,#7a1512 48%,#3d0c10 100%);--daily:linear-gradient(135deg,#e6c25a,#d4a83a);
+--bg:#111a42;--s1:#1a2455;--s2:#232f68;--s3:#2e3b7a;--ink:#f5f6fc;--muted:#adb6dc;--dark:#12101a;--line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.18);
+--gold:#f2c230;--gold-h:#f7cf4f;--red:#ff5a5f;--orange:#ff9f43;--teal:#2dd4bf;--pink:#ff6fb5;--blue:#5b8cff;--ok:#2ec46b;
+--hero:linear-gradient(160deg,#d62d22 0%,#a51d18 45%,#5c1218 100%);--daily:linear-gradient(135deg,#f6d77a,#eabf4f);
 /* Rayons, espacements (grille de 8 px), barres */
---r:16px;--r-lg:20px;--r-xl:24px;--sp:8px;--glass:rgba(13,17,41,.94);--fade:rgba(13,17,41,0)}
+--r:16px;--r-lg:20px;--r-xl:24px;--sp:8px;--glass:rgba(17,26,66,.95);--fade:rgba(17,26,66,0)}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -151,6 +151,7 @@ button.pri:hover{background:var(--gold-h)}
 .feat span:not(.kick){font-weight:400;opacity:.85;font-size:14px;line-height:1.35}
 .feat i,.feat .fic{font-style:normal;font-size:20px;width:44px;height:44px;border-radius:99px;border:1.5px solid rgba(26,20,8,.35);display:grid;place-items:center;flex:none}
 .feat .fic svg{width:22px;height:22px}
+.feat .fgo{width:52px;height:52px;border-radius:99px;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.35);border:1.5px solid rgba(26,20,8,.25);font-size:20px;font-weight:900}.feat .fgo svg{width:26px;height:26px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{--c:var(--red);display:grid;gap:6px;align-content:start;text-align:left;padding:16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);min-height:132px}
 .tile:hover{border-color:var(--c)}
@@ -235,16 +236,16 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 /* Hero : rouge mat, centré, sans glow */
 .hhero{position:relative;background:var(--hero);padding:calc(20px + env(safe-area-inset-top,0px)) 0 14px;border-radius:0 0 var(--r-xl) var(--r-xl)}
 .hhero .wrap{display:grid;gap:12px;justify-items:center;text-align:center}.hrow{display:grid;justify-items:center;gap:6px}.hrow .logo{width:56px;height:56px;flex:none}.hrow h1{font-size:clamp(30px,8vw,38px)}.hrow p{margin:0;font-weight:500;opacity:.8;font-size:15px}
-.hplayers{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;padding:12px 4px 2px;color:var(--ink);font-weight:500}.hplayers .avs{display:flex;padding-right:8px}.hplayers .avs .av{width:36px;height:36px;margin-right:-8px;box-shadow:0 0 0 2px #5e1210}.hplayers .hp-t{opacity:.85;font-size:15px}.hplayers .hp-t b{font-weight:700}.hplayers i{font-style:normal;font-size:20px;opacity:.6}
+.hplayers{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;padding:12px 4px 2px;color:var(--ink);font-weight:500}.hplayers .avs{display:flex;padding-right:8px}.hplayers .avs .av{width:36px;height:36px;margin-right:-8px;box-shadow:0 0 0 2px #8a1a16}.hplayers .hp-t{opacity:.85;font-size:15px}.hplayers .hp-t b{font-weight:700}.hplayers i{font-style:normal;font-size:20px;opacity:.6}
 .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw);position:sticky;top:0;z-index:6;background:linear-gradient(var(--bg) 75%,var(--fade));padding-block:10px 14px}.cats::-webkit-scrollbar{display:none}.cats .chip{flex:none;white-space:nowrap}
 /* Sections de jeux */
 .gsec{display:grid;gap:4px}.gsec+.gsec{margin-top:8px;padding-top:20px;border-top:1px solid var(--line)}.gsec .sec{display:flex;align-items:center;gap:10px;margin:0;font-size:21px}.gsec .sec::before{content:'';width:4px;height:20px;border-radius:4px;background:var(--c)}.gsec>.small{margin:0 0 8px;font-size:14px}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:620px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.gcard{--c:var(--red);position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:4px;align-content:start;text-align:left;padding:14px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 10%,var(--s1)),var(--s1) 70%);min-height:150px;transition:transform .12s,border-color .15s;overflow:hidden}
+.gcard{--c:var(--red);position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:stretch;text-align:left;padding:12px 10px 12px 12px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 14%,var(--s1)),var(--s1) 75%);min-height:132px;transition:transform .12s,border-color .15s;overflow:hidden}
 .gcard:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}.gcard:active{transform:scale(.97)}
-.gcard .ic{width:44px;height:44px;border-radius:12px;background:var(--c);display:grid;place-items:center;margin-bottom:6px}.gcard .ic svg{width:26px;height:26px}
-.gcard b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:17px;line-height:1.15}.gcard>span:not(.ic){color:var(--muted);font-weight:400;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gcard small{padding-top:8px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.gcard .new{position:absolute;top:12px;right:12px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--s3);color:var(--ink);border:1px solid var(--line2);padding:2px 8px;border-radius:99px}
+.gcard .ic{align-self:start;width:38px;height:38px;border-radius:10px;background:var(--c);display:grid;place-items:center}.gcard .ic svg{width:24px;height:24px}.gcard .gt{display:flex;flex-direction:column;gap:4px}
+.gcard b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:15.5px;hyphens:none;line-height:1.15;padding-right:4px}.gcard .gt>span{color:#c9cfee;font-weight:400;font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.gcard small{align-self:flex-start;margin-top:auto;padding:3px 7px;border:1px solid var(--line2);border-radius:7px;color:var(--ink);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.3}
+.gcard .new{position:absolute;top:8px;right:8px;width:8px;height:8px;padding:0;font-size:0;border-radius:99px;background:var(--gold)}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.tabs button{font-size:11px}}form.row button{flex:none}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{--c:var(--teal);display:grid;justify-items:start;gap:2px;text-align:left;padding:12px 14px;border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 28%,var(--s1)),var(--s1) 75%);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);min-height:0}
@@ -271,15 +272,15 @@ details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:
 .tban{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-radius:var(--r);background:var(--s1);border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line));text-align:left;font-weight:500}.tban b{font-weight:700}.tban em{font-style:normal;font-weight:700;color:var(--gold);flex:none}
 /* Raccourcis : En ligne / Contre l'IA / Solo */
 .qmodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.qmode{--c:var(--teal);display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;padding:14px 8px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);min-height:96px;transition:transform .12s,border-color .15s}
+.qmode{display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;padding:14px 8px 12px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line2);min-height:104px;transition:transform .12s,border-color .15s}
 .qmode:hover{border-color:var(--line2)}.qmode:active{transform:scale(.97)}
-.qmode .ic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 80%,var(--s1));display:grid;place-items:center;margin-bottom:6px}.qmode .ic svg{width:24px;height:24px}
+.qmode .qi{width:34px;height:34px;color:var(--gold);margin-bottom:6px}
 .qmode b{font-size:15px;line-height:1.2}.qmode small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.25}
 .rlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:2px max(16px,4vw)}.rlist::-webkit-scrollbar{display:none}
 .rchip{--c:var(--red);flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--s1);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);font-size:15px}
 .rchip .ic{width:34px;height:34px;border-radius:99px;background:var(--c);display:grid;place-items:center}.rchip .ic svg{width:22px;height:22px}
 .finder{position:sticky;top:0;z-index:6;margin:0 calc(-1*max(16px,4vw));padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw) 6px;background:linear-gradient(var(--bg) 82%,var(--fade));display:grid;gap:4px}
-.finder .cats{position:static;margin:0 calc(-1*max(16px,4vw));padding:4px max(16px,4vw) 8px;background:none}
+.finder .frow{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:4px max(16px,4vw) 8px}.finder .frow::-webkit-scrollbar{display:none}.finder .frow .search{flex:0 0 min(48vw,200px);min-height:44px;padding:0 12px}.finder .frow .search input{min-height:42px;font-size:15px}.finder .cats{position:static;display:flex;gap:8px;margin:0;padding:0;background:none;overflow:visible}.finder .cats .chip{min-height:44px;padding:6px 14px;font-weight:500;background:transparent;border-color:var(--line2)}.finder .cats .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--dark);font-weight:700}
 .cats .chip em{font-style:normal;font-size:12px;font-weight:800;opacity:.6;margin-left:2px}
 .search{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:0 14px;min-height:50px;color:var(--muted)}
 .search:focus-within{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
@@ -1887,21 +1888,25 @@ const GNEW=['bt','qd','tp','dr'];
 const GTAGS={imp:'bluff mensonge vote',enc:'équipes argent vente',dr:'équipes choix',vf:'quiz questions seul',qsj:'quiz indices seul devinette',qd:'quiz citations répliques seul',pd:'lettres mots seul',chr:'temps vitesse noms',mi:'équipes mots faire deviner',bt:'musique chanson opening',tp:'débat vote dilemme',tr:'enchaîner plusieurs classement'};
 const RECENT=store.get('recent',[]);
 const markRecent=k=>{const i=RECENT.indexOf(k);if(i>=0)RECENT.splice(i,1);RECENT.unshift(k);RECENT.length=Math.min(RECENT.length,4);store.set('recent',RECENT)};
+const QI={on:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+ ai:'<path d="M9.5 4.5a3 3 0 0 0-4.8 2.6A3 3 0 0 0 3.5 12a3 3 0 0 0 1.6 4.6 3 3 0 0 0 4.4 2.9M9.5 4.5V19.5M14.5 4.5a3 3 0 0 1 4.8 2.6 3 3 0 0 1 1.2 4.9 3 3 0 0 1-1.6 4.6 3 3 0 0 1-4.4 2.9M14.5 4.5v15M6.5 9.5h3M14.5 14h3M6.5 14.5h3M14.5 9h2.5"/>',
+ solo:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.6-6 7.5-6s6.7 2 7.5 6"/>'};
+const CSHORT={bluff:'Bluff',quiz:'Quiz',vite:'Rapidité',fun:'Ambiance'};
 function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done,P=S.players,cat=CATS.some(c=>c[0]==S.cat)?S.cat:'all';
  const G=Object.fromEntries(GAMES.map(([k,t,ds,c])=>[k,{a:'open',g:k,t,ds,c,ic:ICON[k]}]));G.tr={a:'openT',t:'Tournoi',ds:tOn?`Manche ${T.i+1} sur ${T.plan.length} en cours.`:'Plusieurs jeux à la suite, un seul classement.',c:'var(--blue)',ic:ICON.tr};
- const card=k=>{const x=G[k];return `<button class="gcard" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''} data-q="${esc((x.t+' '+x.ds+' '+GMETA[k]+' '+(GTAGS[k]||'')+' '+(CATS.find(c=>c[4].includes(k))||[,''])[1]).toLowerCase())}">${GNEW.includes(k)?'<em class="new">Nouveau</em>':''}<span class="ic">${x.ic}</span><b>${x.t}</b><span>${x.ds}</span><small>${GMETA[k]}</small></button>`};
+ const card=k=>{const x=G[k];return `<button class="gcard" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''} data-q="${esc((x.t+' '+x.ds+' '+GMETA[k]+' '+(GTAGS[k]||'')+' '+(CATS.find(c=>c[4].includes(k))||[,''])[1]).toLowerCase())}">${GNEW.includes(k)?'<em class="new">Nouveau</em>':''}<span class="ic">${x.ic}</span><span class="gt"><b>${x.t}</b><span>${x.ds}</span><small title="${esc(GMETA[k])}">${CSHORT[(CATS.find(c=>c[4].includes(k))||['fun'])[0]]}</small></span></button>`};
  const secs=CATS.filter(c=>cat=='all'||cat==c[0]);
  const rec=RECENT.filter(k=>G[k]);
- const qm=(a,v,g,c,ic,t,s)=>`<button class="qmode" style="--c:${c}" data-a="${a}" ${v?`data-v="${v}"`:''} ${g?`data-g="${g}"`:''}><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></button>`;
+ const qm=(a,v,g,c,ic,t,s)=>`<button class="qmode" data-a="${a}" ${v?`data-v="${v}"`:''} ${g?`data-g="${g}"`:''}><svg class="qi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QI[ic]}</svg><b>${t}</b><small>${s}</small></button>`;
  return `<header class="hhero"><div class="wrap"><div class="hrow">${LOGO}<h1>Soirée Manga</h1><p>${S.animes.length} animé${S.animes.length>1?'s':''} · ${GAMES.length+1} jeux</p></div>
 <button class="hplayers" data-a="profHub" aria-label="Joueurs et profils"><span class="avs">${P.slice(0,5).map(av).join('')}</span><span class="hp-t"><b>${P.length} joueur${P.length>1?'s':''}</b> · Profils</span><i aria-hidden="true">›</i></button></div></header>
 <main class="band"><div class="wrap stack">
 ${tOn?`<button class="tban" data-a="openT"><span><b>Tournoi en cours</b> · Manche ${T.i+1}/${T.plan.length}</span><em>Reprendre</em></button>`:''}
-<button class="feat" data-a="openDaily"><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><i aria-hidden="true">${d.done?'✓':'›'}</i></button>
-<div class="qmodes">${qm('openRoom','','','var(--teal)',ICON.on,'En ligne','Chacun son tél.')}${qm('aiGo','','vf','#8b5cf6',ICON.ai,"Contre l'IA",'Seul, sans réseau')}${qm('go','solo','','var(--pink)',ICON.solo,'Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
+<button class="feat" data-a="openDaily"><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><span class="fgo" aria-hidden="true">${d.done?'✓':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>'}</span></button>
+<div class="qmodes">${qm('openRoom','','','','on','En ligne','Chacun son tél.')}${qm('aiGo','','vf','','ai',"Contre l'IA",'Sans réseau')}${qm('go','solo','','','solo','Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
 ${rec.length?`<section class="gsec recent" style="--c:var(--gold)"><h2 class="sec">Rejouer</h2><div class="rlist">${rec.map(k=>{const x=G[k];return `<button class="rchip" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}><span class="ic">${x.ic}</span>${x.t}</button>`}).join('')}</div></section>`:''}
-<div class="finder"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="sr">Rechercher un jeu</span><input id="gq" type="search" placeholder="Rechercher un jeu" autocomplete="off" enterkeyhint="search"></label>
-<div class="cats" role="group" aria-label="Catégories de jeux"><button class="chip" data-a="cat" data-v="all" aria-pressed="${cat=='all'}">Tous <em>${GAMES.length+1}</em></button>${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]} <em>${c[4].length}</em></button>`).join('')}</div></div>
+<div class="finder"><div class="frow"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="sr">Rechercher un jeu</span><input id="gq" type="search" placeholder="Rechercher" autocomplete="off" enterkeyhint="search"></label>
+<span class="cats" role="group" aria-label="Catégories de jeux"><button class="chip" data-a="cat" data-v="all" aria-pressed="${cat=='all'}">Tous</button>${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c[0]}" aria-pressed="${cat==c[0]}">${CSHORT[c[0]]}</button>`).join('')}</span></div></div>
 ${secs.map(([id,n,sub,c,ks])=>`<section class="gsec" style="--c:${c}"><h2 class="sec">${n}</h2><p class="small">${sub}</p><div class="gcards">${ks.map(card).join('')}</div></section>`).join('')}
 <p class="small noq" hidden>Aucun jeu ne correspond. Essaie « quiz », « équipes » ou « seul ».</p>
 ${scoreboard()}<button class="tip" id="tipOpen">Le jeu te plaît ? Offre un verre au créateur</button><p class="links"><button class="ghost" data-a="go" data-v="about">À propos</button></p></div></main>${nav()}`}
