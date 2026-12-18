@@ -301,6 +301,21 @@ body.searching .gsec>.small,body.searching .recent{display:none}
 .gsec[hidden],.gcard[hidden]{display:none}
 @media(max-width:360px){.qmode small{display:none}}
 
+/* --- Écran Réglages --- */
+.setpage>.gsec+.gsec{margin-top:4px}.setpage .gsec{gap:10px}
+.setpage .players{margin:12px 0 10px}.setpage #addP+.small{margin:10px 0 0}
+.setpage .panel.opt .row{margin-top:12px}.setpage .panel.opt>h3+.row{margin-top:14px}
+.setpage .panel.opt .row>.chip{padding:6px 2px;font-size:14.5px;min-width:0}.setpage .antile{min-height:48px}
+.setlist.panel{padding:4px 16px}.setlist.panel.opt{padding:4px 16px 16px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;font:inherit}
+.setrow+.setrow{border-top:1px solid var(--line)}
+.setrow>span{flex:1;display:grid;gap:2px;min-width:0}.setrow b{font-size:16px}.setrow small{color:var(--muted);font-size:13.5px;line-height:1.35;font-weight:400}
+.setrow .chev{flex:none;font-style:normal;font-size:26px;line-height:1;color:var(--muted)}
+.setrow .sw{flex:none;position:relative;width:50px;height:30px;border-radius:99px;background:var(--s3,#3a3f63);transition:background .2s}
+.setrow .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
+.setrow[aria-checked=true] .sw{background:var(--ok)}.setrow[aria-checked=true] .sw::after{transform:translateX(20px)}
+.setrow .sm{flex:none;min-height:40px;padding:6px 12px;font-size:14px;border:1px solid var(--line);color:var(--ink)}.setrow .sm:disabled{opacity:.4}
+button.setrow:active{transform:none;opacity:.7}
 /* --- Écran de réglages d'un jeu --- */
 .ghead{--c:var(--red);display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:var(--r-lg);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,var(--s1)),var(--s1) 80%);border:1px solid color-mix(in srgb,var(--c) 28%,var(--line))}
 .ghead .ic{width:64px;height:64px;border-radius:16px;background:var(--c);display:grid;place-items:center}.ghead .ic svg{width:40px;height:40px}
@@ -2292,25 +2307,32 @@ function gFilter(){const q=($('#gq')?.value||'').trim().toLowerCase().normalize(
  document.querySelectorAll('.gsec:not(.recent)').forEach(s=>{let m=0;s.querySelectorAll('.gcard').forEach(c=>{const ok=!q||c.dataset.q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q);c.hidden=!ok;if(ok)m++});s.hidden=!m;n+=m});
  const e=$('.noq');if(e)e.hidden=!!n;document.body.classList.toggle('searching',!!q)}
 
-function settings(){return `<header class="appbar">${LOGO}<div><h1>Réglages</h1><p>Joueurs, animés, difficulté et affichage</p></div></header>
-<main class="band"><div class="wrap stack">
-<div class="panel"><h3>Joueurs</h3><p class="small">Ils servent pour les tours de jeu et les scores.</p><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
-<form id="addP" class="row" style="flex-wrap:nowrap"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off"><button class="ink">Ajouter</button></form></div>
-<div class="panel anpick"><div class="anhead"><h3>Animés en jeu</h3><span class="ancount"><b>${S.animes.length}</b> / ${Object.keys(ANIME).length}</span></div>
-<p class="small">${S.animes.length?`${cats().length} catégories, ${VF.filter(q=>S.animes.includes(q[0])).length} questions vrai ou faux, ${QSJ.filter(q=>S.animes.includes(q[0])).length} persos mystère.`:'Aucun animé choisi : touche ceux que vous avez vus.'}</p>
-<p class="small anhint">Astuce : touche « Tout cocher », puis décoche les animés que quelqu'un n'a pas vus.</p>
-<div class="anbtns"><button data-a="animeAll" ${S.animes.length==Object.keys(ANIME).length?'disabled':''}>Tout cocher</button><button data-a="animeNone" ${S.animes.length?'':'disabled'}>Tout décocher</button></div>
+function settings(){const nA=Object.keys(ANIME).length,nS=seenCount(),seg=(a,opts,cur)=>`<div class="row">${opts.map(([v,n])=>`<button class="chip" data-a="${a}" data-v="${v}" aria-pressed="${cur==v}">${n}</button>`).join('')}</div>`,
+ sw=(a,on,t,s)=>`<button class="setrow" data-a="${a}" role="switch" aria-checked="${!!on}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><i class="sw" aria-hidden="true"></i></button>`,
+ lnk=(v,t,s)=>`<button class="setrow" data-a="go" data-v="${v}"><span><b>${t}</b><small>${s}</small></span><i class="chev" aria-hidden="true">›</i></button>`;
+return `<header class="appbar">${LOGO}<div><h1>Réglages</h1><p>Joueurs, animés et préférences</p></div></header>
+<main class="band"><div class="wrap stack setpage">
+<section class="gsec" style="--c:var(--gold)"><h2 class="sec">La partie</h2>
+<div class="panel"><div class="anhead"><h3>Joueurs</h3><span class="ancount"><b>${S.players.length}</b> joueur${S.players.length>1?'s':''}</span></div><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
+<form id="addP" class="row" style="flex-wrap:nowrap"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off"><button class="ink">Ajouter</button></form><p class="small">Ils servent pour les tours de jeu et les scores.</p></div>
+<div class="panel anpick"><div class="anhead"><h3>Animés en jeu</h3><span class="ancount"><b>${S.animes.length}</b> / ${nA}</span></div>
+<p class="small">${S.animes.length?`${cats().length} catégories · ${VF.filter(q=>S.animes.includes(q[0])).length} vrai ou faux · ${QSJ.filter(q=>S.animes.includes(q[0])).length} persos mystère`:'Aucun animé choisi : touche ceux que vous avez vus.'}</p>
+<div class="anbtns"><button data-a="animeAll" ${S.animes.length==nA?'disabled':''}>Tout cocher</button><button data-a="animeNone" ${S.animes.length?'':'disabled'}>Tout décocher</button></div>
 <div class="angrid">${Object.keys(ANIME).map(a=>{const on=S.animes.includes(a);return `<button class="antile" data-a="anime" data-k="${a}" aria-pressed="${on}" style="--ac:${PIC_AN[a]||'#5b8cff'}"><i aria-hidden="true">${on?'✓':''}</i><span>${ANIME[a].name}</span></button>`}).join('')}</div>
-${S.animes.length?'':'<p class="small anwarn" role="status">Si tu quittes sans rien cocher, on jouera avec tous les animés.</p>'}</div>
-<div class="panel"><h3>Difficulté par défaut</h3><p class="small">Tu peux aussi la changer dans chaque jeu.</p>${lvlRow(S.lvl,'data-a="setLvl"',{f:"Les persos et questions les plus connus. Parfait pour débuter.",m:"Le niveau classique.",x:"Pour les vrais fans : seconds rôles et détails de l'histoire.",z:"Au-dessus d'Expert, pour le Vrai ou faux, le Pendu et le mode solo. Les autres jeux passent en Expert."},1)}</div>
-<div class="panel"><h3>Sons et vibrations</h3><div class="row" style="margin-top:10px"><button class="chip" data-a="snd" aria-pressed="${S.snd}">${S.snd?'Sons activés':'Sons coupés'}</button><button class="chip" data-a="vib" aria-pressed="${S.vib}">${S.vib?'Vibrations activées':'Vibrations coupées'}</button></div><p class="small">Les vibrations marchent sur Android. L'iPhone ne les autorise pas pour les sites web.</p></div>
-<div class="panel"><h3>Affichage</h3><p class="lab">Taille du texte</p><div class="row">${['Normale','Grande','Très grande'].map((n,i)=>`<button class="chip" data-a="ts" data-v="${i}" aria-pressed="${S.ts==i}">${n}</button>`).join('')}</div>
-<p class="lab">Contraste</p><div class="row"><button class="chip" data-a="hc" data-v="0" aria-pressed="${!S.hc}">Normal</button><button class="chip" data-a="hc" data-v="1" aria-pressed="${!!S.hc}">Élevé</button></div>
-<p class="lab">Animations</p><div class="row"><button class="chip" data-a="rm" data-v="0" aria-pressed="${!S.rm}">Activées</button><button class="chip" data-a="rm" data-v="1" aria-pressed="${!!S.rm}">Réduites</button></div></div>
-<div class="panel"><h3>Questions déjà vues</h3><p class="small">L'appli retient ${seenCount()} question${seenCount()>1?'s':''}, persos et catégories déjà joués pour ne pas te les reproposer tout de suite. Quand tout a été vu, elle recommence.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="clearSeen" ${seenCount()?'':'disabled'}>Tout revoir depuis le début</button></p></div>
-<div class="panel"><h3>Images des persos</h3><p class="small">Vois le portrait de chaque perso, ou mets ta propre photo à la place.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="go" data-v="galerie">Voir les images des persos</button></p></div>
-<div class="panel"><h3>Têtes à débloquer</h3><p class="small">Toutes les têtes de chaque animé et ce qu'il faut faire pour les avoir.</p><p class="row" style="margin-top:8px"><button class="ghost" data-a="go" data-v="tetes">Voir les têtes</button></p></div>
-<p class="links"><button class="ghost" data-a="go" data-v="about">À propos de Soirée Manga</button></p>
+${S.animes.length?'<p class="small anhint">Astuce : coche tout, puis décoche les animés que quelqu\'un n\'a pas vus.</p>':'<p class="small anwarn" role="status">Si tu quittes sans rien cocher, on jouera avec tous les animés.</p>'}</div>
+<div class="panel opt"><h3>Difficulté par défaut</h3>${lvlRow(S.lvl,'data-a="setLvl"',{f:"Les persos et questions les plus connus. Parfait pour débuter.",m:"Le niveau classique.",x:"Pour les vrais fans : seconds rôles et détails de l'histoire.",z:"Au-dessus d'Expert, pour le Vrai ou faux, le Pendu et le mode solo. Les autres jeux passent en Expert."},1).replace('<p class="lab">Difficulté</p>','')}<p class="small">Tu peux aussi la changer dans chaque jeu.</p></div>
+</section>
+<section class="gsec" style="--c:var(--teal)"><h2 class="sec">Son et affichage</h2>
+<div class="panel opt setlist">${sw('snd',S.snd,'Sons')}${sw('vib',S.vib,'Vibrations','Sur Android. L\'iPhone ne les autorise pas pour les sites web.')}
+<p class="lab">Taille du texte</p>${seg('ts',[[0,'Normale'],[1,'Grande'],[2,'Très grande']],S.ts)}
+<p class="lab">Contraste</p>${seg('hc',[[0,'Normal'],[1,'Élevé']],S.hc?1:0)}
+<p class="lab">Animations</p>${seg('rm',[[0,'Activées'],[1,'Réduites']],S.rm?1:0)}</div>
+</section>
+<section class="gsec" style="--c:var(--pink)"><h2 class="sec">Plus</h2>
+<div class="panel setlist">${lnk('galerie','Images des persos','Vois chaque portrait, ou mets ta propre photo.')}${lnk('tetes','Têtes à débloquer','Toutes les têtes et comment les avoir.')}
+<div class="setrow"><span><b>Questions déjà vues</b><small>${nS?`${nS} retenue${nS>1?'s':''} pour ne pas te les reproposer tout de suite. Quand tout a été vu, ça recommence.`:'Rien pour l\'instant. L\'appli retient ce qui a été joué pour ne pas le reproposer tout de suite.'}</small></span><button class="ghost sm" data-a="clearSeen" ${nS?'':'disabled'}>Tout revoir</button></div>
+${lnk('about','À propos de Soirée Manga','Contenu, données, installer l\'appli.')}</div>
+</section>
 </div></main>${nav()}`}
 
 function about(){const nq=VF.length,nc=Object.values(ANIME).reduce((n,a)=>n+a.cats.length,0)+Object.values(HARD).reduce((n,h)=>n+h.cats.length,0);
