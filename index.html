@@ -1966,16 +1966,16 @@ const FEAT_V={perf:(f,a)=>(f.perf||{})[a],games:(f,a)=>(f.games||{})[a],tw:(f,a)
 /* Missions visibles (persos principaux) : 'm:type:N', le texte et le compteur sont affichés */
 /* Textes des défis : on précise toujours le mode qui compte.
    « à plusieurs sur un téléphone » = partie locale (pas en ligne, pas contre l'IA). */
-const PL=' (§)',MODE_V="à plusieurs sur un même téléphone, en ligne, ou contre l'IA en Moyen, Expert ou Impossible",MODE_H="à plusieurs sur un même téléphone, en ligne contre de vrais joueurs, ou contre l'IA en Impossible";
-const MISSION={games:(n,a)=>`Termine ${n} parties avec ${animeName(a)} uniquement (à plusieurs sur un même téléphone ou en solo)`,
+const PL=' (§)',MODE_V="IA : Moyen ou plus",MODE_H="IA : Impossible seulement";
+const MISSION={games:(n,a)=>`Termine ${n} parties avec ${animeName(a)} uniquement (solo compris)`,
  tw:(n,a)=>`Réussis ${n} Entraînements ${animeName(a)} uniquement en solo (7/10 ou plus, n'importe quel niveau)`,tk:(n,a)=>`Fais 8/10 ou plus à ${n} Entraînements ${animeName(a)} uniquement en solo (n'importe quel niveau)`,
  perf:(n,a)=>`Fais 10/10 à ${n} Entraînement${n>1?'s':''} ${animeName(a)} uniquement en solo, niveau Expert ou Impossible`,
  wins:n=>`Gagne ${n} parties`+PL,imp:n=>`Gagne ${n} parties d'Imposteur en étant l'imposteur`+PL,civ:n=>`Démasque l'imposteur ${n} fois à l'Imposteur, sans être l'imposteur`+PL,
  enc:n=>`Termine ${n} parties d'Enchères`+PL,chr:n=>`Cite ${n} noms en une seule manche de Chrono 1 minute`+PL,pdp:n=>`Trouve ${n} mots au Pendu manga sans aucune erreur`+PL,
  pd:n=>`Trouve ${n} mots au Pendu manga`+PL,qsj:n=>`Trouve ${n} persos au Qui suis-je ?`+PL,qd:n=>`Gagne ${n} parties de Qui a dit ça ?`+PL,bt:n=>`Trouve ${n} chansons au Blind test fredonné`+PL,
  mi:n=>`Termine ${n} parties de Mot interdit`+PL,tour:n=>`Termine ${n} tournois`+PL,vf:n=>`Gagne ${n} parties de Vrai ou faux`+PL,dr:n=>`Gagne ${n} Drafts d'équipe`+PL,
- drx:n=>`Gagne ${n} Drafts d'équipe contre de vrais joueurs (même téléphone ou en ligne) ou contre l'IA en Expert ou Impossible`,tp:n=>`Sois ${n} fois dans la majorité à Tu préfères ?`+PL,
- rk:n=>`Joue ${n} Classements de la table (en ligne, ou contre l'IA en Moyen, Expert ou Impossible)`,
+ drx:n=>`Gagne ${n} Drafts d'équipe`+PL,tp:n=>`Sois ${n} fois dans la majorité à Tu préfères ?`+PL,
+ rk:n=>`Joue ${n} Classements de la table`+PL,
  dwin:n=>`Trouve ${n} persos du défi du jour (solo)`,d1:n=>`Trouve ${n} défis du jour du premier coup (solo)`,dmiss:n=>`Rate ${n} défis du jour (solo)`,dstreak:n=>`Fais une série de ${n} jours au défi du jour (solo)`,
  pm:n=>`Fais une série de ${n} en Plus ou moins (solo, n'importe quel mode)`,flou:n=>`Marque ${n} points en une partie de Perso flou (solo)`,ch:n=>`Fais une chaîne de ${n} noms en une partie de La chaîne (solo)`,
  q20:n=>`Trouve ${n} persos mystère (solo)`,ult:n=>`Termine ${n} Défis ultimes (solo)`,qdj:n=>`Termine ${n} quiz du jour (solo)`,
@@ -4061,7 +4061,7 @@ function avGot(x){const an=animeName(x.a);if(x.streak)return `${x.streak} Entra�
  return x.need?`${x.need} % de progression sur ${an}.`:'Disponible dès le départ.'}
 function tetes(){const P=profs(),L=P.list,p=L.find(q=>q.id===S.tp)||profActive(),c=avCtx(p),u=new Set(p.unlocked||[]),tot=avCount(p);
  return `${top('Têtes à débloquer')}<main class="band"><div class="wrap stack">
-<div class="panel"><p class="small" style="margin-top:0">Chaque joueur débloque ses propres têtes. La progression d'un animé monte de 1 % par partie terminée avec cet animé et de 2 % quand son défi du jour est réussi, 2 % au plus par jour. Les défis secrets ne disent pas tout : à toi de deviner.</p><p class="small">Un défi « avec One Piece » ne compte que les parties sur One Piece : la manche quand elle a un animé (Imposteur, Chrono, Pendu, Qui suis-je, Blind test, Enchères, Draft), sinon toute la partie si seul cet animé est coché. Chaque animé a aussi un perso qui ne se débloque qu'en jouant avec tous les animés cochés.</p><p class="small">Les parties en ligne et contre l'IA comptent aussi (pour le joueur du solo de ce téléphone). Défis visibles : à plusieurs, en ligne, ou contre l'IA en Moyen, Expert ou Impossible. Défis secrets : seulement à plusieurs sur un même téléphone, en ligne contre de vrais joueurs, ou contre l'IA en Impossible.</p>
+<div class="panel"><p class="small" style="margin-top:0">Chaque joueur débloque ses propres têtes. La progression d'un animé monte de 1 % par partie terminée avec cet animé et de 2 % quand son défi du jour est réussi, 2 % au plus par jour. Les défis secrets ne disent pas tout : à toi de deviner.</p><p class="small">Un défi « avec One Piece » ne compte que les parties sur One Piece : la manche quand elle a un animé (Imposteur, Chrono, Pendu, Qui suis-je, Blind test, Enchères, Draft), sinon toute la partie si seul cet animé est coché. Chaque animé a aussi un perso qui ne se débloque qu'en jouant avec tous les animés cochés.</p><p class="small">Toutes les parties contre d'autres joueurs comptent (même téléphone ou en ligne). Contre l'IA : Moyen ou plus pour les défis visibles, Impossible seulement pour les défis secrets.</p>
 ${L.length>1?`<div class="row">${L.map(q=>`<button class="chip" data-a="tetesP" data-v="${q.id}" aria-pressed="${q.id===p.id}">${esc(q.pseudo)}</button>`).join('')}</div>`:''}
 <p style="margin-bottom:0"><b>${esc(p.pseudo)}</b> : ${tot} tête${tot>1?'s':''} sur ${AVATARS.length}</p></div>
 ${AV_ANIMES.map((a,ai)=>{const A=AVATARS.filter(x=>x.a==a),n=A.filter(x=>u.has(x.id)||avOpen(x,c)).length,v=Math.min(100,c.prog[a]|0);
