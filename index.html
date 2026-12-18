@@ -339,6 +339,11 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .avsec .lab,.pbars>div{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 3.2em;gap:10px;align-items:center}
 .avsec .lab small,.pbars small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .pbars{display:grid;gap:10px;font-size:14px;font-weight:700}
+.pbar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:4px}.pbar .bar{display:block;height:5px;background:rgba(255,255,255,.12)}.pbar small{font-size:12px;color:var(--muted);font-weight:600}.phead .pbar{max-width:240px}
+em.solo{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}.plist .back-in{font-style:normal;font-weight:700;color:var(--gold);font-size:14px;flex:none}.plist.saved button{background:var(--s1)}
+details.link{border-top:1px solid var(--line);margin-top:12px}details.link summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;margin:4px 0}details.link summary::-webkit-details-marker{display:none}details.link summary::after{content:'+';margin-left:auto;color:var(--gold);font-size:20px}details.link[open] summary::after{content:'−'}
+.pcode{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--s2);font:600 12px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.chip.solo-t{display:flex;width:fit-content;margin:4px 0 8px}
 .avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(min-width:420px){.avgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .avc{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;min-height:0;background:var(--s2);border:1px solid var(--line);border-radius:14px;font-size:11.5px;font-weight:700;line-height:1.15}
 .avc .av{width:48px;height:48px}.avc>span:not(.av){overflow-wrap:anywhere;text-align:center}
@@ -1685,13 +1690,12 @@ const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.pa
 const S={screen:'home',players:store.get('players',['Hugo','Joueur 2','Joueur 3']),animes:store.get('animes2',Object.keys(ANIME)),scores:{},g:{}};
 let tick=null,actx=null;
 /* ---------- Profils joueurs : pseudo + tête de perso déblocable ----------
-   mp_profiles_v1       : {list:[{id,pseudo,avatarId,unlocked:[avatarIds]}]}, dans l'ordre de S.players
-   mp_anime_progress_v1 : {op:0-100, na:0-100, ...}
-   mp_anime_progress_day: {date, g:{op:gagné aujourd'hui}} pour le plafond quotidien
+   mp_profiles_v1 : {active:id du joueur du solo, v2, list:[{id,pseudo,avatarId,unlocked,prog:{op:0-100,...},
+                    day:{date,g:{op:gagné aujourd'hui}}, feats:{compteurs d'exploits}}]}, dans l'ordre de S.players
+   (mp_anime_progress_v1 et mp_feats_v1, l'ancienne progression commune, sont recopiés une fois dans chaque profil.)
    Progression : +1 % par partie terminée avec cet animé, +2 % si le défi du jour de cet animé est réussi,
    2 % maximum par animé et par jour (100 % demande donc au moins 50 jours). Gains seulement en fin de
-   partie ou au défi validé.
-   mp_feats_v1 : compteurs d'exploits (séries d'Entraînement, défis cachés), voir AVATARS. */
+   partie ou au défi validé. Chaque joueur a sa progression : voir progGame et featGame. */
 const PROF_MAX=8,PROG_DAY_CAP=2,PROG_GAME=1,PROG_WIN=2;
 const AV_ANIMES=['op','na','db','ds','jjk','mha','snk','hxh','bl','dn','fma','ft','csm','hq','opm'];
 /* Comment se débloque chaque tête (entrées séparées par « ; ») :
@@ -1727,39 +1731,72 @@ const AVI=Object.fromEntries(AVATARS.map(x=>[x.id,x]));
 const AV_START=AVATARS.filter(x=>!x.need&&!x.streak&&!x.feat).map(x=>x.id);
 var PROFS=null;
 const strHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
-const progGet=()=>store.get('anime_progress_v1',{});
-/* Exploits (compteurs locaux) : mp_feats_v1 + records déjà stockés par le mode solo et le défi */
-const featGet=()=>store.get('feats_v1',{});
-function featStats(){const f=Object.assign({imp:0,enc:0,bt:0,mi:0,tour:0,pdp:0,chr:0,d1:0,dmiss:0,train:{},perf:{}},featGet()),sp=store.get('solo',{});
- f.surv=Math.max((sp.surv||{}).x|0,(sp.surv||{}).z|0);f.clm=sp.clm|0;f.boss=(sp.boss&&sp.boss.wins)|0;f.dstreak=(store.get('dstreak',{}).best)|0;return f}
-const avCtx=()=>({prog:progGet(),f:featStats()});
-const avOpen=(x,c)=>{c=c||avCtx();if(x.streak)return (((c.f.train||{})[x.a]||{}).b|0)>=x.streak;if(x.feat){const k=x.feat.k;return ((FEAT_V[k]?FEAT_V[k](c.f,x.a):c.f[k])|0)>=x.feat.n}return !x.need||(c.prog[x.a]|0)>=x.need};
+/* Progression et exploits propres à chaque profil (p.prog, p.day, p.feats).
+   Parties à plusieurs : les gains vont aux joueurs de la partie (S.players), certains exploits au gagnant.
+   Solo et défi du jour : au joueur choisi comme « joueur du solo » (P.active). */
+const progGet=p=>(p&&p.prog)||{};
+const FEAT0=()=>({imp:0,enc:0,bt:0,mi:0,tour:0,pdp:0,chr:0,d1:0,dmiss:0,dstreak:0,surv:0,clm:0,boss:0,train:{},perf:{}});
+const featStats=p=>Object.assign(FEAT0(),(p&&p.feats)||{});
+const avCtx=p=>({prog:progGet(p),f:featStats(p)});
+const avOpen=(x,c)=>{if(x.streak)return (((c.f.train||{})[x.a]||{}).b|0)>=x.streak;if(x.feat){const k=x.feat.k;return ((FEAT_V[k]?FEAT_V[k](c.f,x.a):c.f[k])|0)>=x.feat.n}return !x.need||(c.prog[x.a]|0)>=x.need};
 /* Ce qu'il faut faire pour une tête verrouillée (les défis cachés ne donnent qu'un indice) */
-function avHow(x,c){c=c||avCtx();if(x.streak){const t=(c.f.train||{})[x.a]||{};return `${x.n} — réussis ${x.streak} Entraînements ${animeName(x.a)} d'affilée en Expert (9/10 ou plus). Record : ${t.b|0}`}
+function avHow(x,c){if(x.streak){const t=(c.f.train||{})[x.a]||{};return `${x.n} — réussis ${x.streak} Entraînements ${animeName(x.a)} d'affilée en Expert (9/10 ou plus). Record : ${t.b|0}`}
  if(x.feat)return `Défi caché — « ${x.feat.h} »`;return `${x.n} — atteins ${x.need} % sur ${animeName(x.a)}`}
-/* Vérifie les nouveaux déblocages et les annonce */
-function avCheck(){const c=avCtx(),seen=store.get('av_open',null),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);
- if(seen){const now=open.filter(id=>!seen.includes(id)).map(id=>AVI[id]);if(now.length)setTimeout(()=>{try{stamp(now.length>1?now.length+' têtes débloquées':now[0].n+' débloqué')}catch(e){}},900)}
- store.set('av_open',open);profSync()}
-function featAdd(k,v){const f=featGet();f[k]=(f[k]|0)+(v||1);store.set('feats_v1',f)}
-function featMax(k,v){const f=featGet();if((v|0)>(f[k]|0)){f[k]=v|0;store.set('feats_v1',f)}}
+const avCount=p=>{const c=avCtx(p),u=new Set(p.unlocked||[]);return AVATARS.filter(x=>u.has(x.id)||avOpen(x,c)).length};
+const profActive=()=>{const P=profs();return P.list.find(p=>p.id===P.active)||P.list[0]};
+const profsIn=names=>(names||S.players).map(profOf).filter(Boolean);
+function featAdd(p,k,v){if(!p)return;const f=p.feats=p.feats||{};f[k]=(f[k]|0)+(v||1)}
+function featMax(p,k,v){if(!p)return;const f=p.feats=p.feats||{};if((v|0)>(f[k]|0))f[k]=v|0}
+/* Vérifie les nouveaux déblocages de chaque profil et les annonce */
+function avCheck(){const P=profs(),news=[];
+ P.list.forEach(p=>{const c=avCtx(p),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id),had=new Set(p.unlocked||[]);
+  open.forEach(id=>{if(!had.has(id))news.push([p.pseudo,AVI[id].n])});p.unlocked=[...new Set([...(p.unlocked||[]),...open])]});
+ store.set('profiles_v1',P);
+ if(news.length)setTimeout(()=>{try{stamp(news.length>1?news.length+' têtes débloquées':news[0][1]+' pour '+news[0][0])}catch(e){}},900)}
 /* Appelé à chaque fin de partie (rec) : met à jour les exploits */
-function featGame(game,winner){const g=S.g||{};
- if(game=='Imposteur'&&winner)featAdd('imp');else if(game=='Enchères')featAdd('enc');else if(game=='Blind test fredonné'&&winner)featAdd('bt');
- else if(game=='Mot interdit')featAdd('mi');else if(game=='Tournoi')featAdd('tour');else if(game=='Pendu manga'&&winner&&!g.err)featAdd('pdp');
- else if(game=='Chrono 1 minute')featMax('chr',g.n);
- else if(/^Solo/.test(game)&&g.solo=='train'&&ANIME[g.k]){const f=featGet(),t=(f.train=f.train||{})[g.k]=f.train[g.k]||{s:0,b:0},hard=['x','z'].includes(dOf(g.d));
-  if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1}store.set('feats_v1',f)}}
-function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice()}}
+function featGame(game,winner){const g=S.g||{},W=profsIn(String(winner||'').split(' et ').filter(Boolean)),all=profsIn(),me=profActive();
+ if(game=='Imposteur')W.forEach(p=>featAdd(p,'imp'));else if(game=='Enchères')all.forEach(p=>featAdd(p,'enc'));
+ else if(game=='Blind test fredonné')W.forEach(p=>featAdd(p,'bt'));else if(game=='Mot interdit')all.forEach(p=>featAdd(p,'mi'));
+ else if(game=='Tournoi')profsIn(T&&T.players).forEach(p=>featAdd(p,'tour'));
+ else if(game=='Pendu manga'&&!g.err)W.forEach(p=>featAdd(p,'pdp'));
+ else if(game=='Chrono 1 minute')W.forEach(p=>featMax(p,'chr',g.n));
+ else if(game=='Défi du jour')featMax(me,'dstreak',(store.get('dstreak',{}).n)|0);
+ else if(/^Solo/.test(game)&&me){const hard=['x','z'].includes(dOf(g.d));
+  if(g.solo=='surv'&&hard)featMax(me,'surv',g.score);else if(g.solo=='clm')featMax(me,'clm',g.score);else if(g.solo=='boss'&&g.won)featAdd(me,'boss');
+  else if(g.solo=='train'&&ANIME[g.k]){const f=me.feats=me.feats||{},t=(f.train=f.train||{})[g.k]=f.train[g.k]||{s:0,b:0};
+   if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1}}}}
+function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice(),prog:{},feats:{},day:{date:'',g:{}}}}
 function profs(){if(PROFS)return PROFS;let P=store.get('profiles_v1',null);if(!P||!Array.isArray(P.list))P={list:[]};
- P.list=P.list.filter(p=>p&&p.pseudo).map(p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[p.avatarId||p.avatar]?(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:(p.unlocked||[]).filter(id=>AVI[id])}));
+ const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[p.avatarId||p.avatar]?(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:(p.unlocked||[]).filter(id=>AVI[id]),prog:p.prog||{},feats:p.feats||{},day:p.day||{date:'',g:{}}});
+ P.list=P.list.filter(p=>p&&p.pseudo).map(norm);P.saved=(P.saved||[]).filter(p=>p&&p.pseudo).map(norm);
+ /* Migration : l'ancienne progression commune (un seul compteur pour le téléphone) est recopiée dans chaque profil existant */
+ if(!P.v2){const prog=store.get('anime_progress_v1',{}),f=store.get('feats_v1',{}),sp=store.get('solo',{}),ds=store.get('dstreak',{});
+  const base=Object.assign(FEAT0(),f,{surv:Math.max((sp.surv||{}).x|0,(sp.surv||{}).z|0),clm:sp.clm|0,boss:(sp.boss&&sp.boss.wins)|0,dstreak:ds.best|0});
+  P.list.forEach(p=>{p.prog=Object.assign({},prog,p.prog);p.feats=Object.assign(JSON.parse(JSON.stringify(base)),p.feats)});P.v2=1}
  return PROFS=P}
 /* Aligne les profils sur S.players (les noms restent la référence des jeux et des scores) */
-function profSync(){const P=profs(),old=P.list,c=avCtx(),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);
- P.list=S.players.map(n=>old.find(p=>p.pseudo===n)||profNew(n));
- P.list.forEach(p=>{p.unlocked=[...new Set([...p.unlocked,...open])];if(!p.unlocked.includes(p.avatarId))p.avatarId=p.unlocked[0]});
+const profHasProg=p=>Object.values(p.prog||{}).some(v=>v>0)||Object.values(p.feats||{}).some(v=>typeof v=='number'?v>0:v&&Object.keys(v).length);
+/* Un joueur retiré de la partie (avec de la progression) n'est jamais effacé : son profil passe dans P.saved (« Joueurs enregistrés »)
+   et revient avec toute sa progression dès qu'on le remet (ou qu'on rajoute le même pseudo). */
+function profSync(){const P=profs(),old=P.list.concat(P.saved);
+ P.list=S.players.map(n=>old.find(p=>p.pseudo===n)||profNew(n));P.saved=old.filter(p=>!P.list.includes(p)&&profHasProg(p));
+ P.list.forEach(p=>{const c=avCtx(p),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);p.unlocked=[...new Set([...p.unlocked,...open])];if(!p.unlocked.includes(p.avatarId))p.avatarId=p.unlocked[0]});
+ if(!P.list.some(p=>p.id===P.active))P.active=P.list[0]&&P.list[0].id;
  store.set('profiles_v1',P)}
 const profOf=n=>profs().list.find(p=>p.pseudo===n);
+/* Relier un profil entre deux téléphones : un code à copier / partager, puis fusion en gardant le maximum */
+const PCODE='SM1.';
+function profCode(p){const d={v:1,id:p.id,n:p.pseudo,a:p.avatarId,p:p.prog||{},f:p.feats||{}};
+ return PCODE+btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function profDecode(txt){const m=String(txt||'').replace(/\s+/g,'').match(/SM1\.([A-Za-z0-9_-]+)/);if(!m)return null;
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return d&&d.v==1&&typeof d.p=='object'&&typeof d.f=='object'?d:null}catch(e){return null}}
+const numMax=(a,b)=>Math.max(+a||0,+b||0);
+function profMerge(p,d){const before=avCount(p);p.prog=p.prog||{};p.feats=p.feats||{};
+ for(const [a,v] of Object.entries(d.p))if(ANIME[a])p.prog[a]=Math.min(100,numMax(p.prog[a],v));
+ for(const [k,v] of Object.entries(d.f)){if(k=='train'||k=='perf'){const o=p.feats[k]=p.feats[k]||{};for(const [a,x] of Object.entries(v||{})){if(!ANIME[a])continue;
+   if(k=='perf')o[a]=numMax(o[a],x);else{const t=o[a]=o[a]||{s:0,b:0};t.b=numMax(t.b,x&&x.b);t.s=numMax(t.s,x&&x.s)}}}
+  else if(typeof v=='number')p.feats[k]=numMax(p.feats[k],v)}
+ avCheck();return avCount(p)-before}
 /* Renommer un joueur partout : liste, scores de la soirée, stats, tournoi */
 function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to===from||S.players.includes(to))return false;
  S.players[i]=to;const p=profOf(from);if(p)p.pseudo=to;
@@ -1767,12 +1804,10 @@ function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to==
  const st=store.get('stats',{});if(st[from]){st[to]=st[from];delete st[from];store.set('stats',st)}
  try{if(T&&T.players){T.players=T.players.map(x=>x===from?to:x);if(T.pts&&from in T.pts){T.pts[to]=T.pts[from];delete T.pts[from]}store.set('tourney',T)}}catch(e){}
  return true}
-/* Progression : ajoute v % à un animé (plafond quotidien), renvoie le gain */
-function progAdd(a,v){if(!ANIME[a]||!v)return 0;const prog=progGet(),d=today(),day=store.get('anime_progress_day',{date:'',g:{}});if(day.date!==d){day.date=d;day.g={}}
+/* Progression : ajoute v % à un animé pour un profil (plafond quotidien par profil), renvoie le gain */
+function progAdd(p,a,v){if(!p||!ANIME[a]||!v)return 0;const prog=p.prog=p.prog||{},d=today(),day=p.day=p.day||{date:'',g:{}};if(day.date!==d){day.date=d;day.g={}}
  const add=Math.max(0,Math.min(v,PROG_DAY_CAP-(day.g[a]||0),100-(prog[a]|0)));if(!add)return 0;
- prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;
- store.set('anime_progress_v1',prog);store.set('anime_progress_day',day);
- return add}
+ prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;return add}
 /* Animés réellement joués dans la partie en cours (lus dans l'état du jeu) */
 function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(c[a]||0)+1};
  const walk=(v,d)=>{if(!v||d>3||typeof v!='object')return;
@@ -1782,7 +1817,7 @@ function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(
  const r=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(x=>x[0]).slice(0,3);
  return r.length?r:S.animes.length<=3?S.animes.slice():[]}
 function progGame(game){const g=S.g||{};if(game=='Tournoi'||game=='Défi du jour')return;
- gameAnimes(g).forEach(a=>progAdd(a,PROG_GAME))}
+ const who=/^Solo/.test(game)?[profActive()]:profsIn();gameAnimes(g).forEach(a=>who.forEach(p=>progAdd(p,a,PROG_GAME)))}
 const save=()=>{store.set('players',S.players);store.set('animes2',S.animes);profSync()};
 {const known=store.get('animesKnown',['op','na','db','ds','jjk','mha','snk','hxh','bl']),all=Object.keys(ANIME),add=all.filter(a=>!known.includes(a)&&!S.animes.includes(a));S.animes=S.animes.filter(a=>ANIME[a]);if(add.length){S.animes=S.animes.concat(add);save()}store.set('animesKnown',all)}
 profSync();
@@ -1812,7 +1847,7 @@ const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;re
 /* Tête d'un perso (portrait AniList si dispo, photo perso si ajoutée, sinon portrait dessiné) */
 const avArt=(x,cls)=>{const k=picKey(x.n,x.a),own=PICS[k],m=own?'':picMal(x.n,x.a);return `<span class="${cls}" style="--pc:${PIC_AN[x.a]||'#5b8cff'}">${own?`<img src="${own}" alt="">`:picSvg(x.n,x.a)+(m?`<img class="mal" src="${m}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}</span>`};
 /* av(nom) : la tête choisie dans le profil du joueur, sinon un rond de couleur avec l'initiale */
-const av=n=>{const p=profOf(n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
+const av=n=>{const p=profOf(n)||profs().saved.find(q=>q.pseudo===n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
 function rec(game,winner,detail){try{progGame(game);featGame(game,winner);avCheck()}catch(e){}const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
 function statsView(){const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]),st=Object.entries(store.get('stats',{})).sort((a,b)=>b[1].pts-a[1].pts),h=store.get('hist',[]);
  const when=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()==n.toDateString();return (same?"Aujourd'hui":d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
@@ -1867,17 +1902,23 @@ const playersSheet=()=>`<h2 id="sheetT">Qui joue ?</h2><p class="small" style="m
 <form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>
 <div class="row"><button class="pri" data-a="sheetX">C'est bon</button></div>`;
 /* Hub « Joueurs » et écran profil */
-const progRows=()=>{const pr=progGet();return `<div class="pbars">${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0);return `<div><span>${esc(animeName(a))}</span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></div>`}).join('')}</div>`};
+/* Barre de progression d'un joueur : têtes débloquées sur le total */
+const profBar=p=>{const n=avCount(p),t=AVATARS.length;return `<span class="pbar"><span class="bar"><i style="width:${Math.round(n/t*100)}%"></i></span><small>${n}/${t} têtes</small></span>`};
 const profHubSheet=()=>{const L=profs().list;return `<h2 id="sheetT">Joueurs</h2><p class="small" style="margin:0">Touche un joueur pour changer son pseudo ou sa tête.</p>
-<ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b><small>${esc((AVI[p.avatarId]||{}).n||'')}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
+<ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}${p.id===profActive().id?' <em class="solo">Solo</em>':''}</b>${profBar(p)}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
 ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Pseudo du joueur</label><input id="pname" maxlength="16" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>`:`<p class="small">${PROF_MAX} profils maximum.</p>`}
-<p class="lab">Progression par animé</p>${progRows()}<p class="small" style="margin-top:6px">Têtes à débloquer avec le pourcentage (+1 % par partie terminée, +2 % par défi du jour réussi, 2 % max par animé et par jour), des séries d'Entraînement en Expert et des défis cachés.</p>
+${profs().saved.length?`<p class="lab">Joueurs enregistrés</p><p class="small" style="margin:0">Retirés de la partie, leur progression est gardée.</p><ul class="plist saved">${profs().saved.map(p=>`<li><button data-a="profBack" data-id="${p.id}" ${L.length>=PROF_MAX?'disabled':''}>${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b>${profBar(p)}</span><em class="back-in">Remettre</em></button></li>`).join('')}</ul>`:''}
+<p class="small" style="margin-top:6px">Chacun a sa progression. Les parties à plusieurs comptent pour tous les joueurs, le solo et le défi du jour pour le joueur « Solo ».</p>
 <div class="row"><button class="pri" data-a="sheetX">OK</button></div>`};
-const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(),pr=c.prog,x=AVI[e.av];
- return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p></div></div>
+const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(p),pr=c.prog,x=AVI[e.av],isMe=p.id===profActive().id;
+ return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p>${profBar(p)}</div></div>
+<button class="chip solo-t" data-a="profMe" aria-pressed="${isMe}">${isMe?'Joueur du solo et du défi':'Jouer le solo avec ce profil'}</button>
 <label class="lab" for="pePseudo">Pseudo</label><input id="pePseudo" maxlength="16" value="${esc(e.pseudo)}" autocomplete="off" enterkeyhint="done">
+<details class="link"><summary class="lab">Relier à un autre téléphone</summary><p class="small" style="margin:0 0 8px">Sur le téléphone où ${esc(p.pseudo)} a joué, ouvre son profil et touche « Partager mon code ». Colle le code ici : on garde le meilleur des deux.</p>
+<div class="row" style="flex-wrap:nowrap"><button class="ink" data-a="profShare" style="flex:1">Partager mon code</button></div>${e.code?`<code class="pcode">${esc(e.code)}</code>`:''}
+<div class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="sr" for="peCode">Code d'un autre téléphone</label><input id="peCode" placeholder="Coller un code SM1…" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-a="profImport" style="flex:none">Relier</button></div></details>
 ${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0),L=AVATARS.filter(y=>y.a==a),nOpen=L.filter(y=>avOpen(y,c)||p.unlocked.includes(y.id)).length;return `<details class="avsec" ${a==x.a?'open':''}><summary class="lab"><span>${esc(animeName(a))}<small> ${nOpen}/${L.length}</small></span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></summary><div class="avgrid">${L.map(y=>{const lock=!avOpen(y,c)&&!p.unlocked.includes(y.id),hid=lock&&y.feat;return `<button class="avc${lock?' locked':''}${hid?' hidden':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${hid?'Défi caché':esc(y.n)}${lock&&!hid?' : verrouillé':''}">${avArt(y,'av av-p')}<span>${hid?'???':esc(y.n)}</span>${lock?`<em>${hid?'Caché':y.streak?'Série '+y.streak:y.need+' %'}</em>`:''}</button>`}).join('')}</div></details>`}).join('')}
-<div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'}>Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
+<div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'} title="Retirer de la partie (la progression est gardée)">Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
 const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small" style="margin:0">Comment on joue</p>${steps(k)}<div class="row"><button class="pri" data-a="sheetX">J'ai compris</button></div>`;
 const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="back" data-ok="1">Quitter</button></div>`;
 /* Une partie est-elle en cours ? (pour demander avant de quitter) */
@@ -2171,7 +2212,7 @@ function dailyView(){const d=dState(),q=dailyQ(),miss=d.g.filter(x=>!x[1]).lengt
  </div></main>${nav()}`}
 function dTry(txt){const d=dState();if(d.done)return;const q=dailyQ(),ok=guessOk(txt,q[1]);d.g.push([txt,ok]);
  if(ok||d.g.length>=6){d.done=true;d.win=ok;const st=store.get('dstreak',{n:0,best:0,last:''});const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
-  st.n=ok?(st.last==yd?st.n+1:1):0;if(ok)st.last=today();st.best=Math.max(st.best||0,st.n);store.set('dstreak',st);if(ok)progAdd(q[0],PROG_WIN);if(ok&&d.g.length==1)featAdd('d1');if(!ok)featAdd('dmiss');rec('Défi du jour',ok&&S.players[0]?'':'',`${qName(q)} · ${ok?'trouvé en '+d.g.length:'raté'}`);ok?celebrate():sfx.end()}else sfx.bad();
+  st.n=ok?(st.last==yd?st.n+1:1):0;if(ok)st.last=today();st.best=Math.max(st.best||0,st.n);store.set('dstreak',st);{const me=profActive();if(ok)progAdd(me,q[0],PROG_WIN);if(ok&&d.g.length==1)featAdd(me,'d1');if(!ok)featAdd(me,'dmiss')}rec('Défi du jour',ok&&S.players[0]?'':'',`${qName(q)} · ${ok?'trouvé en '+d.g.length:'raté'}`);ok?celebrate():sfx.end()}else sfx.bad();
  store.set('daily',d)}
 
 /* --- Tournoi --- */
@@ -3395,9 +3436,15 @@ pEdit(){openSheet(playersSheet);return 'nodraw'},
 profHub(){profSync();openSheet(profHubSheet);return 'nodraw'},
 profEdit(d){const p=profs().list[+d.i];if(!p)return 'nodraw';S.pe={i:+d.i,pseudo:p.pseudo,av:p.avatarId,msg:''};openSheet(profEditSheet);$('#sheet').scrollTop=0;return 'nodraw'},
 profAv(d){const e=S.pe,p=profs().list[e.i],y=AVI[d.id];if(!p||!y)return 'nodraw';
- if(!avOpen(y)&&!p.unlocked.includes(y.id)){e.msg=avHow(y);sfx.bad()}else{e.av=y.id;e.msg=''}},
+ if(!avOpen(y,avCtx(p))&&!p.unlocked.includes(y.id)){e.msg=avHow(y,avCtx(p));sfx.bad()}else{e.av=y.id;e.msg=''}},
+profBack(d){const P=profs(),q=P.saved.find(x=>x.id===d.id);if(!q)return 'nodraw';if(S.players.length>=PROF_MAX){sfx.bad();return 'nodraw'}if(!S.players.includes(q.pseudo))S.players.push(q.pseudo);save();openSheet(profHubSheet);draw();return 'nodraw'},
+profShare(){const p=profs().list[S.pe.i];if(!p)return;const c=profCode(p);S.pe.code=c;
+ try{if(navigator.share){navigator.share({title:'Soirée Manga',text:c}).catch(()=>{})}else navigator.clipboard&&navigator.clipboard.writeText(c).catch(()=>{})}catch(e){}S.pe.msg='Code prêt : envoie-le, puis colle-le sur l\'autre téléphone.'},
+profImport(){const p=profs().list[S.pe.i],d=profDecode($('#peCode')?.value);if(!p)return;if(!d){S.pe.msg='Ce code ne marche pas. Copie-le en entier.';sfx.bad();return}
+ const n=profMerge(p,d);S.pe.msg=`Progression reliée : ${n>0?'+'+n+' tête'+(n>1?'s':''):'rien de nouveau'}. On garde le meilleur des deux téléphones.`;if(n>0)sfx.ok()},
+profMe(){const p=profs().list[S.pe.i];if(!p)return;const P=profs();P.active=p.id;store.set('profiles_v1',P)},
 profSave(){const e=S.pe,p=profs().list[e.i];if(!p)return;const v=(e.pseudo||'').trim().slice(0,16);
- if(!v){e.msg='Choisis un pseudo.';return}if(v!==p.pseudo&&S.players.includes(v)){e.msg='Ce pseudo est déjà pris.';return}
+ if(!v){e.msg='Choisis un pseudo.';return}if(v!==p.pseudo&&(S.players.includes(v)||profs().saved.some(q=>q.pseudo===v))){e.msg='Ce pseudo est déjà pris.';return}
  if(v!==p.pseudo)renamePlayer(p.pseudo,v);p.avatarId=e.av;save();openSheet(profHubSheet)},
 profDel(){const e=S.pe,p=profs().list[e.i];if(!p||S.players.length<2)return;const i=S.players.indexOf(p.pseudo);if(i>=0)S.players.splice(i,1);save();openSheet(profHubSheet)},
 sheetX(){closeSheet()},
