@@ -340,7 +340,10 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .avsec .lab small,.pbars small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .pbars{display:grid;gap:10px;font-size:14px;font-weight:700}
 .pbar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:4px}.pbar .bar{display:block;height:5px;background:rgba(255,255,255,.12)}.pbar small{font-size:12px;color:var(--muted);font-weight:600}.phead .pbar{max-width:240px}
-em.solo{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}.chip.solo-t{display:flex;width:fit-content;margin:4px 0 8px}
+em.solo{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}.plist .back-in{font-style:normal;font-weight:700;color:var(--gold);font-size:14px;flex:none}.plist.saved button{background:var(--s1)}
+details.link{border-top:1px solid var(--line);margin-top:12px}details.link summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;margin:4px 0}details.link summary::-webkit-details-marker{display:none}details.link summary::after{content:'+';margin-left:auto;color:var(--gold);font-size:20px}details.link[open] summary::after{content:'−'}
+.pcode{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--s2);font:600 12px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.chip.solo-t{display:flex;width:fit-content;margin:4px 0 8px}
 .avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(min-width:420px){.avgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .avc{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;min-height:0;background:var(--s2);border:1px solid var(--line);border-radius:14px;font-size:11.5px;font-weight:700;line-height:1.15}
 .avc .av{width:48px;height:48px}.avc>span:not(.av){overflow-wrap:anywhere;text-align:center}
@@ -1764,19 +1767,36 @@ function featGame(game,winner){const g=S.g||{},W=profsIn(String(winner||'').spli
    if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1}}}}
 function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice(),prog:{},feats:{},day:{date:'',g:{}}}}
 function profs(){if(PROFS)return PROFS;let P=store.get('profiles_v1',null);if(!P||!Array.isArray(P.list))P={list:[]};
- P.list=P.list.filter(p=>p&&p.pseudo).map(p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[p.avatarId||p.avatar]?(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:(p.unlocked||[]).filter(id=>AVI[id]),prog:p.prog||{},feats:p.feats||{},day:p.day||{date:'',g:{}}}));
+ const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[p.avatarId||p.avatar]?(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:(p.unlocked||[]).filter(id=>AVI[id]),prog:p.prog||{},feats:p.feats||{},day:p.day||{date:'',g:{}}});
+ P.list=P.list.filter(p=>p&&p.pseudo).map(norm);P.saved=(P.saved||[]).filter(p=>p&&p.pseudo).map(norm);
  /* Migration : l'ancienne progression commune (un seul compteur pour le téléphone) est recopiée dans chaque profil existant */
  if(!P.v2){const prog=store.get('anime_progress_v1',{}),f=store.get('feats_v1',{}),sp=store.get('solo',{}),ds=store.get('dstreak',{});
   const base=Object.assign(FEAT0(),f,{surv:Math.max((sp.surv||{}).x|0,(sp.surv||{}).z|0),clm:sp.clm|0,boss:(sp.boss&&sp.boss.wins)|0,dstreak:ds.best|0});
   P.list.forEach(p=>{p.prog=Object.assign({},prog,p.prog);p.feats=Object.assign(JSON.parse(JSON.stringify(base)),p.feats)});P.v2=1}
  return PROFS=P}
 /* Aligne les profils sur S.players (les noms restent la référence des jeux et des scores) */
-function profSync(){const P=profs(),old=P.list;
- P.list=S.players.map(n=>old.find(p=>p.pseudo===n)||profNew(n));
+const profHasProg=p=>Object.values(p.prog||{}).some(v=>v>0)||Object.values(p.feats||{}).some(v=>typeof v=='number'?v>0:v&&Object.keys(v).length);
+/* Un joueur retiré de la partie (avec de la progression) n'est jamais effacé : son profil passe dans P.saved (« Joueurs enregistrés »)
+   et revient avec toute sa progression dès qu'on le remet (ou qu'on rajoute le même pseudo). */
+function profSync(){const P=profs(),old=P.list.concat(P.saved);
+ P.list=S.players.map(n=>old.find(p=>p.pseudo===n)||profNew(n));P.saved=old.filter(p=>!P.list.includes(p)&&profHasProg(p));
  P.list.forEach(p=>{const c=avCtx(p),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id);p.unlocked=[...new Set([...p.unlocked,...open])];if(!p.unlocked.includes(p.avatarId))p.avatarId=p.unlocked[0]});
  if(!P.list.some(p=>p.id===P.active))P.active=P.list[0]&&P.list[0].id;
  store.set('profiles_v1',P)}
 const profOf=n=>profs().list.find(p=>p.pseudo===n);
+/* Relier un profil entre deux téléphones : un code à copier / partager, puis fusion en gardant le maximum */
+const PCODE='SM1.';
+function profCode(p){const d={v:1,id:p.id,n:p.pseudo,a:p.avatarId,p:p.prog||{},f:p.feats||{}};
+ return PCODE+btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function profDecode(txt){const m=String(txt||'').replace(/\s+/g,'').match(/SM1\.([A-Za-z0-9_-]+)/);if(!m)return null;
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return d&&d.v==1&&typeof d.p=='object'&&typeof d.f=='object'?d:null}catch(e){return null}}
+const numMax=(a,b)=>Math.max(+a||0,+b||0);
+function profMerge(p,d){const before=avCount(p);p.prog=p.prog||{};p.feats=p.feats||{};
+ for(const [a,v] of Object.entries(d.p))if(ANIME[a])p.prog[a]=Math.min(100,numMax(p.prog[a],v));
+ for(const [k,v] of Object.entries(d.f)){if(k=='train'||k=='perf'){const o=p.feats[k]=p.feats[k]||{};for(const [a,x] of Object.entries(v||{})){if(!ANIME[a])continue;
+   if(k=='perf')o[a]=numMax(o[a],x);else{const t=o[a]=o[a]||{s:0,b:0};t.b=numMax(t.b,x&&x.b);t.s=numMax(t.s,x&&x.s)}}}
+  else if(typeof v=='number')p.feats[k]=numMax(p.feats[k],v)}
+ avCheck();return avCount(p)-before}
 /* Renommer un joueur partout : liste, scores de la soirée, stats, tournoi */
 function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to===from||S.players.includes(to))return false;
  S.players[i]=to;const p=profOf(from);if(p)p.pseudo=to;
@@ -1827,7 +1847,7 @@ const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;re
 /* Tête d'un perso (portrait AniList si dispo, photo perso si ajoutée, sinon portrait dessiné) */
 const avArt=(x,cls)=>{const k=picKey(x.n,x.a),own=PICS[k],m=own?'':picMal(x.n,x.a);return `<span class="${cls}" style="--pc:${PIC_AN[x.a]||'#5b8cff'}">${own?`<img src="${own}" alt="">`:picSvg(x.n,x.a)+(m?`<img class="mal" src="${m}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}</span>`};
 /* av(nom) : la tête choisie dans le profil du joueur, sinon un rond de couleur avec l'initiale */
-const av=n=>{const p=profOf(n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
+const av=n=>{const p=profOf(n)||profs().saved.find(q=>q.pseudo===n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
 function rec(game,winner,detail){try{progGame(game);featGame(game,winner);avCheck()}catch(e){}const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
 function statsView(){const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]),st=Object.entries(store.get('stats',{})).sort((a,b)=>b[1].pts-a[1].pts),h=store.get('hist',[]);
  const when=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()==n.toDateString();return (same?"Aujourd'hui":d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
@@ -1887,14 +1907,18 @@ const profBar=p=>{const n=avCount(p),t=AVATARS.length;return `<span class="pbar"
 const profHubSheet=()=>{const L=profs().list;return `<h2 id="sheetT">Joueurs</h2><p class="small" style="margin:0">Touche un joueur pour changer son pseudo ou sa tête.</p>
 <ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}${p.id===profActive().id?' <em class="solo">Solo</em>':''}</b>${profBar(p)}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
 ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Pseudo du joueur</label><input id="pname" maxlength="16" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>`:`<p class="small">${PROF_MAX} profils maximum.</p>`}
+${profs().saved.length?`<p class="lab">Joueurs enregistrés</p><p class="small" style="margin:0">Retirés de la partie, leur progression est gardée.</p><ul class="plist saved">${profs().saved.map(p=>`<li><button data-a="profBack" data-id="${p.id}" ${L.length>=PROF_MAX?'disabled':''}>${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b>${profBar(p)}</span><em class="back-in">Remettre</em></button></li>`).join('')}</ul>`:''}
 <p class="small" style="margin-top:6px">Chacun a sa progression. Les parties à plusieurs comptent pour tous les joueurs, le solo et le défi du jour pour le joueur « Solo ».</p>
 <div class="row"><button class="pri" data-a="sheetX">OK</button></div>`};
 const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(p),pr=c.prog,x=AVI[e.av],isMe=p.id===profActive().id;
  return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p>${profBar(p)}</div></div>
 <button class="chip solo-t" data-a="profMe" aria-pressed="${isMe}">${isMe?'Joueur du solo et du défi':'Jouer le solo avec ce profil'}</button>
 <label class="lab" for="pePseudo">Pseudo</label><input id="pePseudo" maxlength="16" value="${esc(e.pseudo)}" autocomplete="off" enterkeyhint="done">
+<details class="link"><summary class="lab">Relier à un autre téléphone</summary><p class="small" style="margin:0 0 8px">Sur le téléphone où ${esc(p.pseudo)} a joué, ouvre son profil et touche « Partager mon code ». Colle le code ici : on garde le meilleur des deux.</p>
+<div class="row" style="flex-wrap:nowrap"><button class="ink" data-a="profShare" style="flex:1">Partager mon code</button></div>${e.code?`<code class="pcode">${esc(e.code)}</code>`:''}
+<div class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="sr" for="peCode">Code d'un autre téléphone</label><input id="peCode" placeholder="Coller un code SM1…" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-a="profImport" style="flex:none">Relier</button></div></details>
 ${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0),L=AVATARS.filter(y=>y.a==a),nOpen=L.filter(y=>avOpen(y,c)||p.unlocked.includes(y.id)).length;return `<details class="avsec" ${a==x.a?'open':''}><summary class="lab"><span>${esc(animeName(a))}<small> ${nOpen}/${L.length}</small></span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></summary><div class="avgrid">${L.map(y=>{const lock=!avOpen(y,c)&&!p.unlocked.includes(y.id),hid=lock&&y.feat;return `<button class="avc${lock?' locked':''}${hid?' hidden':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${hid?'Défi caché':esc(y.n)}${lock&&!hid?' : verrouillé':''}">${avArt(y,'av av-p')}<span>${hid?'???':esc(y.n)}</span>${lock?`<em>${hid?'Caché':y.streak?'Série '+y.streak:y.need+' %'}</em>`:''}</button>`}).join('')}</div></details>`}).join('')}
-<div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'}>Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
+<div class="pfoot"><p class="small" id="peMsg" role="status">${e.msg?esc(e.msg):''}</p><div class="row"><button class="ghost" data-a="profDel" ${S.players.length>1?'':'disabled'} title="Retirer de la partie (la progression est gardée)">Retirer</button><button data-a="profHub">Retour</button><button class="pri" data-a="profSave">Enregistrer</button></div></div>`};
 const rulesSheet=k=>()=>`<h2 id="sheetT">${esc(RULES[k].t)}</h2><p class="small" style="margin:0">Comment on joue</p>${steps(k)}<div class="row"><button class="pri" data-a="sheetX">J'ai compris</button></div>`;
 const quitSheet=()=>`<h2 id="sheetT">Quitter la partie ?</h2><p>La partie en cours sera perdue. Les points déjà gagnés restent au classement.</p><div class="row"><button data-a="sheetX">Continuer à jouer</button><button class="pri" data-a="back" data-ok="1">Quitter</button></div>`;
 /* Une partie est-elle en cours ? (pour demander avant de quitter) */
@@ -3413,9 +3437,14 @@ profHub(){profSync();openSheet(profHubSheet);return 'nodraw'},
 profEdit(d){const p=profs().list[+d.i];if(!p)return 'nodraw';S.pe={i:+d.i,pseudo:p.pseudo,av:p.avatarId,msg:''};openSheet(profEditSheet);$('#sheet').scrollTop=0;return 'nodraw'},
 profAv(d){const e=S.pe,p=profs().list[e.i],y=AVI[d.id];if(!p||!y)return 'nodraw';
  if(!avOpen(y,avCtx(p))&&!p.unlocked.includes(y.id)){e.msg=avHow(y,avCtx(p));sfx.bad()}else{e.av=y.id;e.msg=''}},
+profBack(d){const P=profs(),q=P.saved.find(x=>x.id===d.id);if(!q)return 'nodraw';if(S.players.length>=PROF_MAX){sfx.bad();return 'nodraw'}if(!S.players.includes(q.pseudo))S.players.push(q.pseudo);save();openSheet(profHubSheet);draw();return 'nodraw'},
+profShare(){const p=profs().list[S.pe.i];if(!p)return;const c=profCode(p);S.pe.code=c;
+ try{if(navigator.share){navigator.share({title:'Soirée Manga',text:c}).catch(()=>{})}else navigator.clipboard&&navigator.clipboard.writeText(c).catch(()=>{})}catch(e){}S.pe.msg='Code prêt : envoie-le, puis colle-le sur l\'autre téléphone.'},
+profImport(){const p=profs().list[S.pe.i],d=profDecode($('#peCode')?.value);if(!p)return;if(!d){S.pe.msg='Ce code ne marche pas. Copie-le en entier.';sfx.bad();return}
+ const n=profMerge(p,d);S.pe.msg=`Progression reliée : ${n>0?'+'+n+' tête'+(n>1?'s':''):'rien de nouveau'}. On garde le meilleur des deux téléphones.`;if(n>0)sfx.ok()},
 profMe(){const p=profs().list[S.pe.i];if(!p)return;const P=profs();P.active=p.id;store.set('profiles_v1',P)},
 profSave(){const e=S.pe,p=profs().list[e.i];if(!p)return;const v=(e.pseudo||'').trim().slice(0,16);
- if(!v){e.msg='Choisis un pseudo.';return}if(v!==p.pseudo&&S.players.includes(v)){e.msg='Ce pseudo est déjà pris.';return}
+ if(!v){e.msg='Choisis un pseudo.';return}if(v!==p.pseudo&&(S.players.includes(v)||profs().saved.some(q=>q.pseudo===v))){e.msg='Ce pseudo est déjà pris.';return}
  if(v!==p.pseudo)renamePlayer(p.pseudo,v);p.avatarId=e.av;save();openSheet(profHubSheet)},
 profDel(){const e=S.pe,p=profs().list[e.i];if(!p||S.players.length<2)return;const i=S.players.indexOf(p.pseudo);if(i>=0)S.players.splice(i,1);save();openSheet(profHubSheet)},
 sheetX(){closeSheet()},
