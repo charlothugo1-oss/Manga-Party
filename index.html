@@ -64,6 +64,15 @@ input,select{min-height:48px;border:1px solid var(--line);border-radius:14px;pad
 .game i{font-style:normal;font-size:22px;color:var(--c)}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--s2);font-weight:700}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+.anhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.anhead h3{margin:0}.ancount{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.ancount b{font-size:20px;color:var(--ink)}
+.anhint{margin:4px 0 0}.anwarn{margin:10px 0 0;color:var(--gold)}
+.anbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.anbtns button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-weight:700}.anbtns button:disabled{opacity:.4}
+.angrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}@media(min-width:560px){.angrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.antile{position:relative;display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px 8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);text-align:left;font-weight:700;font-size:14px;line-height:1.2;overflow:hidden;transition:background .15s,border-color .15s,opacity .15s}
+.antile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.antile i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);font-style:normal;font-size:14px;color:#fff}
+.antile[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,var(--s2))}.antile[aria-pressed=true] i{background:var(--ac);border-color:var(--ac)}
+.antile[aria-pressed=false]{opacity:.55}.antile[aria-pressed=false] span{text-decoration:line-through;text-decoration-thickness:1px}
 .chip.hit{background:var(--ok);border-color:var(--ok);color:#fff}
 .chip.miss{opacity:.5;border-style:dashed}
 .players li{display:flex;gap:8px;align-items:center}
@@ -1992,7 +2001,7 @@ function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(
 function progGame(game){const g=S.g||{};if(game=='Tournoi'||game=='Défi du jour')return;
  const who=/^Solo/.test(game)?[profActive()]:profsIn();gameAnimes(g).forEach(a=>who.forEach(p=>{if(!p)return;progAdd(p,a,PROG_GAME);const f=p.feats=p.feats||{},G=f.games=f.games||{};G[a]=(G[a]|0)+1}))}
 const save=()=>{store.set('players',S.players);store.set('animes2',S.animes);profSync()};
-{const known=store.get('animesKnown',['op','na','db','ds','jjk','mha','snk','hxh','bl']),all=Object.keys(ANIME),add=all.filter(a=>!known.includes(a)&&!S.animes.includes(a));S.animes=S.animes.filter(a=>ANIME[a]);if(add.length){S.animes=S.animes.concat(add);save()}store.set('animesKnown',all)}
+{const known=store.get('animesKnown',['op','na','db','ds','jjk','mha','snk','hxh','bl']),all=Object.keys(ANIME),add=all.filter(a=>!known.includes(a)&&!S.animes.includes(a));S.animes=S.animes.filter(a=>ANIME[a]);if(!S.animes.length)S.animes=all.slice();if(add.length){S.animes=S.animes.concat(add);save()}store.set('animesKnown',all)}
 profSync();
 const cats=(onlyP)=>S.animes.flatMap(a=>ANIME[a].cats.filter(c=>!onlyP||c.p).map(c=>({...c,a})));
 const pts=(n,v)=>{S.scores[n]=(S.scores[n]||0)+v;store.set('soiree',S.scores);const st=store.get('stats',{});st[n]=st[n]||{pts:0,wins:0};st[n].pts+=v;store.set('stats',st)};
@@ -2175,9 +2184,12 @@ function settings(){return `<header class="appbar">${LOGO}<div><h1>Réglages</h1
 <main class="band"><div class="wrap stack">
 <div class="panel"><h3>Joueurs</h3><p class="small">Ils servent pour les tours de jeu et les scores.</p><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
 <form id="addP" class="row" style="flex-wrap:nowrap"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off"><button class="ink">Ajouter</button></form></div>
-<div class="panel"><h3>Animés en jeu</h3><p class="small">${cats().length} catégories, ${VF.filter(q=>S.animes.includes(q[0])).length} questions vrai ou faux, ${QSJ.filter(q=>S.animes.includes(q[0])).length} persos mystère.</p>
-<div class="row" style="margin-top:12px">${Object.keys(ANIME).map(a=>`<button class="chip" data-a="anime" data-k="${a}" aria-pressed="${S.animes.includes(a)}">${ANIME[a].name}</button>`).join('')}</div>
-<p class="row" style="margin-top:12px"><button class="ghost" data-a="animeAll">Tout cocher</button></p></div>
+<div class="panel anpick"><div class="anhead"><h3>Animés en jeu</h3><span class="ancount"><b>${S.animes.length}</b> / ${Object.keys(ANIME).length}</span></div>
+<p class="small">${S.animes.length?`${cats().length} catégories, ${VF.filter(q=>S.animes.includes(q[0])).length} questions vrai ou faux, ${QSJ.filter(q=>S.animes.includes(q[0])).length} persos mystère.`:'Aucun animé choisi : touche ceux que vous avez vus.'}</p>
+<p class="small anhint">Astuce : touche « Tout cocher », puis décoche les animés que quelqu'un n'a pas vus.</p>
+<div class="anbtns"><button data-a="animeAll" ${S.animes.length==Object.keys(ANIME).length?'disabled':''}>Tout cocher</button><button data-a="animeNone" ${S.animes.length?'':'disabled'}>Tout décocher</button></div>
+<div class="angrid">${Object.keys(ANIME).map(a=>{const on=S.animes.includes(a);return `<button class="antile" data-a="anime" data-k="${a}" aria-pressed="${on}" style="--ac:${PIC_AN[a]||'#5b8cff'}"><i aria-hidden="true">${on?'✓':''}</i><span>${ANIME[a].name}</span></button>`}).join('')}</div>
+${S.animes.length?'':'<p class="small anwarn" role="status">Si tu quittes sans rien cocher, on jouera avec tous les animés.</p>'}</div>
 <div class="panel"><h3>Difficulté par défaut</h3><p class="small">Tu peux aussi la changer dans chaque jeu.</p>${lvlRow(S.lvl,'data-a="setLvl"',{f:"Les persos et questions les plus connus. Parfait pour débuter.",m:"Le niveau classique.",x:"Pour les vrais fans : seconds rôles et détails de l'histoire.",z:"Au-dessus d'Expert, pour le Vrai ou faux, le Pendu et le mode solo. Les autres jeux passent en Expert."},1)}</div>
 <div class="panel"><h3>Sons et vibrations</h3><div class="row" style="margin-top:10px"><button class="chip" data-a="snd" aria-pressed="${S.snd}">${S.snd?'Sons activés':'Sons coupés'}</button><button class="chip" data-a="vib" aria-pressed="${S.vib}">${S.vib?'Vibrations activées':'Vibrations coupées'}</button></div><p class="small">Les vibrations marchent sur Android. L'iPhone ne les autorise pas pour les sites web.</p></div>
 <div class="panel"><h3>Affichage</h3><p class="lab">Taille du texte</p><div class="row">${['Normale','Grande','Très grande'].map((n,i)=>`<button class="chip" data-a="ts" data-v="${i}" aria-pressed="${S.ts==i}">${n}</button>`).join('')}</div>
@@ -3631,7 +3643,7 @@ function patch(el,html){const t=document.createElement(el.nodeName=='DIALOG'?'di
  bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else el.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 /* Enchères : chaque nouveau perso remet l'écran en haut, sur le perso */
 function persoKey(){if(S.screen=='encPlay')return 'l'+S.g.i;const v=S.screen=='room'&&O.v;if(v&&v.enc&&/^enc[^VR]/.test(v.phase))return 'o'+v.enc.i;const b=S.screen=='blind'&&B.view;if(b&&(b.phase=='bid'||b.phase=='reveal'))return 'b'+b.round;return ''}
-function draw(){const same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];
+function draw(){if(!S.animes.length&&S.screen!='settings'){S.animes=Object.keys(ANIME);save();setTimeout(()=>stamp('Aucun animé choisi : on joue avec tous'),50)}const same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];
 if(same){app.classList.remove('enter');patch(app,VIEWS[S.screen]());app.querySelectorAll('.card').forEach((c,i)=>{const b=c.querySelector('.big');if(b&&b.textContent!==old[i]&&!RM){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}})}
 else{navTrack(draw.last,S.screen);app.classList.add('enter');app.innerHTML=VIEWS[S.screen]()}
 if(sheetFn&&$('#sheet').open){patch($('#sheet'),sheetFn())}
@@ -3695,7 +3707,8 @@ open(d){S.g={};const k=d.g;markRecent(k);
  if(k=='tp'){S.g={};tpDeal();S.screen='tpPlay'}
  if(k=='dr'){S.g={per:3,an:'mix',d:S.lvl};S.screen='drSetup'}
  if(k=='mi'){S.g={names:store.get('teams',['Équipe rouge','Équipe bleue']),rounds:3,d:S.lvl};S.screen='miSetup'}},
-anime(d){const a=d.k;S.animes=S.animes.includes(a)?S.animes.filter(x=>x!=a):[...S.animes,a];if(!S.animes.length)S.animes=[a];save()},
+anime(d){const a=d.k;S.animes=S.animes.includes(a)?S.animes.filter(x=>x!=a):[...S.animes,a];save()},
+animeNone(){S.animes=[];save()},
 delP(d){S.players.splice(+d.i,1);save()},
 resetScores(){S.scores={};store.set('soiree',{})},
 openStats(){S.screen='statsView'},
