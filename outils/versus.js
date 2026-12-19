@@ -108,6 +108,7 @@ const VS=[
 ['ft','Erza','Larcade,God Serena','Erza > Larcade + God Serena'],
 ['ft','August','Gildarts','August un peu au-dessus de Gildarts'],
 ['ft','Erza','Mirajane','Erza > Mirajane'],
+['ft','Ajeel','Hadès','Ajeel (Spriggan) > Hadès'],
 ];
 (async()=>{let s=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const i=s.lastIndexOf('</script>'),j=s.lastIndexOf('}',i);
  s=s.slice(0,j)+'window.__t={teamDet};\n'+s.slice(j);const f=path.join(os.tmpdir(),'mp-versus.html');fs.writeFileSync(f,s);
