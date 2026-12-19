@@ -301,6 +301,13 @@ body.searching .gsec>.small,body.searching .recent{display:none}
 .gsec[hidden],.gcard[hidden]{display:none}
 @media(max-width:360px){.qmode small{display:none}}
 
+/* --- Contre l'IA : partie rapide --- */
+.aihead{display:grid;gap:2px;padding:2px 4px}.aihead b{font-family:"Bricolage Grotesque",sans-serif;font-weight:400;font-size:clamp(26px,7vw,32px);line-height:1.1}.aihead span{color:var(--muted);font-size:14.5px}
+.aiq h3{display:flex;align-items:center;gap:8px}.aiq .lab{margin:12px 0 6px}.aiq h3+.lab{margin-top:10px}
+.anchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.anchips .chip,.aiq .row .chip{min-height:42px;padding:8px 14px;font-size:14.5px}
+.aigo{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5}.aigo button{width:100%;min-height:58px;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.aimore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}.aimore>summary::-webkit-details-marker{display:none}.aimore>summary>span{flex:1;display:grid;gap:2px}.aimore>summary b{font-size:16px}.aimore>summary small{color:var(--muted);font-size:13.5px}
+.aimore .chev{font-style:normal;font-size:26px;line-height:1;color:var(--muted);transition:transform .2s}.aimore[open] .chev{transform:rotate(90deg)}.aimore>.opt,.aimore>.aipl{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}.aimore .aipl h3{display:none}
 /* --- Écran Mode solo --- */
 .solopage>.gsec+.gsec{margin-top:4px}.solopage .gsec{gap:10px}.solopage .gsec>.small{margin:-4px 0 2px}
 .solopage .setrow .rec{flex:none;display:grid;justify-items:end;line-height:1.15;font-variant-numeric:tabular-nums}.solopage .setrow .rec small{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}.solopage .setrow .rec b{font-size:17px;color:var(--gold)}
@@ -2134,7 +2141,9 @@ function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(
  return r.length?r:S.animes.length<=3?S.animes.slice():[]}
 function progGame(game){const g=S.g||{};if(game=='Tournoi'||game=='Défi du jour')return;
  const who=/^Solo/.test(game)?[profActive()]:profsIn();gameAnimes(g).forEach(a=>who.forEach(p=>{if(!p)return;progAdd(p,a,PROG_GAME);const f=p.feats=p.feats||{},G=f.games=f.games||{};G[a]=(G[a]|0)+1}))}
-const save=()=>{store.set('players',S.players);store.set('animes2',S.animes);profSync()};
+/* Contre l'IA : S.focus = un seul animé pour la partie (ne touche pas aux animés cochés dans Réglages) */
+S._an=S.animes;S.focus='';Object.defineProperty(S,'animes',{get(){return S.focus&&ANIME[S.focus]?[S.focus]:S._an},set(v){S._an=v},enumerable:true});
+const save=()=>{store.set('players',S.players);store.set('animes2',S._an);profSync()};
 {const known=store.get('animesKnown',['op','na','db','ds','jjk','mha','snk','hxh','bl']),all=Object.keys(ANIME),add=all.filter(a=>!known.includes(a)&&!S.animes.includes(a));S.animes=S.animes.filter(a=>ANIME[a]);if(!S.animes.length)S.animes=all.slice();if(add.length){S.animes=S.animes.concat(add);save()}store.set('animesKnown',all)}
 profSync();
 const cats=(onlyP)=>S.animes.flatMap(a=>ANIME[a].cats.filter(c=>!onlyP||c.p).map(c=>({...c,a})));
@@ -2303,7 +2312,7 @@ function home(){const d=dState(),st=store.get('dstreak',{n:0}),tOn=T&&!T.done,P=
 <main class="band"><div class="wrap stack">
 ${tOn?`<button class="tban" data-a="openT"><span><b>Tournoi en cours</b> · Manche ${T.i+1}/${T.plan.length}</span><em>Reprendre</em></button>`:''}
 <button class="feat" data-a="openDaily"><span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><span class="kick">Défi du jour · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><b>${d.done?(d.win?`Trouvé en ${d.g.length} essai${d.g.length>1?'s':''}`:'Raté, reviens demain'):'Qui est le perso mystère&nbsp;?'}</b><span>${d.done?'Nouveau perso à minuit.':'6 essais, un indice de plus à chaque erreur.'}${st.n?` Série de ${st.n} jour${st.n>1?'s':''}.`:''}</span></div><span class="fgo" aria-hidden="true">${d.done?'✓':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>'}</span></button>
-<div class="qmodes">${qm('openRoom','','','','on','En ligne','Chacun son tél.')}${qm('aiGo','','vf','','ai',"Contre l'IA",'Sans réseau')}${qm('go','solo','','','solo','Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
+<div class="qmodes">${qm('openRoom','','','','on','En ligne','Chacun son tél.')}${qm('aiGo','','','','ai',"Contre l'IA",'Sans réseau')}${qm('go','solo','','','solo','Solo',`Niveau ${spLvl(SP.xp)}`)}</div>
 ${rec.length?`<section class="gsec recent" style="--c:var(--gold)"><h2 class="sec">Rejouer</h2><div class="rlist">${rec.map(k=>{const x=G[k];return `<button class="rchip" style="--c:${x.c}" data-a="${x.a}" ${x.g?`data-g="${x.g}"`:''}><span class="ic">${x.ic}</span>${x.t}</button>`}).join('')}</div></section>`:''}
 <div class="finder"><div class="frow"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="sr">Rechercher un jeu</span><input id="gq" type="search" placeholder="Rechercher" autocomplete="off" enterkeyhint="search"></label>
 <span class="cats" role="group" aria-label="Catégories de jeux"><button class="chip" data-a="cat" data-v="all" aria-pressed="${cat=='all'}">Tous</button>${CATS.map(c=>`<button class="chip" data-a="cat" data-v="${c[0]}" aria-pressed="${cat==c[0]}">${CSHORT[c[0]]}</button>`).join('')}</span></div></div>
@@ -3034,7 +3043,7 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
 const O={role:null,code:'',id:'',v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:''};
 let R=null;
 const OG={tour:'Tournoi',imp:'Imposteur',vf:'Vrai ou faux',qsj:'Qui suis-je ?',rk:'Classement de la table'};
-function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}botsStop();rClearT();Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:'',ai:false});R=null}
+function oClose(){try{O.conn&&O.conn.close()}catch(e){}for(const c of Object.values(O.conns))try{c.close()}catch(e){}try{O.peer&&O.peer.destroy()}catch(e){}try{O.bc&&O.bc.close()}catch(e){}botsStop();rClearT();S.focus='';Object.assign(O,{role:null,v:null,err:'',status:'',peer:null,conn:null,conns:{},bc:null,see:false,fx:'',ai:false});R=null}
 const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";
 async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:preGame&&OG[preGame]?preGame:'vf',opt:rOptDef(),sc:{}};preGame=null;S.screen='room';rPush();
  if(LOCAL){O.bc=new BroadcastChannel('smr-'+O.code);O.bc.onmessage=e=>{const d=e.data;if(!d.to&&d.from)rRecv(d.from,d)};O.status='ok';return}
@@ -3082,7 +3091,7 @@ function rCheck(){if(!R)return;const on=rOn().map(p=>p.id);rCheckX(on);
  if(R.phase=='vfQ'&&on.every(i=>R.vf.ans[i]!=null))rVfReveal();
  if(R.phase=='qsjG'&&on.every(i=>R.qsj.tried[i])){const L=LV[R.opt.lvl];R.qsj.tried={};if(R.qsj.k<L.max)R.qsj.k++;else R.phase='qsjR'}}
 function rAct(id,d){if(!R)return;const H=id=='h',a=d.a;
- if(H){if(a=='game'&&R.phase=='lobby')R.game=d.v;if(a=='opt'&&R.phase=='lobby'){R.opt[d.k]=d.k=='an'?(ANIME[d.v]?d.v:'all'):isNaN(+d.v)?d.v:+d.v;if(d.k=='an')store.set('qsjAn',R.opt.an)}if(a=='start')rStart();if(a=='lobby'){rClearT();R.phase='lobby';R.tour=null}
+ if(H){if(a=='game'&&R.phase=='lobby'){R.game=d.v;if(O.ai)store.set('aiGame',d.v)}if(a=='focus'&&R.phase=='lobby'&&O.ai)aiFocus(d.v);if(a=='opt'&&R.phase=='lobby'){R.opt[d.k]=d.k=='an'?(ANIME[d.v]?d.v:'all'):isNaN(+d.v)?d.v:+d.v;if(d.k=='an')store.set('qsjAn',R.opt.an)}if(a=='start')rStart();if(a=='lobby'){rClearT();R.phase='lobby';R.tour=null}
   if(a=='tnext'&&R.tour&&['vfEnd','qsjR','impRes','rkR'].includes(R.phase))rTourEnd();if(a=='tgo'&&R.tour&&R.phase=='tourStand')rStartG(R.tour.plan[R.tour.i]);
   if(a=='toVote'&&R.phase=='imp')R.phase='impVote';if(a=='reveal'&&R.phase=='impVote')rImpResolve();if(a=='reveal'&&R.phase=='vfQ')rVfReveal();if(a=='reveal'&&R.phase=='rkP')rkReveal();
   if(a=='next'&&R.phase=='vfR'){R.vf.i++;R.vf.ans={};R.vf.first=null;R.phase=R.vf.i>=R.vf.qs.length?'vfEnd':'vfQ'}
@@ -3131,11 +3140,18 @@ function room(){const t=top(O.ai?"Contre l'IA":'Salon en ligne'),v=O.v;
   ${v.game=='imp'?`<p class="lab">Imposteurs</p><div class="row">${[1,2].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nImp" data-v="${n}" aria-pressed="${v.opt.nImp==n}">${n}</button>`).join('')}</div><p class="lab">L'imposteur reçoit</p><div class="row"><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="close" aria-pressed="${v.opt.mode=='close'}">Un perso proche</button><button class="chip" data-a="oA" data-x="opt" data-k="mode" data-v="none" aria-pressed="${v.opt.mode=='none'}">Juste la catégorie</button></div>`:''}
   ${['imp','vf','rk','tour','chr','mi','pd','dr'].includes(v.game)?lvlRow(v.opt.d,'data-a="oA" data-x="opt" data-k="d"',v.game=='rk'||v.game=='dr'?HN.enc:HN[v.game]||null,v.game=='vf'||v.game=='pd'):''}${v.game=='tour'?`<p class="small">Enchaîne Vrai ou faux (5 questions), Qui suis-je ?, Imposteur (dès 3 joueurs) et Classement de la table. Après chaque manche : 5 points au 1er, 3 au 2e, 2 au 3e, 1 aux autres.</p>`:''}${v.game=='rk'?'<p class="small">Chacun classe en secret 5 persos selon un thème (le plus fort, le préféré…). Ensuite, on découvre les classements de tout le monde côte à côte pour débattre. +1 pour celui qui est le plus proche de l\'avis de la table.</p>':''}
   ${v.game=='vf'?`<p class="lab">Nombre de questions</p><div class="row">${[5,10,15].map(n=>`<button class="chip" data-a="oA" data-x="opt" data-k="nq" data-v="${n}" aria-pressed="${v.opt.nq==n}">${n}</button>`).join('')}</div>`:''}
-  ${v.game=='qsj'||v.game=='tour'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div><p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`:''}
+  ${v.game=='qsj'||v.game=='tour'?`<p class="lab">Niveau</p><div class="row">${Object.entries(LV).map(([k,l])=>`<button class="chip" data-a="oA" data-x="opt" data-k="lvl" data-v="${k}" aria-pressed="${v.opt.lvl==k}">${l.n}</button>`).join('')}</div>${S.focus?'':`<p class="lab">Animé</p>${qsjAnRow(v.opt.an,'data-a="oA" data-x="opt" data-k="an"')}`}`:''}
   ${lobbyX(v)}`;
   const sets=setHtml.replace(/\s/g,'')?`<div class="panel opt">${step(2,'Réglages')}${setHtml}</div>`:'';
   const go=`<button class="pri" data-a="oA" data-x="start" ${v.nOn>=mn?'':'disabled'}>${v.nOn>=mn?'Lancer : '+OG[v.game]:v.ai?`Ajoute des IA (${mn} joueurs minimum)`:`En attente de joueurs (${mn} minimum)…`}</button>`;
-  body=H?(v.ai?head+games+sets+players()+go:head+players()+games+sets+go):head+`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>${v.game=='qsj'?` (${v.opt.an&&ANIME[v.opt.an]?animeName(v.opt.an):'tous les animés'})`:''}. Ça va commencer…</p></div>`+players()}
+  if(v.ai&&H){const o=v.opt,ch=(k,vals,lab)=>`<div class="row">${vals.map(x=>`<button class="chip" data-a="oA" data-x="opt" data-k="${k}" data-v="${x}" aria-pressed="${o[k]==x}">${lab?lab(x):x}</button>`).join('')}</div>`;
+   const anP=`<div class="panel aiq"><h3><span class="step">1</span>Animé</h3><div class="anchips"><button class="chip" data-a="oA" data-x="focus" data-v="" aria-pressed="${!S.focus}">Tous mes animés</button>${Object.keys(ANIME).sort((x,z)=>ANIME[x].name.localeCompare(ANIME[z].name)).map(a=>`<button class="chip" data-a="oA" data-x="focus" data-v="${a}" aria-pressed="${S.focus==a}">${esc(animeName(a))}</button>`).join('')}</div></div>`;
+   const gP=`<div class="panel aiq"><h3><span class="step">2</span>Jeu</h3>${LOBBY_CATS.map(([t,ks])=>`<p class="lab">${t}</p><div class="row">${ks.filter(k=>OG[k]).map(k=>`<button class="chip" data-a="oA" data-x="game" data-v="${k}" aria-pressed="${v.game==k}">${OG[k]}</button>`).join('')}</div>`).join('')}${v.game=='qd'&&S.focus?(n=>`<p class="small" style="margin-top:12px">${n?`${n} réplique${n>1?'s':''} de ${esc(animeName(S.focus))} pour l'instant.`:`Pas encore de répliques de ${esc(animeName(S.focus))} : on jouera avec tous les animés.`}</p>`)(QD.filter(q=>q[0]==S.focus).length):''}${v.game=='enc'?encModeRow(o,ch):GDESC[v.game]?`<p class="small" style="margin-top:12px">${GDESC[v.game]}</p>`:''}</div>`;
+   const sum=[o.d&&['imp','vf','rk','tour','chr','mi','pd','dr'].includes(v.game)?'Niveau '+(DL[o.d]||'').toLowerCase():'',nb+' IA'+(nb?' '+AIL[o.ai||'m'].n.toLowerCase():'')].filter(Boolean).join(' · ');
+   const more=`<details class="panel aimore"><summary><span><b>Réglages et adversaires</b><small>${sum}</small></span><i class="chev" aria-hidden="true">›</i></summary>${setHtml.replace(/\s/g,'')?`<div class="opt">${setHtml}</div>`:''}${players().replace(/^<div class="panel">/,'<div class="aipl">').replace(/<span class="step">\d<\/span>/,'')}</details>`;
+   const aiHead=`<div class="aihead"><b>${esc(OG[v.game])}${v.game=='enc'&&o.bl?' à l\'aveugle':''}</b><span>${S.focus?esc(animeName(S.focus)):'Tous tes animés'} · contre ${nb} IA · sans internet</span></div>`;
+   body=aiHead+anP+gP+`<div class="aigo">${v.game=='enc'&&o.bl?go.replace('Lancer : '+OG.enc,'Lancer : '+OG.enc+' à l\'aveugle'):go}</div>`+more}
+  else body=H?(v.ai?head+games+sets+players()+go:head+players()+games+sets+go):head+`<div class="panel"><p>L'organisateur choisit le jeu : <b>${OG[v.game]}</b>${v.game=='qsj'?` (${v.opt.an&&ANIME[v.opt.an]?animeName(v.opt.an):'tous les animés'})`:''}. Ça va commencer…</p></div>`+players()}
  if(v.imp&&v.phase.startsWith('imp')){const m=v.imp;
   if(!m.inG)body=`<div class="panel"><p>Une manche est en cours. Tu joueras à la suivante.</p></div>`;
   else if(v.phase=='imp')body=`<div class="card">${O.see?(m.isImp&&m.mode=='none'?`<p>Tu es</p><div class="big bad">L'imposteur</div><p>Catégorie : <b>${esc(m.cat)}</b></p>`:`<p>Ton perso</p>${pic(m.card,m.an,'lg')}<div class="big">${esc(m.card)}</div><p><span class="tag">${animeName(m.an)}</span></p>`):`<p>Ton perso est caché</p><div class="big">? ? ?</div>`}
@@ -3555,7 +3571,7 @@ const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts (jus
 const ptsTag=x=>`<small class="pts">${x.p} pts${x.b?` <em title="Synergie : ${esc(x.g)}">+${x.b} ${esc(x.g)}</em>`:''}${x.u?` <em class="duo" title="Duo : ${esc(x.un)}">+${x.u} duo · ${esc(x.un)}</em>`:''}</small>`;
 const RX={
  /* --- Qui a dit ça ? --- */
- qd:{start(ids){const pool=QD.filter(q=>S.animes.includes(q[0]));const qs=pickFresh('qd',pool.length>=5?pool:QD,q=>q[1],R.tour?5:Math.min(R.opt.nq,10)).map(q=>{const opts=shuffle([q[2],...shuffle(qdNames(q[0]).filter(n=>n!=q[2])).slice(0,3)]);return {a:q[0],txt:q[1],opts,ans:opts.indexOf(q[2])}});R.qd={qs,i:0,ans:{},first:null};R.phase='qdQ'},
+ qd:{start(ids){const pool=QD.filter(q=>S.animes.includes(q[0])),use=pool.length>=(S.focus?1:5);const qs=pickFresh('qd',use?pool:QD,q=>q[1],Math.min(R.tour?5:Math.min(R.opt.nq,10),use&&S.focus?pool.length:99)).map(q=>{const opts=shuffle([q[2],...shuffle(qdNames(q[0]).filter(n=>n!=q[2])).slice(0,3)]);return {a:q[0],txt:q[1],opts,ans:opts.indexOf(q[2])}});R.qd={qs,i:0,ans:{},first:null};R.phase='qdQ'},
   reveal(){const f=R.qd,q=f.qs[f.i];for(const [id,a] of Object.entries(f.ans))if(a==q.ans)rPts(id,1);if(f.first)rPts(f.first,1);R.phase='qdR'},
   act(id,d,H){const f=R.qd;if(d.a=='ans'&&R.phase=='qdQ'&&f.ans[id]==null){const v=+d.v;f.ans[id]=v;if(v==f.qs[f.i].ans&&!f.first)f.first=id}
    if(H&&d.a=='reveal'&&R.phase=='qdQ')this.reveal();if(H&&d.a=='next'&&R.phase=='qdR'){f.i++;f.ans={};f.first=null;R.phase=f.i>=f.qs.length?'qdEnd':'qdQ'}},
@@ -3697,8 +3713,9 @@ function rViewX(id,v){const g=gOfPhase(R.phase);if(RX[g]&&R[g])RX[g].view(id,v);
 
 /* ---- Jouer contre l'IA : un salon sans internet, rempli d'IA ---- */
 const AI_NB={imp:3,enc:1,tp:2,dr:2,mi:2,bt:2};
-function oAI(game){oClose();O.role='host';O.ai=true;O.id='h';O.status='ok';O.code='';
- R={pl:[{id:'h',name:B.name||'Joueur',on:true}],phase:'lobby',game:game||'vf',opt:rOptDef(),sc:{}};const nb=AI_NB[game]||2;for(let i=0;i<nb;i++)rAddBot();S.screen='room';rPush()}
+function oAI(game){oClose();O.role='host';O.ai=true;O.id='h';O.status='ok';O.code='';game=game||store.get('aiGame','vf');if(!OG[game])game='vf';
+ R={pl:[{id:'h',name:B.name||'Joueur',on:true}],phase:'lobby',game,opt:rOptDef(),sc:{}};aiFocus(store.get('aiFocus',''));const nb=AI_NB[game]||2;for(let i=0;i<nb;i++)rAddBot();S.screen='room';rPush()}
+const aiFocus=a=>{S.focus=ANIME[a]?a:'';store.set('aiFocus',S.focus);if(R){R.opt.an=S.focus||store.get('qsjAn','all');R.opt.an2=S.focus||'rnd'}};
 const rOptDef=()=>({nImp:1,mode:'close',lvl:'m',an:store.get('qsjAn','all'),nq:10,d:S.lvl,ai:d3(S.lvl),dur:60,per:3,budget:300,nc:8,ts:5,bl:0,an2:'rnd',rounds:1});
 let preGame=null;
 /* minuteur affiché (data-end) */
@@ -3777,14 +3794,15 @@ function roomX(v,H,me){let body='';const fx=(k,f)=>{if(O.fx!==k){O.fx=k;setTimeo
  return body}
 
 /* options des jeux dans le salon */
+const encModeRow=(o,ch)=>`<p class="lab">Mode</p>${ch('bl',[0,1],x=>x?'À l\'aveugle':'Persos visibles')}<p class="small">${o.bl?'Seul celui qui ouvre voit le perso : il peut bluffer pour faire monter les autres.':'Tout le monde voit le perso mis en vente.'}</p>`;
 function lobbyX(v){const o=v.opt,g=v.game,ch=(k,vals,lab)=>`<div class="row">${vals.map(x=>`<button class="chip" data-a="oA" data-x="opt" data-k="${k}" data-v="${x}" aria-pressed="${o[k]==x}">${lab?lab(x):x}</button>`).join('')}</div>`;
- const anRow=(mix)=>`<p class="lab">Animé des persos</p><div class="row">${mix?`<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="mix" aria-pressed="${o.an2=='mix'}">Tous mélangés</button>`:''}<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="rnd" aria-pressed="${o.an2=='rnd'||!mix&&o.an2=='mix'}">Au hasard</button>${S.animes.map(a=>`<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="${a}" aria-pressed="${o.an2==a}">${animeName(a)}</button>`).join('')}</div>`;
+ const anRow=(mix)=>S.focus?'':`<p class="lab">Animé des persos</p><div class="row">${mix?`<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="mix" aria-pressed="${o.an2=='mix'}">Tous mélangés</button>`:''}<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="rnd" aria-pressed="${o.an2=='rnd'||!mix&&o.an2=='mix'}">Au hasard</button>${S.animes.map(a=>`<button class="chip" data-a="oA" data-x="opt" data-k="an2" data-v="${a}" aria-pressed="${o.an2==a}">${animeName(a)}</button>`).join('')}</div>`;
  const txt={enc:"Chacun a son budget. Des persos de tous les niveaux passent un par un, ouverts d'office à 10 M€ par un joueur (chacun son tour). Mise avant la fin du chrono (8 secondes après chaque offre) ou passe. Dès qu'un joueur a son équipe complète, les places vides des autres sont complétées au hasard avec des persos pas encore sortis. À la fin, votez pour la meilleure équipe : +2.",dr:"Chacun choisit ses persos à tour de rôle (l'ordre s'inverse à chaque tour). À la fin, votez pour la meilleure équipe : +2.",
   chr:"Tout le monde tape un maximum de noms de la catégorie en même temps. 1 point par nom juste.",mi:"Chacun son tour fait deviner des persos en écrivant des indices. Les mots interdits sont bloqués automatiquement (−1). Trouvé : +1 pour celui qui devine et +1 pour celui qui fait deviner.",
   pd:"Chacun son tour choisit une lettre sur son téléphone. Bonne lettre : tu rejoues. Le nom entier faux coûte 2 vies.",bt:"Un joueur fredonne l'opening, les autres tapent le nom de l'animé. Quand c'est au tour d'une IA, elle donne l'artiste puis le titre petit à petit.",
   qd:"Tout le monde répond en même temps. Le plus rapide à répondre juste gagne 1 point bonus.",tp:"Tout le monde vote en secret. La majorité gagne 1 point.",imp:"Chacun son tour écrit un indice sur son perso, puis tout le monde vote en secret."}[g];
  let h='';
- if(g=='enc')h=`<p class="lab" style="margin-top:0">Mode</p>${ch('bl',[0,1],x=>x?'À l\'aveugle':'Persos visibles')}<p class="small">${o.bl?'Seul celui qui ouvre voit le perso : il peut bluffer pour faire monter les autres.':'Tout le monde voit le perso mis en vente.'}</p>`+anRow(0)+`<p class="lab">Persos par joueur</p>${ch('ts',[5,10])}<p class="lab">Budget de chacun</p>${ch('budget',[200,300,500,800],M)}`;
+ if(g=='enc')h=(v.ai?'':encModeRow(o,ch))+anRow(0)+`<p class="lab">Persos par joueur</p>${ch('ts',[5,10])}<p class="lab">Budget de chacun</p>${ch('budget',[200,300,500,800],M)}`;
  if(g=='dr')h=anRow(1)+`<p class="lab">Persos par équipe</p>${ch('per',[3,4,5])}`;
  if(g=='chr'||g=='mi'||g=='bt')h=`<p class="lab">${g=='bt'?'Temps pour deviner':g=='mi'?'Temps par joueur':'Durée'}</p>${ch('dur',g=='bt'?[30,45,60]:[45,60,90],x=>x+' s')}`;
  if(g=='mi')h+=`<p class="lab">Tours par joueur</p>${ch('rounds',[1,2])}`;
