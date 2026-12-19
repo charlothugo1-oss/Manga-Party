@@ -3396,9 +3396,9 @@ fma:{S:"Le Père,Van Hohenheim,King Bradley,Pride",
  B:"Riza Hawkeye,Gluttony,Sloth,May Chang,Lan Fan,Fu,Buccaneer,Miles,Sig Curtis,Isaac McDougal,Basque Grand,Grumman,Heinkel,Tim Marcoh",
  C:"Maes Hughes,Jean Havoc,Heymans Breda,Vato Falman,Kain Fuery,Maria Ross,Denny Brosh,Barry the Chopper,Zampano,Jerso,Darius,Bido,Dolcetto,Martel,Roa,Paninya,Yoki,Shou Tucker",
  D:"Winry Rockbell,Pinako Rockbell,Nina Tucker,Elicia Hughes,Gracia Hughes,Black Hayate,Xiao-Mei,Rose Thomas,Trisha Elric,Madame Christmas,Garfiel,Sheska"},
-ft:{S:"Acnologia=1000,Zeleph=920,Natsu=870,Irene Belserion=840,August=820,Gildarts=790,Igneel=760,Mavis=620,Erza=450",
- A:"Metalicana,Grandeeney,Skiadrum,Weisslogia,Larcade,God Serena,Luxus,Jellal,Makarof,Hadès,Grey,Mard Geer,Dimaria,Brandish,Invel,Ajeel,Mirajane,Gajil,Jura,Silver,Mystogan",
- B:"Sting,Rogue,Ultear,Kagura,Minerva,Wendy,Juvia,Lyon,Elfman,Orga,Rufus,Bluenote,Azuma,Zancrow,Cobra,Midnight,Brain,Kyoka,Seilah,Jackal,Tempester,Ichiya,Bacchus,Kanna,Freed,Aquarius,Chelia,Loki",
+ft:{S:"Acnologia=2000,Zeleph=920,Natsu=870,Irene Belserion=840,August=820,Gildarts=790,Igneel=760,Mavis=620,Erza=600",
+ A:"Metalicana=300,Grandeeney=280,Skiadrum=270/Weisslogia=270,Luxus=260,Grey=250,Larcade=240,God Serena=230,Jellal=220,Gajil=210,Makarof=200,Hadès=190,Mard Geer=170,Dimaria=160,Brandish=150,Invel=140/Mirajane=140,Ajeel=120/Jura=120,Silver=110,Mystogan=100",
+ B:"Wendy,Sting,Rogue,Ultear,Kagura,Minerva,Juvia,Lyon,Elfman,Orga,Rufus,Bluenote,Azuma,Zancrow,Cobra,Midnight,Brain,Kyoka,Seilah,Jackal,Tempester,Ichiya,Bacchus,Kanna,Freed,Aquarius,Chelia,Loki",
  C:"Lucy,Panther Lily,Meredy,Levy,Lisanna,Evergreen,Bixlow,Yukino,Sherry,Erigor,Racer,Angel,Hot Eye,Totomaru,Sol,Aria,Hibiki,Ren,Eve,Jet,Droy,Macao,Wakaba,Virgo,Taurus,Cancer,Scorpio,Capricorn,Flare",
  D:"Happy,Carla,Frosch,Lector,Plue,Romeo,Nab,Reedus,Laki,Bisca,Alzack,Asuka,Kinana,Bora,Sagittarius,Aries"},
 csm:{S:"Démon des Ténèbres,Pochita,Makima,Yoru",
@@ -3551,7 +3551,7 @@ function teamDet(list){const it=list.map(c=>({n:c.n||c[0],a:c.a||c[2]})),d=it.ma
   for(const u of DUO[c.a]||[]){const j=u.m.indexOf(c.n);if(j<0)continue;const o=u.m[1-j];if(it.some((x,k)=>k!=i&&x.a==c.a&&x.n==o)){d[i].u=Math.max(1,Math.round(d[i].p*.5));d[i].un=u.n;break}}});
  return {tot:d.reduce((s,x)=>s+x.p+x.b+(x.u||0),0),d}}
 const teamPow=list=>teamDet(list).tot;
-const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts, un <b>A</b> 40 à 200, un <b>B</b> 8 à 35, un <b>C</b> 2 à 6, un <b>D</b> 1. Chaque niveau vaut environ 5 fois le niveau du dessous : un seul dieu bat une équipe entière ! Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %. Duo : deux persos liés dans la même équipe (Gon et Kirua, Kinkaku et Ginkaku…) gagnent chacun +50 %, en plus de la synergie.";
+const FORCE_TXT="Points de force : un monstre <b>S</b> vaut 400 à 1000 pts (jusqu'à 2000 pour Acnologia), un <b>A</b> 40 à 200, un <b>B</b> 8 à 35, un <b>C</b> 2 à 6, un <b>D</b> 1. Chaque niveau vaut environ 5 fois le niveau du dessous : un seul dieu bat une équipe entière ! Synergie : +10 % par coéquipier du même groupe (équipage, clan, famille…), jusqu'à +30 %. Duo : deux persos liés dans la même équipe (Gon et Kirua, Kinkaku et Ginkaku…) gagnent chacun +50 %, en plus de la synergie.";
 const ptsTag=x=>`<small class="pts">${x.p} pts${x.b?` <em title="Synergie : ${esc(x.g)}">+${x.b} ${esc(x.g)}</em>`:''}${x.u?` <em class="duo" title="Duo : ${esc(x.un)}">+${x.u} duo · ${esc(x.un)}</em>`:''}</small>`;
 const RX={
  /* --- Qui a dit ça ? --- */
