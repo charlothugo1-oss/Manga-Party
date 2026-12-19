@@ -1,6 +1,6 @@
-# Dokki en vraie IA (optionnel)
+# Doki en vraie IA (optionnel)
 
-Sans ce dossier, Dokki marche déjà : il répond tout seul à partir des règles, modes et badges de l'appli, gratuitement et même sans internet.
+Sans ce dossier, Doki marche déjà : il répond tout seul à partir des règles, modes et badges de l'appli, gratuitement et même sans internet.
 Ce petit serveur lui donne en plus un vrai cerveau (Claude), pour comprendre les questions tournées n'importe comment et répondre avec plus de naturel.
 
 ## Pourquoi un serveur ?
@@ -20,8 +20,8 @@ La clé reste donc sur ce petit serveur (Cloudflare Workers, offre gratuite : 10
    npx wrangler secret put ANTHROPIC_API_KEY     (coller la clé)
    npx wrangler deploy
    ```
-   Wrangler affiche une adresse du type `https://ia-dokki.xxx.workers.dev`.
-4. Dans `index.html`, mettre cette adresse dans `const DOKKI_IA=''`, puis publier.
+   Wrangler affiche une adresse du type `https://ia-doki.xxx.workers.dev`.
+4. Dans `index.html`, mettre cette adresse dans `const DOKI_IA=''`, puis publier.
 
 ## Combien ça coûte ?
 
@@ -32,7 +32,7 @@ Une question = environ 1 500 jetons envoyés à Claude et 300 reçus (un jeton �
 | `claude-opus-5-5` (le plus malin) | ~1 centime | ~10 $ |
 | `claude-haiku-5-5` (rapide, bien assez pour une FAQ) | ~0,03 centime | ~0,30 $ |
 
-Cloudflare reste gratuit. Si le crédit est épuisé ou le serveur en panne, Dokki revient tout seul à ses réponses intégrées.
+Cloudflare reste gratuit. Si le crédit est épuisé ou le serveur en panne, Doki revient tout seul à ses réponses intégrées.
 
 ## Sécurité
 
