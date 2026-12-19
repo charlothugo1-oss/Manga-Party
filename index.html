@@ -214,6 +214,53 @@ html.hc .panel,html.hc .tile,html.hc .chip,html.hc input,html.hc select,html.hc 
 html.hc .tag{color:#fff;background:#8a1015}
 html.hc a,html.hc .tip{color:var(--gold)}
 html.rm *{transition:none!important;animation:none!important}
+/* ---------- Effets manga : toucher, éclairs, badges, XP (coupés si « réduire les animations ») ---------- */
+.fxtap{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:90}
+.fxtap b{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:3px solid var(--fc,var(--gold));animation:fxRing .42s cubic-bezier(.2,.7,.3,1) both}
+.fxtap i{position:absolute;left:0;top:-1.5px;width:var(--l,26px);height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--fc,var(--gold)) 35%,#fff);transform-origin:0 50%;animation:fxRay .4s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fxRing{from{transform:scale(.2);opacity:.95}to{transform:scale(1.25);opacity:0;border-width:1px}}
+@keyframes fxRay{from{transform:rotate(var(--r)) translateX(6px) scaleX(.2);opacity:1}to{transform:rotate(var(--r)) translateX(34px) scaleX(1);opacity:0}}
+.fxxp{position:fixed;left:0;top:0;pointer-events:none;z-index:91;font:400 26px/1 "Bricolage Grotesque",sans-serif;color:var(--gold);-webkit-text-stroke:1.5px #1a1205;paint-order:stroke;text-shadow:0 0 12px rgba(242,194,48,.8);white-space:nowrap;animation:fxXp 1.1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes fxXp{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}18%{transform:translate(-50%,-90%) scale(1.25);opacity:1}35%{transform:translate(-50%,-100%) scale(1)}100%{transform:translate(-50%,-190%) scale(1);opacity:0}}
+.fxbolt{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.fxbolt svg{position:absolute;inset:0;width:100%;height:100%}
+.fxbolt .fl{position:absolute;inset:0;background:#fff;animation:fxFlash .55s ease-out both}
+.fxbolt .fl.c2{background:radial-gradient(circle at 50% 45%,rgba(255,236,150,.9),rgba(91,140,255,.35) 45%,transparent 75%);animation:fxGlow 2.4s ease-out both}
+@keyframes fxFlash{0%{opacity:.85}12%{opacity:0}22%{opacity:.6}40%,100%{opacity:0}}
+@keyframes fxGlow{0%{opacity:0}10%{opacity:1}70%{opacity:.6}100%{opacity:0}}
+.fxbolt .bo{fill:none;stroke-linejoin:miter;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:fxDraw .16s linear both,fxFlick .9s steps(1) both}
+.fxbolt .bo.g{stroke:var(--fc,#7fb2ff);stroke-width:12;opacity:.5}.fxbolt .bo.w{stroke:#fff;stroke-width:3.5}
+@keyframes fxDraw{to{stroke-dashoffset:0}}
+@keyframes fxFlick{0%,20%{opacity:1}24%{opacity:.1}30%{opacity:1}55%{opacity:.8}100%{opacity:0}}
+.fxbolt .sl{animation:fxLines 2.2s ease-out both;transform-origin:50% 50%}
+@keyframes fxLines{0%{opacity:0;transform:scale(1.6)}12%{opacity:1;transform:scale(1)}75%{opacity:.7}100%{opacity:0;transform:scale(.96)}}
+.fxcard{position:absolute;left:50%;top:44%;width:min(330px,82vw);transform:translate(-50%,-50%);text-align:center;animation:fxCard 2.5s cubic-bezier(.2,1.3,.4,1) both}
+.fxcard>div{background:linear-gradient(160deg,#fff6d1,var(--gold) 55%,#ff9f43);color:#1a1205;border:4px solid #1a1205;border-radius:20px;padding:16px 18px 18px;box-shadow:8px 8px 0 #1a1205,0 0 60px rgba(242,194,48,.7);transform:rotate(-4deg)}
+.fxcard .ic{display:block;font-size:54px;line-height:1;animation:fxSpin .8s cubic-bezier(.2,1.4,.4,1) .15s both}
+.fxcard small{display:block;font:800 13px/1.2 "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+.fxcard b{display:block;font:400 clamp(28px,8.5vw,40px)/1.05 "Bricolage Grotesque",sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.fxcard em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:6px;opacity:.8}
+.fxcard.lv>div{background:linear-gradient(160deg,#dfe9ff,#5b8cff 55%,#7b4dff);color:#fff;border-color:#0b0f2e;box-shadow:8px 8px 0 #0b0f2e,0 0 60px rgba(91,140,255,.8)}
+.fxcard.hd>div{background:linear-gradient(160deg,#ffe0f0,#ff6fb5 55%,#ff5a5f);color:#fff;border-color:#2a0716;box-shadow:8px 8px 0 #2a0716,0 0 60px rgba(255,111,181,.7)}
+@keyframes fxCard{0%{transform:translate(-50%,-50%) scale(2.4) rotate(-12deg);opacity:0}16%{transform:translate(-50%,-50%) scale(.94) rotate(2deg);opacity:1}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}82%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-58%) scale(.9);opacity:0}}
+@keyframes fxSpin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+.fxshake{animation:fxShake .38s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes fxShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-6px,2px)}40%,60%{transform:translate(6px,-1px)}}
+.opts button.right{animation:fxOk .5s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 0 3px rgba(46,196,107,.35),0 0 24px rgba(46,196,107,.55)}
+@keyframes fxOk{0%{transform:scale(.94)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+.opts button.wrong{animation:fxNo .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes fxNo{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.stamp b{text-shadow:0 0 18px rgba(242,194,48,.75);box-shadow:0 0 0 3px #1a1205,0 0 40px rgba(242,194,48,.45)}
+.xpbar{height:12px;border-radius:99px;background:var(--s3);overflow:hidden;margin:6px auto 0;max-width:280px;position:relative}
+.xpbar i{position:absolute;inset:0 auto 0 0;width:var(--b);border-radius:99px;background:linear-gradient(90deg,var(--gold),#fff3b0,var(--gold));background-size:200% 100%;animation:fxBar 1.2s cubic-bezier(.2,.8,.3,1) .35s both,fxShine 1.6s linear 1.5s 2}
+@keyframes fxBar{from{width:var(--a)}}
+@keyframes fxShine{from{background-position:200% 0}to{background-position:0 0}}
+.roster span.nb{background:color-mix(in srgb,var(--gold) 28%,var(--s2));color:var(--gold);animation:fxPopIn .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.9s + var(--i,0)*.15s)}
+@keyframes fxPopIn{from{transform:scale(0) rotate(-12deg);opacity:0}}
+.combo{display:inline-block;color:var(--orange);font-weight:800;animation:fxCombo .9s ease-in-out infinite}
+@keyframes fxCombo{50%{transform:scale(1.12);text-shadow:0 0 10px rgba(255,159,67,.9)}}
+@media(prefers-reduced-motion:reduce){.fxtap,.fxxp,.fxbolt{display:none}}
+html.rm .fxtap,html.rm .fxxp,html.rm .fxbolt{display:none}
 form.row input{flex:1;width:auto}
 .forbid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.forbid span{background:color-mix(in srgb,var(--red) 22%,var(--s2));border:1px solid var(--red);color:#ffd0d2;border-radius:12px;padding:8px 14px;font-weight:700;font-size:18px;text-decoration:line-through;text-decoration-color:rgba(255,90,95,.6)}
 .opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}.opts button{min-height:58px;font-size:17px;text-align:left}.opts.two button{text-align:center;font-size:22px;min-height:80px;font-family:"Bricolage Grotesque",sans-serif;font-weight:400}
@@ -2098,7 +2145,7 @@ function avCheck(){const P=profs(),news=[];
  P.list.forEach(p=>{const c=avCtx(p),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id),had=new Set(p.unlocked||[]);
   open.forEach(id=>{if(!had.has(id))news.push([p.pseudo,AVI[id].n])});p.unlocked=[...new Set([...(p.unlocked||[]),...open])]});
  store.set('profiles_v1',P);
- if(news.length)setTimeout(()=>{try{stamp(news.length>1?news.length+' têtes débloquées':news[0][1]+' pour '+news[0][0])}catch(e){}},900)}
+ if(news.length)setTimeout(()=>{try{if(RM)stamp(news.length>1?news.length+' têtes débloquées':news[0][1]+' pour '+news[0][0]);else fxBolt({ic:'✦',t:news.length>1?news.length+' têtes débloquées':'Tête débloquée',n:news[0][1],s:'pour '+news[0][0]+(news.length>1?' et plus encore':''),cls:'hd',col:'#ff6fb5'})}catch(e){}},900)}
 /* Appelé à chaque fin de partie (rec) : met à jour les exploits */
 function featGame(game,winner){const g=S.g||{},W=profsIn(String(winner||'').split(' et ').filter(Boolean)),all=profsIn(),me=profActive();
  const an=gameAn(game,g),ALL=allAn(),fa=(p,k,v)=>{featAdd(p,k,v);for(const B of ['A','E']){featA(p,k,an,v,0,B);if(ALL)featA(p,k,'*',v,0,B)}},fm=(p,k,v)=>{featMax(p,k,v);for(const B of ['A','E']){featA(p,k,an,v,1,B);if(ALL)featA(p,k,'*',v,1,B)}};
@@ -2279,6 +2326,33 @@ function confetti(){if(RM)return;const c=document.createElement('canvas');c.clas
  const cols=['#ff5a5f','#ffd23f','#ff9f43','#2dd4bf','#ff6fb5','#5b8cff','#ffffff'],P=Array.from({length:140},()=>({x:W*Math.random(),y:-H*Math.random()*.5,vx:(Math.random()-.5)*6,vy:2+Math.random()*6,s:(6+Math.random()*8)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
  const t0=performance.now();const step=t=>{x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy*devicePixelRatio;p.vy+=.06;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(t-t0<2600)requestAnimationFrame(step);else c.remove()};requestAnimationFrame(step)}
 const celebrate=()=>{sfx.win();confetti()};
+/* ---------- Effets manga : étincelle au toucher, +XP qui s'envole, éclairs pour un badge, un niveau ou une tête débloquée ----------
+   Tout est coupé si « réduire les animations » est activé (iOS ou Réglages de l'appli). Uniquement transform/opacity pour rester fluide. */
+const FX={x:innerWidth/2,y:innerHeight/2,q:[],busy:0};
+function fxTap(x,y,col,big){if(RM)return;const d=document.createElement('div');d.className='fxtap';d.style.transform=`translate(${x}px,${y}px)`+(big?' scale(1.6)':'');if(col)d.style.setProperty('--fc',col);
+ const n=big?10:7,o=Math.random()*60;let h='<b></b>';for(let i=0;i<n;i++)h+=`<i style="--r:${(o+i*360/n+(Math.random()-.5)*18).toFixed(0)}deg;--l:${14+Math.random()*16|0}px;animation-delay:${(Math.random()*.04).toFixed(2)}s"></i>`;
+ d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),520)}
+function fxXp(n,x,y){if(RM||!n)return;const d=document.createElement('div');d.className='fxxp';d.textContent='+'+n+' XP';d.style.left=Math.max(50,Math.min(innerWidth-50,x??FX.x))+'px';d.style.top=(y??FX.y)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
+const fxShake=()=>{if(RM)return;const a=$('#app main')||$('#app');if(!a)return;a.classList.remove('fxshake');void a.offsetWidth;a.classList.add('fxshake');setTimeout(()=>a.classList.remove('fxshake'),420)};
+/* Un éclair en zigzag, du haut de l'écran jusqu'à (tx,ty), en coordonnées 0-100 */
+function fxPath(x0,tx,ty){let x=x0,y=-4,p=`M${x.toFixed(1)} ${y}`;const k=7;for(let i=1;i<=k;i++){const t=i/k;y=-4+(ty+4)*t;x=x0+(tx-x0)*t+(i<k?(Math.random()-.5)*16:0);p+=` L${x.toFixed(1)} ${y.toFixed(1)}`}return p}
+function fxZap(){tone(1400,.06,'sawtooth',.07);tone(700,.1,'sawtooth',.08,.05);tone(220,.3,'square',.06,.09);buzz([30,40,60])}
+/* opts : {ic, t (petit titre), n (grand nom), s (sous-titre), cls ('', 'lv' ou 'hd'), col} ; sans n : seulement les éclairs */
+function fxBolt(o){if(RM)return;FX.q.push(o||{});if(!FX.busy)fxNext()}
+function fxNext(){const o=FX.q.shift();if(!o){FX.busy=0;return}FX.busy=1;
+ const d=document.createElement('div');d.className='fxbolt';d.setAttribute('aria-hidden','true');if(o.col)d.style.setProperty('--fc',o.col);
+ const nb=o.n?3:2;let b='';for(let i=0;i<nb;i++){const x0=10+Math.random()*80,tx=o.n?50+(Math.random()-.5)*30:15+Math.random()*70,ty=o.n?40:55+Math.random()*30,p=fxPath(x0,tx,ty),dl=(i*.12).toFixed(2);
+  b+=`<path class="bo g" pathLength="1" d="${p}" style="animation-delay:${dl}s,${dl}s"/><path class="bo w" pathLength="1" d="${p}" style="animation-delay:${dl}s,${dl}s"/>`}
+ let sl='';if(o.n){for(let i=0;i<40;i++){const a=i/40*Math.PI*2,w=.012+((i*37)%5)*.006;sl+=`M50 45L${(50+90*Math.cos(a-w)).toFixed(1)} ${(45+90*Math.sin(a-w)).toFixed(1)}L${(50+90*Math.cos(a+w)).toFixed(1)} ${(45+90*Math.sin(a+w)).toFixed(1)}z`}}
+ d.innerHTML=`<div class="fl"></div>${o.n?'<div class="fl c2"></div>':''}<svg viewBox="0 0 100 100" preserveAspectRatio="none">${sl?`<path class="sl" fill="rgba(255,255,255,.22)" d="${sl}"/>`:''}${b}</svg>`+
+  (o.n?`<div class="fxcard ${o.cls||''}"><div><span class="ic">${o.ic||'★'}</span><small>${esc(o.t||'')}</small><b>${esc(o.n)}</b>${o.s?`<em>${esc(o.s)}</em>`:''}</div></div>`:'');
+ document.body.appendChild(d);fxZap();fxShake();if(o.n)setTimeout(()=>{sfx.win();fxTap(innerWidth/2,innerHeight*.44,'#fff',1)},260);
+ const dur=o.n?2550:950;setTimeout(()=>{d.remove();fxNext()},dur)}
+/* Gain d'XP en solo : +XP qui s'envole, et éclairs si on passe un niveau */
+function spXp(g,x){const l0=spLvl(SP.xp);g.xp+=x;SP.xp+=x;fxXp(x);const l=spLvl(SP.xp);if(l>l0)setTimeout(()=>fxBolt({ic:'⚡',t:'Niveau supérieur',n:'Niveau '+l,s:spTitle(l),cls:'lv',col:'#7fb2ff'}),350)}
+/* Étincelle sous le doigt sur tout ce qui se touche */
+document.addEventListener('pointerdown',e=>{FX.x=e.clientX;FX.y=e.clientY;if(RM||e.button>0)return;const b=e.target.closest('button,[data-a],.tile,.game,.feat,.chip,summary,label');if(!b||b.disabled)return;
+ fxTap(e.clientX,e.clientY,b.classList.contains('pri')?'#fff':null)},{passive:true});
 const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return h};
 /* Tête d'un perso (portrait AniList si dispo, photo perso si ajoutée, sinon portrait dessiné) */
 const avArt=(x,cls)=>{const k=picKey(x.n,x.a),own=PICS[k],m=own?'':picMal(x.n,x.a);return `<span class="${cls}" style="--pc:${PIC_AN[x.a]||'#5b8cff'}">${own?`<img src="${own}" alt="">`:picSvg(x.n,x.a)+(m?`<img class="mal" src="${m}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}</span>`};
@@ -2925,8 +2999,8 @@ function soloJoker(){const g=S.g,q=g.q;if(!g.joker||g.ans!=null||q.opts.length<3
 function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over||q.k=='flou'&&!q.ready)return;g.ans=i;const ok=i==q.ans;
  if(q.k=='flou'){stopT();const p=ok?flouPts(q):0;g.pts+=p;q.ex='C\'était '+q.opts[q.ans]+'.'+(ok?' +'+p+' points.':'')}(g.res=g.res||[]).push(ok);g.log.push(q.id);if(!ok)g.miss.push({a:q.a,t:q.txt,c:q.clues||null,r:q.opts[q.ans],y:q.opts[i]});markSeen('solo',[q.id]);SP.n++;
  if(ok&&q.trap)SP.trap=(SP.trap||0)+1;
- if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);g.xp+=x;SP.xp+=x;if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(dOf(g.d)=='z')SP.zg++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();if(g.combo>0&&g.combo%5==0)stamp('Série de '+g.combo+' !')}
- else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm')g.end-=3000}
+ if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);spXp(g,x);if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(dOf(g.d)=='z')SP.zg++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();fxTap(FX.x,FX.y,'#2ec46b',1);if(g.combo>0&&g.combo%5==0){stamp('Série de '+g.combo+' !');fxBolt({col:'#ff9f43'})}}
+ else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);fxShake();if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm')g.end-=3000}
  if(ok&&g.solo=='boss'){g.hp--;if(g.hp>0)stamp(['Touché !','Coup critique !','Ça fait mal !','Il vacille !'][BOSS_HP-1-g.hp]||'Touché !')}
  spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
 const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train','flou'].includes(g.solo)&&c>=10||g.solo=='ult'&&c>=ULT_N||g.solo=='boss'&&(g.lives<=0||g.hp<=0||c>=g.qs.length);
@@ -2945,7 +3019,7 @@ function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
   g.big=won?g.boss.n+' est vaincu !':g.boss.n+' t\'a battu';g.endx=`<div class="panel" style="text-align:center">${pic(g.boss.n,g.boss.a,'lg')}<p>${won?`Série de boss battus : <b>${B.n}</b> jour${B.n>1?'s':''}`:'Reviens demain pour un nouveau boss.'}</p></div>`}
  if(g.solo=='ult'){SP.ultG=(SP.ultG||0)+1;g.rec=g.score>(SP.ul2||0);SP.ul2=Math.max(SP.ul2||0,g.score)}
  g.nb=spBadges();spSave();rec('Solo · '+SM_MODES[g.solo].n,'',g.big||g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':''));
- S.screen='soloEnd';if(g.solo=='boss'?g.won:g.solo=='q20'?g.win:g.score)celebrate();else sfx.end();if(g.nb.length)setTimeout(()=>stamp('Nouveau badge !'),700);draw()}
+ S.screen='soloEnd';if(g.solo=='boss'?g.won:g.solo=='q20'?g.win:g.score)celebrate();else sfx.end();g.nb.forEach((n,i)=>setTimeout(()=>fxBolt({ic:'🏅',t:'Nouveau badge',n,s:(BADGES.find(b=>b[1]==n)||[])[2]||''}),900+i*10));draw()}
 function soloPlay(){const g=S.g;if(!g.q&&g.solo=='flou'&&!g.over)g.q=flouNext();const q=g.q;if(!q)return `${top('Mode solo')}<main class="band"><div class="wrap stack"><div class="panel"><p>${g.solo=='flou'?'Les images des persos se chargent… Il faut internet la première fois. Si rien ne vient, coche plus d\'animés dans les Réglages.':'Pas assez de questions pour ce choix. Coche plus d\'animés dans les Réglages.'}</p>${g.solo=='flou'?'<button class="pri" data-a="flouRetry">Réessayer</button>':''}</div></div></main>`;
  const left=g.solo=='clm'?Math.max(0,Math.ceil((g.end-Date.now())/1000)):0,done=g.ans!=null;
  const head=g.solo=='clm'?`<div class="timer ${left<=10?'low':''}" id="tm" style="font-size:clamp(48px,14vw,72px)">${left}</div><div class="bar"><i id="tb" style="width:${Math.max(0,(g.end-Date.now())/600)}%"></i></div>`
@@ -2954,15 +3028,15 @@ function soloPlay(){const g=S.g;if(!g.q&&g.solo=='flou'&&!g.over)g.q=flouNext();
   :g.solo=='flou'?`<div class="row" style="justify-content:space-between"><span class="small">Image ${g.i+1} sur 10 · <b>${g.pts}</b> points</span><span class="small">${q.ready&&!done?'Vaut <b id="flouPts">'+flouPts(q)+'</b> points':''}</span></div>`
   :`<div class="row" style="justify-content:space-between"><span class="small">${g.solo=='surv'?'Vies : <b class="hearts">'+'♥'.repeat(Math.max(0,g.lives))+'<span style="opacity:.25">'+'♥'.repeat(SURV_LIVES-Math.max(0,g.lives))+'</span></b>':'Question '+(g.i+1)+' sur '+(g.solo=='ult'?ULT_N:10)}</span><span class="small">${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''} · ${DL[dOf(g.d)]}</span></div>`;
  return `${top('Mode solo')}<main class="band"><div class="wrap stack">${head}
- <div class="row" style="justify-content:space-between"><span class="small">Score <b>${g.score}</b></span><span class="small">${g.combo>=3?'🔥 Série de '+g.combo:''}</span><span class="small">+${g.xp} XP</span></div>
+ <div class="row" style="justify-content:space-between"><span class="small">Score <b>${g.score}</b></span><span class="small">${g.combo>=3?'<span class="combo">🔥 Série de '+g.combo+'</span>':''}</span><span class="small">+${g.xp} XP</span></div>
  <div class="card"><span class="tag">${animeName(q.a)}</span>${q.trap&&done?' <span class="tag" style="background:var(--red);color:#fff">Question piège</span>':''}<div class="big" style="font-size:clamp(22px,5.5vw,32px);margin-top:12px">${esc(q.txt)}</div>${q.img?`<div class="flou">${q.ready?`<img id="flouImg" src="${esc(q.img)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${done?0:flouBlur(q).toFixed(1)}px)">`:'<p class="small">Chargement de l\'image…</p>'}</div>`:''}${q.ul&&q.clues?'<p class="small" style="margin:8px 0 0">Indice ultra · 6 choix</p>':''}${q.clues?q.clues.map((c,i)=>`<div class="clue" style="text-align:left"><em>${i+1}</em><span>${esc(c)}</span></div>`).join(''):''}</div>
  <div class="opts ${q.opts.length==2?'two':''} ${q.pa?'pm':''}">${q.opts.map((o,i)=>`<button data-a="soloAns" data-v="${i}" class="${done?(i==q.ans?'right':i==g.ans?'wrong':'dim'):(g.hid||[]).includes(i)?'dim':''}" ${done||(g.hid||[]).includes(i)||q.k=='flou'&&!q.ready?'disabled':''}>${q.pa?pic(o,q.pa,'md')+(done&&!(pmSets()[g.k]||{}).v?tierTag(o,q.pa):''):''}${(g.hid||[]).includes(i)&&!done?'<s>'+esc(o)+'</s>':esc(o)}</button>`).join('')}</div>
  ${!done&&g.joker&&q.opts.length>2&&g.solo!='clm'?'<p style="margin:0"><button class="ghost" data-a="soloJoker">Joker 50/50 (1 par partie)</button></p>':''}
  ${done&&g.solo!='clm'?`<div class="panel fb"><h3 class="${g.ans==q.ans?'good':'bad'}">${g.ans==q.ans?(q.trap?'Piège évité !':'Bonne réponse'):(q.trap?'Tombé dans le piège':'Raté')}</h3><p>${esc(q.ex)}</p></div><button class="pri" data-a="soloAfter">${soloFin(g,g.i+1)?'Voir le résultat':'Question suivante'}</button>`:''}
  </div></main>`}
 function soloEnd_v(){const g=S.g,l=spLvl(SP.xp);return `${top('Mode solo')}<main class="band tone"><div class="wrap stack"><div class="card"><p>${SM_MODES[g.solo].n}${g.solo=='train'?' · '+animeName(g.k):''}${g.solo=='pm'&&pmSets()[g.k]?' · '+PM_K[pmSets()[g.k].k][2]+' · '+esc(pmSets()[g.k].t):''}</p><div class="big">${g.big?esc(g.big):g.score+' bonne'+(g.score>1?'s':'')+' réponse'+(g.score>1?'s':'')}</div>
- ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${g.score>=ULT_N?'Parfait. Personne ne fait ça.':g.score>=18?'Presque parfait, incroyable.':g.score>=15?'Tu es une légende.':g.score>=12?'Impressionnant !':g.score>=9?'Très solide !':g.score>=5?'Pas mal, c\'est déjà dur.':'Le Défi ultime ne pardonne pas.'} Record : ${SP.ul2}/${ULT_N}. Prochain essai dans ${ULT_DAYS} jours.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
- ${g.nb.length?`<div class="panel" style="margin-top:12px"><p class="lab" style="margin-top:0">Nouveau${g.nb.length>1?'x':''} badge${g.nb.length>1?'s':''}</p><div class="roster" style="justify-content:center">${g.nb.map(n=>`<span>★ ${esc(n)}</span>`).join('')}</div></div>`:''}
+ ${g.rec?'<p><b class="good">Nouveau record !</b></p>':''}${g.solo=='ult'?`<p class="small">${g.score>=ULT_N?'Parfait. Personne ne fait ça.':g.score>=18?'Presque parfait, incroyable.':g.score>=15?'Tu es une légende.':g.score>=12?'Impressionnant !':g.score>=9?'Très solide !':g.score>=5?'Pas mal, c\'est déjà dur.':'Le Défi ultime ne pardonne pas.'} Record : ${SP.ul2}/${ULT_N}. Prochain essai dans ${ULT_DAYS} jours.</p>`:''}${g.bc>=3?`<p class="small">Meilleure série de la partie : ${g.bc}</p>`:''}<p>+${g.xp} XP · niveau ${l} (${spTitle(l)})</p>${(()=>{const c=spXpFor(l),nx=spXpFor(l+1),pc=v=>Math.max(0,Math.min(100,(v-c)/(nx-c)*100)).toFixed(1)+'%',a=SP.xp-g.xp<c?'0%':pc(SP.xp-g.xp);return `<div class="xpbar" style="--a:${a};--b:${pc(SP.xp)}" aria-label="${SP.xp-c} XP sur ${nx-c} pour le niveau ${l+1}"><i></i></div>`})()}${g.solo=='train'?`<p class="small">Maîtrise ${animeName(g.k)} : ${mastery(g.k)} %</p>`:''}
+ ${g.nb.length?`<div class="panel" style="margin-top:12px"><p class="lab" style="margin-top:0">Nouveau${g.nb.length>1?'x':''} badge${g.nb.length>1?'s':''}</p><div class="roster" style="justify-content:center">${g.nb.map((n,i)=>`<span class="nb" style="--i:${i}">★ ${esc(n)}</span>`).join('')}</div></div>`:''}
  <p class="row" style="justify-content:center;margin-top:12px">${shareBtn('solo')}${g.solo=='daily'?'<button class="ink" data-a="soloCopy">Copier mon résultat</button>':''}</p><p class="small" id="ssh"></p></div>${g.endx||''}
  ${g.miss&&g.miss.length?`<details class="panel"><summary><b>Revoir mes erreurs (${g.miss.length})</b></summary>${g.miss.map(m=>`<div style="margin-top:10px"><span class="tag">${animeName(m.a)}</span><p style="margin:6px 0 2px">${esc(m.t)}${m.c?' '+m.c.map(x=>'« '+esc(x)+' »').join(' '):''}</p><p class="small" style="margin:0">Bonne réponse : <b class="good">${esc(m.r)}</b> · ta réponse : ${esc(m.y)}</p></div>`).join('')}</details>`:''}
  ${g.solo!='daily'&&g.solo!='boss'&&g.solo!='ult'?`<button class="pri" data-a="soloGo" data-v="${g.solo}" data-k="${g.k||''}">Rejouer</button>`:''}<button data-a="go" data-v="solo">Retour au mode solo</button></div></main>`}
@@ -3025,8 +3099,8 @@ function chMissed(g){const m=g.cat.l.filter(n=>!g.found.includes(n));return m.le
 function chTry(v){const g=S.g;if(g.over)return;const c=g.cat,m=c.l.find(n=>guessOk(v,n));
  if(!m){g.msg='« '+v+' » n\'est pas dans la liste.';g.ok=0;sfx.bad();buzz(80);return}
  if(g.found.includes(m)){g.msg=m+' : déjà dit !';g.ok=0;return}
- g.found.push(m);g.score++;g.xp+=5;SP.xp+=5;SP.good++;sfx.ok();g.ok=1;g.msg=m+' ✓';
- if(g.found.length==c.l.length){g.xp+=15;SP.xp+=15;stamp('Catégorie complète !');chCat(g)}
+ g.found.push(m);g.score++;spXp(g,5);SP.good++;sfx.ok();g.ok=1;g.msg=m+' ✓';
+ if(g.found.length==c.l.length){spXp(g,15);stamp('Catégorie complète !');chCat(g)}
  g.dur=chDur(g);g.end=Date.now()+g.dur*1000;spSave()}
 function chSkip(){const g=S.g;if(g.over)return;g.end-=3000;chCat(g);g.msg='Nouvelle catégorie (−3 secondes).';g.ok=0}
 function soloCh(){const g=S.g,c=g.cat,left=Math.max(0,Math.ceil((g.end-Date.now())/1000));return `${top('La chaîne')}<main class="band"><div class="wrap stack">
@@ -3054,7 +3128,7 @@ function q20Ask(id){const g=S.g;if(g.over)return;if(id=='clue'){if(g.clue>=g.clu
  g.msg='';if(g.cost>=Q20_MAX)q20Over(false)}
 function q20Guess(v){const g=S.g;if(g.over)return;const x=norm(v),ok=guessOk(v,g.sec.n)||norm(g.sec.n).split(' ').some(w=>w.length>=4&&lev(x,w)<=(w.length<=5?0:1));if(ok){q20Over(true);return}g.cost+=Q20_BAD;g.msg='Non, ce n\'est pas '+v+'. (+'+Q20_BAD+' questions)';sfx.bad();buzz(80);if(g.cost>=Q20_MAX)q20Over(false)}
 function q20Over(win){const g=S.g,s=g.sec;markSeen('q20',[s.a+':'+s.n]);g.win=win;g.score=win?Math.max(1,Q20_MAX+1-g.cost):0;g.big=win?'Trouvé en '+g.cost+' question'+(g.cost>1?'s':''):'Pas trouvé';
- if(win){const x=g.score*3;g.xp+=x;SP.xp+=x;SP.good++}
+ if(win){const x=g.score*3;spXp(g,x);SP.good++}
  g.endx=`<div class="panel" style="text-align:center"><p class="lab" style="margin-top:0">Le perso mystère était</p>${pic(s.n,s.a,'lg')}<div class="big" style="font-size:28px">${esc(s.n)}</div><p class="small">${animeName(s.a)}</p></div>`;soloEnd()}
 function soloQ20(){const g=S.g,qs=q20Qs(g),grp=[...new Set(qs.map(q=>q.g))];
  return `${top('Perso mystère')}<main class="band"><div class="wrap stack">
