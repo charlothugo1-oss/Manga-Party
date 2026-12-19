@@ -71,6 +71,7 @@ const VS=[
 ['mha','Bakugo','Endeavor','Bakugo final > Endeavor'],
 ['mha','All For One','Bakugo','All For One de peu au-dessus de Bakugo'],
 ['mha','Hawks','Twice','Hawks a vaincu Twice'],
+['mha','Gigantomachia','Mirko','Gigantomachia > Mirko'],
 ['mha','Endeavor','Hawks','Endeavor > Hawks'],
 ['mha','Star and Stripe','Endeavor','Star and Stripe > Endeavor'],
 ['mha','Shigaraki','Star and Stripe','Shigaraki a vaincu Star and Stripe'],
