@@ -2010,7 +2010,14 @@ const GLOBAL_K=['dstreak','bstreak','ult','boss','dwin','d1','dmiss','qdj'];
 /* Valeur d'un défi pour un animé : 'clé*' = avec tous les animés cochés ; clés globales = tous animés confondus ; sinon parties de cet animé */
 /* Défis secrets (el) : seuls comptent les vrais joueurs et l'IA Impossible (compteurs E) ; défis visibles : aussi l'IA Moyen et Expert (compteurs A) */
 const MULTI_K=['wins','imp','civ','enc','chr','pdp','pd','qsj','qd','bt','mi','tour','vf','dr','drx','tp','rk','ix','qb','pa','fc','lp'];
-const featVal=(f,k,a,el)=>{const b=k.replace('*',''),B=el&&MULTI_K.includes(b)?'E':'A';if(k.endsWith('*'))return (((f[B]||{})[b]||{})['*'])|0;if(FEAT_V[k])return FEAT_V[k](f,a)|0;if(GLOBAL_K.includes(k))return f[k]|0;return (((f[B]||{})[k]||{})[a])|0};
+/* Rangs S et A (classement des Enchères) : seules les parties en Impossible (compteurs Z) ou en Expert et plus (compteurs X) font avancer leurs têtes.
+   Exceptions : le défi du jour et le quiz du jour, qui n'ont pas de niveau à choisir. */
+const DAY_K=['dwin','d1','dmiss','dstreak','qdj'];
+let FT=[];const ftOf=lv=>lv=='z'?['X','Z']:lv=='x'?['X']:[];
+function lvNow(){const g=S.g||{};if(g.lvl&&typeof LV!='undefined'&&LV[g.lvl])return {i:'z',h:'x'}[g.lvl]||dOf(g.lvl);if(g.solo=='daily')return 'm';return dOf(g.d!=null?g.d:T&&T.d!=null?T.d:S.lvl)}
+function avTier(x){if(x.tier===undefined){try{ENC_T}catch(e){return ''}const has=r=>String((ENC_T[x.a]||{})[r]||'').split(/[,\/]/).some(y=>y.split('=')[0].trim()==x.n);x.tier=has('S')?'Z':has('A')?'X':''}return x.tier}
+const TIER_TXT={Z:'Niveau Impossible seulement',X:'Niveau Expert ou Impossible seulement'};
+const featVal=(f,k,a,el,T)=>{const b=k.replace('*',''),B=el&&MULTI_K.includes(b)?'E':'A';if(T&&!DAY_K.includes(b)){if(k.endsWith('*'))return (((f[T]||{})[b]||{})['*'])|0;if(FEAT_V[k])return (((f[T+'V']||{})[k]||{})[a])|0;if(GLOBAL_K.includes(k))return ((f[T+'G']||{})[k])|0;return (((f[T]||{})[k]||{})[a])|0}if(k.endsWith('*'))return (((f[B]||{})[b]||{})['*'])|0;if(FEAT_V[k])return FEAT_V[k](f,a)|0;if(GLOBAL_K.includes(k))return f[k]|0;return (((f[B]||{})[k]||{})[a])|0};
 const missionTxt=(k,n,a,hid)=>{const b=k.replace('*',''),t=(MISSION[b]?MISSION[b](n,a):b).replace('§',hid?MODE_H:MODE_V);const add=k.endsWith('*')?' en jouant avec tous les animés cochés':GLOBAL_K.includes(b)||FEAT_V[b]?'':' avec '+animeName(a)+' uniquement',i=t.lastIndexOf(' (');return add&&i>0&&t.endsWith(')')?t.slice(0,i)+add+t.slice(i):t+add};
 const FEAT_V={perf:(f,a)=>(f.perf||{})[a],games:(f,a)=>(f.games||{})[a],tw:(f,a)=>(f.tw||{})[a],tk:(f,a)=>(f.tk||{})[a]};
 /* Missions visibles (persos principaux) : 'm:type:N', le texte et le compteur sont affichés */
@@ -2062,27 +2069,30 @@ const strHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>
 const progGet=p=>(p&&p.prog)||{};
 const FEAT0=()=>({wins:0,dwin:0,games:{},tw:{},tk:{},imp:0,enc:0,bt:0,mi:0,tour:0,pdp:0,pd:0,qsj:0,qd:0,civ:0,bstreak:0,vf:0,dr:0,drx:0,tp:0,rk:0,pm:0,flou:0,ch:0,q20:0,ult:0,qdj:0,ix:0,qb:0,ap:0,pa:0,fc:0,lp:0,chr:0,d1:0,dmiss:0,dstreak:0,surv:0,clm:0,boss:0,train:{},perf:{}});
 const featStats=p=>Object.assign(FEAT0(),(p&&p.feats)||{});
-const avCtx=p=>({prog:progGet(p),f:featStats(p)});
-const avOpen=(x,c)=>{if(x.streak)return (((c.f.train||{})[x.a]||{}).b|0)>=x.streak;if(x.feat){const k=x.feat.k;return (featVal(c.f,k,x.a,!!x.feat.hard)|0)>=x.feat.n}return !x.need||(c.prog[x.a]|0)>=x.need};
+const avCtx=p=>({prog:progGet(p),progX:(p&&p.progX)||{},f:featStats(p)});
+const avPr=(x,c)=>avTier(x)?(c.progX||{})[x.a]|0:c.prog[x.a]|0;
+const avOpen=(x,c)=>{if(x.streak)return (((c.f.train||{})[x.a]||{}).b|0)>=x.streak;if(x.feat){const k=x.feat.k;return (featVal(c.f,k,x.a,!!x.feat.hard,avTier(x))|0)>=x.feat.n}return !x.need||avPr(x,c)>=x.need};
 /* Ce qu'il faut faire pour une tête verrouillée (les défis cachés ne donnent qu'un indice) */
 function avHow(x,c){if(x.streak){const t=(c.f.train||{})[x.a]||{};return `${x.n} — réussis ${x.streak} Entraînements ${animeName(x.a)} d'affilée en Expert (9/10 ou plus). Record : ${t.b|0}`}
- if(x.feat&&x.feat.vis){const k=x.feat.k,v=featVal(c.f,k,x.a,!!x.feat.hard)|0;return `${x.n} — Mission : ${missionTxt(k,x.feat.n,x.a,!!x.feat.hard)} (${Math.min(v,x.feat.n)}/${x.feat.n})`}
- if(x.feat)return x.feat.h;return `${x.n} — atteins ${x.need} % sur ${animeName(x.a)}`}
+ if(x.feat&&x.feat.vis){const k=x.feat.k,v=featVal(c.f,k,x.a,!!x.feat.hard,avTier(x))|0;return `${x.n} — Mission : ${missionTxt(k,x.feat.n,x.a,!!x.feat.hard)}${avTier(x)?' · '+TIER_TXT[avTier(x)]:''} (${Math.min(v,x.feat.n)}/${x.feat.n})`}
+ if(x.feat)return x.feat.h+(avTier(x)?' · '+TIER_TXT[avTier(x)]:'');return `${x.n} — atteins ${x.need} % sur ${animeName(x.a)}${avTier(x)?' · '+TIER_TXT[avTier(x)]:''}`}
 const avCount=p=>{const c=avCtx(p),u=new Set(p.unlocked||[]);return AVATARS.filter(x=>u.has(x.id)||avOpen(x,c)).length};
 const profActive=()=>{const P=profs();return P.list.find(p=>p.id===P.active)||P.list[0]};
 const profsIn=names=>(names||S.players).map(profOf).filter(Boolean);
-function featAdd(p,k,v){if(!p)return;const f=p.feats=p.feats||{};f[k]=(f[k]|0)+(v||1)}
-function featNow(ps,k,a){a=a===undefined?(S.animes.length==1?S.animes[0]:null):a;const ALL=allAn();ps.filter(Boolean).forEach(p=>{featAdd(p,k);for(const B of ['A','E']){featA(p,k,a,1,0,B);if(ALL)featA(p,k,'*',1,0,B)}});try{avCheck()}catch(e){}}
+function featAdd(p,k,v){if(!p)return;const f=p.feats=p.feats||{};f[k]=(f[k]|0)+(v||1);if(GLOBAL_K.includes(k))FT.forEach(B=>{const o=f[B+'G']=f[B+'G']||{};o[k]=(o[k]|0)+(v||1)})}
+function featNow(ps,k,a){FT=ftOf(lvNow());try{featNow0(ps,k,a)}finally{FT=[]}}
+function featNow0(ps,k,a){a=a===undefined?(S.animes.length==1?S.animes[0]:null):a;const ALL=allAn();ps.filter(Boolean).forEach(p=>{featAdd(p,k);for(const B of ['A','E']){featA(p,k,a,1,0,B);if(ALL)featA(p,k,'*',1,0,B)}});try{avCheck()}catch(e){}}
 /* Compteurs par animé (feats.A[clé][animé]) et « tous les animés cochés » (feats.A[clé]['*']) */
 /* Record (maximum) pour les profils donnés, par animé */
-function featHi(ps,k,v,a){a=a===undefined?(S.animes.length==1?S.animes[0]:null):a||null;const ALL=allAn();ps.filter(Boolean).forEach(p=>{featMax(p,k,v);for(const B of ['A','E']){featA(p,k,a,v,1,B);if(ALL)featA(p,k,'*',v,1,B)}});try{avCheck()}catch(e){}}
-function featA(p,k,a,v,max,B){if(!p||!a)return;B=B||'A';const f=p.feats=p.feats||{},A=f[B]=f[B]||{},o=A[k]=A[k]||{};if(max){if((v|0)>(o[a]|0))o[a]=v|0}else o[a]=(o[a]|0)+(v||1)}
+function featHi(ps,k,v,a){FT=ftOf(lvNow());try{featHi0(ps,k,v,a)}finally{FT=[]}}
+function featHi0(ps,k,v,a){a=a===undefined?(S.animes.length==1?S.animes[0]:null):a||null;const ALL=allAn();ps.filter(Boolean).forEach(p=>{featMax(p,k,v);for(const B of ['A','E']){featA(p,k,a,v,1,B);if(ALL)featA(p,k,'*',v,1,B)}});try{avCheck()}catch(e){}}
+function featA(p,k,a,v,max,B){if(!p||!a)return;B=B||'A';if(B=='A')FT.forEach(T=>featA(p,k,a,v,max,T));const f=p.feats=p.feats||{},A=f[B]=f[B]||{},o=A[k]=A[k]||{};if(max){if((v|0)>(o[a]|0))o[a]=v|0}else o[a]=(o[a]|0)+(v||1)}
 const allAn=()=>Object.keys(ANIME).every(a=>S.animes.includes(a));
 /* L'animé d'une partie : celui de la manche quand il est connu, sinon le seul animé coché */
 function gameAn(game,g){const one=S.animes.length==1?S.animes[0]:null;
  if(game=='Imposteur'||game=='Chrono 1 minute')return (g.cat&&g.cat.a)||one;if(game=='Enchères')return g.anime||one;if(game=="Draft d'équipe")return g.an!='mix'&&g.anime?g.anime:one;
  if(game=='Qui suis-je ?'||game=='Pendu manga')return (g.q&&g.q[0])||one;if(game=='Blind test fredonné')return (g.song&&g.song[0])||one;if(/^Solo/.test(game)&&g.solo=='train')return g.k||one;return one}
-function featMax(p,k,v){if(!p)return;const f=p.feats=p.feats||{};if((v|0)>(f[k]|0))f[k]=v|0}
+function featMax(p,k,v){if(!p)return;const f=p.feats=p.feats||{};if((v|0)>(f[k]|0))f[k]=v|0;if(GLOBAL_K.includes(k))FT.forEach(B=>{const o=f[B+'G']=f[B+'G']||{};if((v|0)>(o[k]|0))o[k]=v|0})}
 /* Vérifie les nouveaux déblocages de chaque profil et les annonce */
 function avCheck(){const P=profs(),news=[];
  P.list.forEach(p=>{const c=avCtx(p),open=AVATARS.filter(x=>avOpen(x,c)).map(x=>x.id),had=new Set(p.unlocked||[]);
@@ -2105,13 +2115,16 @@ function featGame(game,winner){const g=S.g||{},W=profsIn(String(winner||'').spli
   else if(g.solo=='pm')fm(me,'pm',g.score);else if(g.solo=='flou')fm(me,'flou',g.pts);else if(g.solo=='ch')fm(me,'ch',g.score);
   else if(g.solo=='q20'&&g.win)fa(me,'q20');else if(g.solo=='ult')fa(me,'ult');else if(g.solo=='daily')fa(me,'qdj');
   else if(g.solo=='train'&&ANIME[g.k]){const f=me.feats=me.feats||{},t=(f.train=f.train||{})[g.k]=f.train[g.k]||{s:0,b:0};
-   if(g.score>=7){const w=f.tw=f.tw||{};w[g.k]=(w[g.k]|0)+1}
-   if(g.score>=8){const w=f.tk=f.tk||{};w[g.k]=(w[g.k]|0)+1}
-   if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1}}}}
+   if(g.score>=7){const w=f.tw=f.tw||{};w[g.k]=(w[g.k]|0)+1;ftV(f,'tw',g.k)}
+   if(g.score>=8){const w=f.tk=f.tk||{};w[g.k]=(w[g.k]|0)+1;ftV(f,'tk',g.k)}
+   if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1;ftV(f,'perf',g.k)}}}}
 function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice(),prog:{},feats:{},day:{date:'',g:{}}}}
+/* Passage aux compteurs par niveau (rangs S et A) : on garde ce qui était déjà gagné */
+function ftSeed(f){if(f.tv)return f;const cp=o=>JSON.parse(JSON.stringify(o||{}));const A=f.A||{},E=f.E||{},Z={};for(const k in A)Z[k]=cp(MULTI_K.includes(k)&&E[k]?E[k]:A[k]);
+ f.Z=Z;f.X=cp(A);const V={};for(const k of ['perf','tw','tk','games'])V[k]=cp(f[k]);f.ZV=V;f.XV=cp(V);const G={};GLOBAL_K.forEach(k=>{if(f[k])G[k]=f[k]|0});f.ZG=G;f.XG=cp(G);f.tv=1;return f}
 function profs(){if(PROFS)return PROFS;let P=store.get('profiles_v1',null);if(!P||!Array.isArray(P.list))P={list:[]};
  const mv={na_kawaki:'bo_kawaki',na_boruto:'bo_boruto',na_momoshiki:'bo_momoshiki'},M=id=>mv[id]||id;/* têtes de Boruto passées dans l'animé Boruto */
- const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[M(p.avatarId||p.avatar)]?M(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:[...new Set((p.unlocked||[]).map(M))].filter(id=>AVI[id]),prog:p.prog||{},feats:p.feats||{},day:p.day||{date:'',g:{}}});
+ const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[M(p.avatarId||p.avatar)]?M(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:[...new Set((p.unlocked||[]).map(M))].filter(id=>AVI[id]),prog:p.prog||{},progX:p.progX||Object.assign({},p.prog||{}),dayX:p.dayX,feats:ftSeed(p.feats||{}),day:p.day||{date:'',g:{}}});
  P.list=P.list.filter(p=>p&&p.pseudo).map(norm);P.saved=(P.saved||[]).filter(p=>p&&p.pseudo).map(norm);
  /* Migration : l'ancienne progression commune (un seul compteur pour le téléphone) est recopiée dans chaque profil existant */
  if(!P.v2){const prog=store.get('anime_progress_v1',{}),f=store.get('feats_v1',{}),sp=store.get('solo',{}),ds=store.get('dstreak',{});
@@ -2154,7 +2167,9 @@ function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to==
 /* Progression : ajoute v % à un animé pour un profil (plafond quotidien par profil), renvoie le gain */
 function progAdd(p,a,v){if(!p||!ANIME[a]||!v)return 0;const prog=p.prog=p.prog||{},d=today(),day=p.day=p.day||{date:'',g:{}};if(day.date!==d){day.date=d;day.g={}}
  const add=Math.max(0,Math.min(v,PROG_DAY_CAP-(day.g[a]||0),100-(prog[a]|0)));if(!add)return 0;
- prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;return add}
+ prog[a]=(prog[a]|0)+add;day.g[a]=(day.g[a]||0)+add;progX(p,a,v);return add}
+/* Progression comptée seulement en Expert ou Impossible (têtes de rang A à débloquer au pourcentage) */
+function progX(p,a,v){if(!FT.includes('X'))return;const P=p.progX=p.progX||{},d=today(),day=p.dayX=p.dayX&&p.dayX.date==d?p.dayX:{date:d,g:{}};const add=Math.max(0,Math.min(v,PROG_DAY_CAP-(day.g[a]||0),100-(P[a]|0)));P[a]=(P[a]|0)+add;day.g[a]=(day.g[a]||0)+add}
 /* Animés réellement joués dans la partie en cours (lus dans l'état du jeu) */
 function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(c[a]||0)+1};
  const walk=(v,d)=>{if(!v||d>3||typeof v!='object')return;
@@ -2164,7 +2179,8 @@ function gameAnimes(g){const c={},add=a=>{if(typeof a=='string'&&ANIME[a])c[a]=(
  const r=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(x=>x[0]).slice(0,3);
  return r.length?r:S.animes.length<=3?S.animes.slice():[]}
 function progGame(game){const g=S.g||{};if(game=='Tournoi'||game=='Défi du jour')return;
- const who=/^Solo/.test(game)?[profActive()]:profsIn();gameAnimes(g).forEach(a=>who.forEach(p=>{if(!p)return;progAdd(p,a,PROG_GAME);const f=p.feats=p.feats||{},G=f.games=f.games||{};G[a]=(G[a]|0)+1}))}
+ const who=/^Solo/.test(game)?[profActive()]:profsIn();gameAnimes(g).forEach(a=>who.forEach(p=>{if(!p)return;progAdd(p,a,PROG_GAME);const f=p.feats=p.feats||{},G=f.games=f.games||{};G[a]=(G[a]|0)+1;ftV(f,'games',a)}))}
+function ftV(f,k,a){FT.forEach(B=>{const V=f[B+'V']=f[B+'V']||{},o=V[k]=V[k]||{};o[a]=(o[a]|0)+1})}
 /* Contre l'IA : S.focus = un seul animé pour la partie (ne touche pas aux animés cochés dans Réglages) */
 S._an=S.animes;S.focus='';Object.defineProperty(S,'animes',{get(){return S.focus&&ANIME[S.focus]?[S.focus]:S._an},set(v){S._an=v},enumerable:true});
 const save=()=>{store.set('players',S.players);store.set('animes2',S._an);profSync()};
@@ -2197,7 +2213,7 @@ const hue=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;re
 const avArt=(x,cls)=>{const k=picKey(x.n,x.a),own=PICS[k],m=own?'':picMal(x.n,x.a);return `<span class="${cls}" style="--pc:${PIC_AN[x.a]||'#5b8cff'}">${own?`<img src="${own}" alt="">`:picSvg(x.n,x.a)+(m?`<img class="mal" src="${m}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'')}</span>`};
 /* av(nom) : la tête choisie dans le profil du joueur, sinon un rond de couleur avec l'initiale */
 const av=n=>{const p=profOf(n)||profs().saved.find(q=>q.pseudo===n),x=p&&AVI[p.avatarId];return x?avArt(x,'av av-p'):`<span class="av" style="background:hsl(${hue(n)} 70% 45%)">${esc(String(n).trim().charAt(0).toUpperCase()||'?')}</span>`};
-function rec(game,winner,detail){try{progGame(game);featGame(game,winner);avCheck()}catch(e){}const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
+function rec(game,winner,detail){try{FT=game=='Défi du jour'?[]:ftOf(lvNow());progGame(game);featGame(game,winner);avCheck()}catch(e){}FT=[];const h=store.get('hist',[]);h.unshift({t:Date.now(),g:game,w:winner||'',d:detail||''});store.set('hist',h.slice(0,80));if(winner){const st=store.get('stats',{});for(const w of String(winner).split(' et ')){st[w]=st[w]||{pts:0,wins:0};st[w].wins++}store.set('stats',st)}}
 function statsView(){const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]),st=Object.entries(store.get('stats',{})).sort((a,b)=>b[1].pts-a[1].pts),h=store.get('hist',[]);
  const when=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()==n.toDateString();return (same?"Aujourd'hui":d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
  const pod=e.slice(0,3);
@@ -4292,7 +4308,8 @@ function teamVoteUI(v,o,ph){const me=v.me,H=v.host;
 function onFeat(v,id,k,a,n,max){const key=(v.code||'ai')+'#'+v.gn+'#'+id,ff=O.ff=O.ff||store.get('ffk',[]);if(!v.gn||ff.includes(key))return;ff.push(key);if(ff.length>80)ff.shift();store.set('ffk',ff);
  const bots=(v.pl||[]).some(p=>p.bot),lv=(v.opt&&v.opt.ai)||'m';if(bots&&lv=='f')return;const p=profActive();if(!p)return;
  a=a&&ANIME[a]?a:v.an1;const el=!bots||lv=='z',go=B=>{featA(p,k,a,n||1,max,B);if(v.anAll)featA(p,k,'*',n||1,max,B)};
- if(max)featMax(p,k,n);else featAdd(p,k,n||1);go('A');if(el)go('E');try{avCheck()}catch(e){}}
+ const o=v.opt||{},glv=bots?lv:o.lvl&&!o.d?({i:'z',h:'x'}[o.lvl]||dOf(o.lvl)):dOf(o.d);FT=ftOf(glv);
+ try{if(max)featMax(p,k,n);else featAdd(p,k,n||1);go('A');if(el)go('E')}finally{FT=[]}try{avCheck()}catch(e){}}
 function roomX(v,H,me){let body='';const fx=(k,f)=>{if(O.fx!==k){O.fx=k;setTimeout(f,50)}};
  if(v.qd&&v.phase.startsWith('qd')){const f=v.qd;
   if(v.phase=='qdEnd'){fx('qdEnd',celebrate);if((v.gw||[]).includes(me.name)){onFeat(v,'dw','wins');onFeat(v,'dq','qd')}return `<div class="card"><p>Fin de la série</p><div class="big">Bravo à tous !</div></div>${H&&!v.tour?`<button class="pri" data-a="oA" data-x="start">Nouvelle série</button>`:''}`}
@@ -4676,17 +4693,17 @@ VIEWS.galerie=galerie;
 /* Têtes à débloquer : ce qu'il faut faire pour chaque tête (les défis secrets ne donnent qu'un indice) */
 function avReq(x,c){const an=animeName(x.a);
  if(x.streak){const t=(c.f.train||{})[x.a]||{};return [`Réussis ${x.streak} Entraînements ${an} d'affilée en Expert ou Impossible (9/10 ou plus).`,`Record : ${Math.min(t.b|0,x.streak)} / ${x.streak}`]}
- if(x.feat&&x.feat.vis){const k=x.feat.k,v=featVal(c.f,k,x.a,!!x.feat.hard)|0;return [missionTxt(k,x.feat.n,x.a,!!x.feat.hard)+'.',`${Math.min(v,x.feat.n)} / ${x.feat.n}`]}
- if(x.feat)return [x.feat.h,''];
+ if(x.feat&&x.feat.vis){const k=x.feat.k,v=featVal(c.f,k,x.a,!!x.feat.hard,avTier(x))|0;return [missionTxt(k,x.feat.n,x.a,!!x.feat.hard)+'.'+(avTier(x)?' '+TIER_TXT[avTier(x)]+'.':''),`${Math.min(v,x.feat.n)} / ${x.feat.n}`]}
+ if(x.feat)return [x.feat.h+(avTier(x)?' · '+TIER_TXT[avTier(x)]:''),''];
  if(!x.need)return ['Disponible dès le départ.',''];
- return [`Atteins ${x.need} % de progression sur ${an}.`,`${Math.min(100,c.prog[x.a]|0)} / ${x.need} %`]}
+ return avTier(x)?[`Atteins ${x.need} % de progression sur ${an} en jouant en Expert ou Impossible.`,`${Math.min(100,avPr(x,c))} / ${x.need} %`]:[`Atteins ${x.need} % de progression sur ${an}.`,`${Math.min(100,c.prog[x.a]|0)} / ${x.need} %`]}
 /* Comment une tête s'obtient (texte complet, aussi pour les défis secrets une fois débloqués) */
 function avGot(x){const an=animeName(x.a);if(x.streak)return `${x.streak} Entraînements ${an} réussis d'affilée en Expert ou Impossible (9/10 ou plus).`;
- if(x.feat)return missionTxt(x.feat.k,x.feat.n,x.a,!!x.feat.hard)+'.'+(x.feat.vis?'':' (défi secret)');
+ if(x.feat)return missionTxt(x.feat.k,x.feat.n,x.a,!!x.feat.hard)+'.'+(avTier(x)?' '+TIER_TXT[avTier(x)]+'.':'')+(x.feat.vis?'':' (défi secret)');
  return x.need?`${x.need} % de progression sur ${an}.`:'Disponible dès le départ.'}
 function tetes(){const P=profs(),L=P.list,p=L.find(q=>q.id===S.tp)||profActive(),c=avCtx(p),u=new Set(p.unlocked||[]),tot=avCount(p);
  return `${top('Têtes à débloquer')}<main class="band"><div class="wrap stack">
-<div class="panel"><p class="small" style="margin-top:0">Chaque joueur débloque ses propres têtes. La progression d'un animé monte de 1 % par partie terminée avec cet animé et de 2 % quand son défi du jour est réussi, 2 % au plus par jour. Les têtes secrètes ne montrent qu'une courte description du perso : à toi de deviner qui c'est.</p><p class="small">Un défi « avec One Piece » ne compte que les parties sur One Piece : la manche quand elle a un animé (Imposteur, Chrono, Pendu, Qui suis-je, Blind test, Enchères, Draft), sinon toute la partie si seul cet animé est coché. Chaque animé a aussi un perso qui ne se débloque qu'en jouant avec tous les animés cochés.</p><p class="small">Toutes les parties contre d'autres joueurs comptent (même téléphone ou en ligne). Contre l'IA : le niveau demandé est écrit dans chaque défi (Impossible seulement pour les persos les plus forts et les têtes secrètes). Seuls les persos de rang S sont secrets.</p>
+<div class="panel"><p class="small" style="margin-top:0">Chaque joueur débloque ses propres têtes. La progression d'un animé monte de 1 % par partie terminée avec cet animé et de 2 % quand son défi du jour est réussi, 2 % au plus par jour. Les têtes secrètes ne montrent qu'une courte description du perso : à toi de deviner qui c'est.</p><p class="small"><b>Persos de rang S</b> (classement des Enchères) : seules les parties en Impossible comptent. <b>Rang A</b> : seulement en Expert ou Impossible. Contre l'IA, c'est le niveau de l'IA qui compte. Le défi du jour et le quiz du jour comptent toujours.</p><p class="small">Un défi « avec One Piece » ne compte que les parties sur One Piece : la manche quand elle a un animé (Imposteur, Chrono, Pendu, Qui suis-je, Blind test, Enchères, Draft), sinon toute la partie si seul cet animé est coché. Chaque animé a aussi un perso qui ne se débloque qu'en jouant avec tous les animés cochés.</p><p class="small">Toutes les parties contre d'autres joueurs comptent (même téléphone ou en ligne). Contre l'IA : le niveau demandé est écrit dans chaque défi (Impossible seulement pour les persos les plus forts et les têtes secrètes). Seuls les persos de rang S sont secrets.</p>
 ${L.length>1?`<div class="row">${L.map(q=>`<button class="chip" data-a="tetesP" data-v="${q.id}" aria-pressed="${q.id===p.id}">${esc(q.pseudo)}</button>`).join('')}</div>`:''}
 <p style="margin-bottom:0"><b>${esc(p.pseudo)}</b> : ${tot} tête${tot>1?'s':''} sur ${AVATARS.length}</p></div>
 ${AV_ANIMES.map((a,ai)=>{const A=AVATARS.filter(x=>x.a==a),n=A.filter(x=>u.has(x.id)||avOpen(x,c)).length,v=Math.min(100,c.prog[a]|0);
