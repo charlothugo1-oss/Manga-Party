@@ -3323,7 +3323,7 @@ function encTimer(){clearInterval(encT);encT=null;const g=S.g;if(!g.tm||S.screen
 /* ================= Tous les jeux en ligne + joueurs IA ================= */
 /* Les IA sont des joueurs du salon : elles jouent avec les mêmes actions que les humains. */
 const BOTN=['Kenji','Aiko','Ryo','Hana','Sora','Yuki','Taro','Mei','Haruto','Sakuya','Ren','Akira','Mio','Kaito','Rin','Daichi','Nanami','Yuto','Hikari','Kenta','Ayaka','Shun','Emi','Riku','Natsuki','Takumi','Misaki','Kazuki','Asuka','Hayato','Chiyo','Itsuki','Rina','Sota','Kaede','Minato','Yui','Tsubasa','Hinako','Jun'];
-const AIL={f:{n:'Facile',s:.45,acc:.6,v:.75,d:"Des IA qui hésitent et se trompent souvent. Parfait pour débuter."},m:{n:'Moyen',s:.7,acc:.75,v:1,d:"Des IA qui connaissent bien les animés."},x:{n:'Expert',s:.9,acc:.9,v:1.4,d:"Des IA de vrais fans : rapides, malignes et redoutables."},z:{n:'Impossible',s:.98,acc:.97,v:1.8,d:"Des IA qui ne pardonnent rien : elles savent presque tout et jouent très vite. Les défis secrets des têtes comptent à ce niveau."}};
+const AIL={f:{n:'Facile',s:.45,acc:.6,v:.75,d:"Des IA qui hésitent et se trompent souvent. Parfait pour débuter."},m:{n:'Moyen',s:.7,acc:.75,v:1,d:"Des IA qui connaissent bien les animés."},x:{n:'Expert',s:.9,acc:.9,v:1.4,d:"Des IA de vrais fans : rapides, malignes et redoutables."},z:{n:'Impossible',s:.98,acc:.97,v:1.8,d:"Des IA qui ne pardonnent rien : elles savent presque tout et jouent très vite. Aux Enchères, elles retiennent tes bluffs pendant la partie et comptent les points de chaque équipe. Les défis secrets des têtes comptent à ce niveau."}};
 const aiL=()=>AIL[(R&&R.opt.ai)||'m']||AIL.m;
 const rr=(a,b)=>a+Math.random()*(b-a);
 const isBot=id=>!!(R&&(R.pl.find(p=>p.id==id)||{}).bot);
@@ -3509,6 +3509,49 @@ function botImpVote(id){const m=R.imp,others=m.ids.filter(i=>i!=id),cl=m.clues||
  const sc=others.map(i=>{const t=cl[i]||'';let v=e?kbMatch(t,e):0;for(const j of others)if(j!=i&&cl[j])v+=.5*txtMatch(t,cl[j]);if(!t||t=='—')v-=.5;return [i,v+(Math.random()-.5)*6*(1-s)]});
  return sc.sort((a,b)=>a[1]-b[1])[0][0]}
 
+/* ---- Enchères : IA Impossible qui apprend pendant la partie ----
+   Mémoire par joueur (R.encMem, gardée tant que le salon est ouvert, donc d'une partie à l'autre) :
+   tr = confiance dans ses relances à l'aveugle (baisse quand on le prend à bluffer, monte quand ses relances étaient sincères),
+   pump = fois où il a fait monter le prix puis laissé une IA payer trop cher, gull = fois où il a suivi un bluff. */
+const encMem=id=>R.encMem[id]||(R.encMem[id]={tr:0,pump:0,gull:0,bluff:0,lots:0});
+const encQ=(c,e)=>persoPow(c,e.an)/e.avgP;
+const encStrong=(c,a)=>{const t=encTier(c,a);return t?(t.t=='S'||t.t=='A'):charVal(c,a)>=66};
+function encLearn(e,c){if(!R.encMem)R.encMem={};const q=encQ(c,e),weak=q<.75,strong=q>1.3,op=e.opener;
+ const opR=op==null?0:e.hist.filter(h=>h[0]===op).length;
+ if(e.bl&&op!=null&&opR>0){const M=encMem(op);M.lots++;
+  if(weak){M.bluff++;M.tr=Math.max(-3,M.tr-(opR>1?1.2:.7)-(e.lead!==op?.5:0));if(e.lead!=null&&e.lead!==op)encMem(e.lead).gull++}
+  else if(strong)M.tr=Math.min(2,M.tr+.6);else M.tr=Math.min(2,M.tr+.15)}
+ if(e.lead!=null){const w=R.pl.find(p=>p.id===e.lead);const runner=[...e.hist].reverse().find(h=>h[0]!==e.lead);
+  const fair=(e.b/e.ts)*Math.pow(q,.55)*1.3;
+  if(w&&w.bot&&runner&&e.price>fair*1.2&&!(R.pl.find(p=>p.id===runner[0])||{}).bot)encMem(runner[0]).pump++}}
+/* Ce que l'IA sait compter : la part de persos S et A dans le paquet est connue (16 % + 24 %),
+   les persos déjà vendus ont été montrés. Elle estime combien de très bons persos il reste à sortir. */
+function encStrongLeft(e){const seen=e.chars.slice(0,e.i),gone=seen.filter(c=>encStrong(c,e.an)).length;return Math.max(0,Math.round(e.chars.length*.4)-gone)}
+function encProj(e,i,extra){const r=e.r[i].map(x=>[x[0],0,e.an]);if(extra)r.push([extra,0,e.an]);const left=e.ts-r.length;
+ return teamPow(r)+left*e.avgP*Math.min(1.3,Math.max(.5,e.m[i]/Math.max(1,left)/(e.b/e.ts)))}
+function encBotZ(id,e,c){const m=e.m[id],left=e.ts-e.r[id].length,reserve=10*Math.max(0,left-1),budget=m-reserve,op=e.opener,lead=e.lead;
+ const seen=!e.bl||id===op,leadP=R.pl.find(p=>p.id===lead)||{},opR=op==null?0:e.hist.filter(h=>h[0]===op).length;
+ const slot=m/Math.max(1,left),others=e.ids.filter(i=>i!=id),oLeft=Math.min(...others.map(i=>e.ts-e.r[i].length));
+ /* La partie s'arrête dès qu'une équipe est complète : si un autre est presque plein, il faut acheter maintenant */
+ const hurry=oLeft<=1?1.6:oLeft<=2&&left>2?1.25:1;
+ let est;
+ if(seen){const q=encQ(c,e);est=Math.pow(q,.55)*slot*1.3*hurry;
+  /* Fin de partie : compter les points de chacun */
+  if(left<=2){const mine=encProj(e,id,c),best=Math.max(...others.map(i=>encProj(e,i))),without=encProj(e,id),sl=encStrongLeft(e),lotsLeft=e.chars.length-e.i-1;
+   if(mine>=best*1.02)est=Math.max(est,budget);           /* ce perso me fait gagner : tout miser, en gardant 10 M€ par place restante */
+   else if(left==2&&oLeft>=2&&!encStrong(c,e.an)&&sl>=1&&lotsLeft>=2&&without+e.avgP*2.2<best*1.6)est=Math.min(est,e.price);  /* bon mais pas assez : garder l'argent pour un des meilleurs */
+   else if(left==1&&oLeft>=2&&!encStrong(c,e.an)&&sl>=1&&lotsLeft>=1&&mine<best)est=Math.min(est,e.price)}
+  /* Bluff de l'IA quand elle est seule à voir le perso : faire monter un perso nul, surtout contre quelqu'un qui suit les bluffs */
+  if(e.bl&&id===op&&lead!==id&&q<.75){const naive=Math.max(0,...others.map(i=>encMem(i).gull)),p=naive>=1?.75:.35;
+   if(e.price<=slot*.5&&e.hist.filter(h=>h[0]===id).length<(naive>=1?2:1)&&Math.random()<p)return {a:'raise',v:10};return {a:'pass'}}}
+ else{/* À l'aveugle : un perso moyen par défaut, et l'avis sur l'ouvreur selon ce qu'il a déjà fait */
+  est=slot*1.3*hurry;const t=encMem(op).tr;
+  if(lead===op&&opR>0){if(t<=-.5){est=Math.min(est,e.price)}else if(t>=1)est*=1+.1*Math.min(opR,3)}
+  else if(lead===op&&encMem(op).bluff>=1&&e.price<=10)est*=.9}
+ /* Quelqu'un qui fait monter puis laisse payer : on ne dépasse plus le juste prix contre lui */
+ if(lead!=null&&!leadP.bot&&encMem(lead).pump>=1)est=Math.min(est,seen?Math.pow(encQ(c,e),.55)*slot*1.3:slot);
+ const cap=Math.min(budget,est);
+ if(e.price+10>cap)return {a:'pass'};const gap=cap-e.price;return {a:'raise',v:gap>200&&e.price<cap*.4?100:gap>80?50:10}}
 /* ---- jeux en plus dans le salon ---- */
 Object.assign(OG,{enc:'Enchères',chr:'Chrono 1 minute',mi:'Mot interdit',pd:'Pendu manga',bt:'Blind test',qd:'Qui a dit ça ?',tp:'Tu préfères ?',dr:"Draft d'équipe"});
 const gOfPhase=P=>(P.match(/^(enc|chr|mi|pd|bt|qd|tp|dr)[A-Z]/)||[])[1]||'';
@@ -3599,13 +3642,13 @@ const RX={
    if(R.phase=='drV'&&g.order.includes(id)&&!g.votes[id])return {k:'drv'+g.pick,ms:rr(2500,5000),fn:()=>{const c=g.order.filter(i=>i!=id).map(i=>[i,teamPow(g.teams[i]||[])*(1+(Math.random()-.5)*.6*(1-s))]).sort((a,b)=>b[1]-a[1]);return {a:'vote',v:c[0][0]}}};return null}},
  /* --- Enchères (chacun son budget) --- */
  enc:{start(ids){const an=R.opt.an2&&ANIME[R.opt.an2]?R.opt.an2:rnd(S.animes),ts=R.opt.ts||5,b=R.opt.budget||300;const chars=encDraw(an,ids.length*ts+4+ids.length*2);
-   R.enc={an,ts,b,bl:!!R.opt.bl,chars,i:0,ids,m:Object.fromEntries(ids.map(i=>[i,b])),r:Object.fromEntries(ids.map(i=>[i,[]])),votes:{},last:null,unsold:[],filled:null,avgP:chars.reduce((s,c)=>s+persoPow(c,an),0)/chars.length,aggr:Object.fromEntries(ids.map(i=>[i,rr(.85,1.2)]))};this.lot()},
-  lot(){const e=R.enc,n=e.ids.length,o=encOpener(k=>e.r[e.ids[k]].length<e.ts&&e.m[e.ids[k]]>=10,n,e.i%n),op=o==null?null:e.ids[o];Object.assign(e,{price:op==null?0:10,lead:op,opener:op,bids:0,passed:{}});R.phase='encB';rTimer(12000,()=>this.sell())},
-  sell(){const e=R.enc,c=e.chars[e.i];rClearT();if(e.lead!=null){e.m[e.lead]-=e.price;e.r[e.lead].push([c,e.price]);e.last={c,w:e.lead,p:e.price}}else{e.unsold.push(c);e.last={c,w:null,p:0}}R.phase='encS';
+   R.enc={an,ts,b,bl:!!R.opt.bl,chars,i:0,ids,m:Object.fromEntries(ids.map(i=>[i,b])),r:Object.fromEntries(ids.map(i=>[i,[]])),votes:{},last:null,unsold:[],filled:null,avgP:chars.reduce((s,c)=>s+persoPow(c,an),0)/chars.length,aggr:Object.fromEntries(ids.map(i=>[i,rr(.85,1.2)])),hist:[]};R.encMem=R.encMem||{};this.lot()},
+  lot(){const e=R.enc,n=e.ids.length,o=encOpener(k=>e.r[e.ids[k]].length<e.ts&&e.m[e.ids[k]]>=10,n,e.i%n),op=o==null?null:e.ids[o];Object.assign(e,{price:op==null?0:10,lead:op,opener:op,bids:0,passed:{},hist:[]});R.phase='encB';rTimer(12000,()=>this.sell())},
+  sell(){const e=R.enc,c=e.chars[e.i];rClearT();try{encLearn(e,c)}catch(x){}if(e.lead!=null){e.m[e.lead]-=e.price;e.r[e.lead].push([c,e.price]);e.last={c,w:e.lead,p:e.price}}else{e.unsold.push(c);e.last={c,w:null,p:0}}R.phase='encS';
    rAfter(2600,()=>{e.i++;const rs=e.ids.map(i=>e.r[i]);if(encOver(rs,e.ids.map(i=>e.m[i]),e.ts,e.i,e.chars.length)){const f=e.ids.find(i=>e.r[i].length>=e.ts);e.filled=f!=null?f:null;encFill(rs,e.ts,e.chars.slice(e.i),e.an,e.chars.slice(0,e.i));R.phase='encV';if(e.ids.length<=2)this.resolve()}else this.lot()})},
   resolve(){const e=R.enc,r=rTeamRes(e.votes,e.ids,i=>teamPow(e.r[i].map(x=>[x[0],0,e.an])));r.win.forEach(i=>rPts(i,2));e.res=r;R.phase='encR'},
   act(id,d,H){const e=R.enc;if(!e)return;
-   if(R.phase=='encB'&&e.ids.includes(id)){if(d.a=='raise'){const inc=+d.v;if([10,50,100].includes(inc)&&e.lead!==id&&e.r[id].length<e.ts&&e.m[id]>=e.price+inc){e.price+=inc;e.lead=id;e.bids++;e.passed={};rTimer(8000,()=>this.sell())}}
+   if(R.phase=='encB'&&e.ids.includes(id)){if(d.a=='raise'){const inc=+d.v;if([10,50,100].includes(inc)&&e.lead!==id&&e.r[id].length<e.ts&&e.m[id]>=e.price+inc){e.price+=inc;e.lead=id;e.bids++;e.passed={};e.hist.push([id,e.price]);rTimer(8000,()=>this.sell())}}
     if(d.a=='pass'&&e.lead!==id)e.passed[id]=1}
    if(H&&d.a=='sell'&&R.phase=='encB')this.sell();
    if(d.a=='vote'&&R.phase=='encV'&&e.ids.includes(id)&&d.v!=id&&e.ids.includes(d.v))e.votes[id]=d.v;if(H&&d.a=='reveal'&&R.phase=='encV')this.resolve()},
@@ -3615,6 +3658,7 @@ const RX={
    teams:e.ids.map(i=>{const det=R.phase=='encR'?teamDet(e.r[i].map(x=>[x[0],0,e.an])):null;return {id:i,name:rName(i),m:e.m[i],r:e.r[i],pw:det&&det.tot,d:det&&det.d}}),my:e.votes[id]||null,voted:Object.keys(e.votes).length};if(e.res)v.enc.res={t:e.res.t,win:e.res.win.map(rName),judge:e.res.judge,tb:e.res.tb}},
   bot(id,s){const e=R.enc;if(!e)return null;
    if(R.phase=='encB'&&e.ids.includes(id)&&e.lead!==id&&!e.passed[id]&&e.r[id].length<e.ts){const c=e.chars[e.i];return {k:'enc'+e.i+'-'+e.price+'-'+e.lead,ms:e.lead==null?rr(1500,4000):rr(1200,3500),fn:()=>{
+     if(R.opt.ai=='z'){const z=encBotZ(id,e,c);if(z)return z}
      const seen=!e.bl||id===e.opener,rat=seen?Math.pow(persoPow(c,e.an)/e.avgP,.55):rr(.75,1.25)*(e.lead===e.opener&&e.bids>1?1.15:1),slot=e.m[id]/Math.max(1,e.ts-e.r[id].length),hurry=e.ids.some(i=>i!=id&&e.r[i].length>=e.ts-1)?1.5:1,
       fair=rat*slot*1.3,est=fair*e.aggr[id]*hurry*(1+(Math.random()-.5)*(1-s)*.9),cap=Math.min(e.m[id],est);
      if(e.bl&&id===e.opener&&e.price<=40&&Math.random()<.3)return {a:'raise',v:10};
