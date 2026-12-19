@@ -70,6 +70,7 @@ const VS=[
 ['mha','Deku','Bakugo,Todoroki','Deku final > Bakugo+Todoroki'],
 ['hxh','Meruem','Shaiapouf,Youpi,Neferpitou','Roi > gardes'],
 ['hxh','Maha Zoldyck','Zeno','Maha > Zeno'],
+['hxh','Cheadle','Knuckle,Shoot','Présidente de l\'Association > 2 Hunters'],
 ['hxh','Netero','Maha Zoldyck','Netero a défié Maha et survécu'],
 ['bl','Aizen','Byakuya,Toshiro,Soi Fon,Komamura,Shinji','Aizen > 5 capitaines'],
 ['bl','Yhwach','Aizen','Yhwach > Aizen'],
