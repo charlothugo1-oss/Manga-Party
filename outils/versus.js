@@ -73,6 +73,16 @@ const VS=[
 ['opm','Saitama','Garou','Saitama > Garou'],
 ['opm','Tatsumaki','Bang,Atomic Samurai,Metal Bat,Child Emperor,Zombieman','Tatsumaki > 5 classe S (discutable)'],
 ['ft','Acnologia','Erza,Grey,Luxus,Gajil,Mirajane','Acnologia > Fairy Tail'],
+['ft','Natsu,Gajil,Wendy,Sting,Rogue','Acnologia','5 chasseurs de dragons réunis battent Acnologia'],
+['ft','Acnologia','Natsu,Gajil,Luxus','Acnologia > 3 chasseurs seulement'],
+['ft','Natsu','Mavis','Natsu (END, 100 Years Quest) > Mavis'],
+['ft','Natsu','Larcade','Natsu > Larcade'],
+['ft','Zeleph','Natsu','Zeleph > Natsu'],
+['ft','Gildarts','Erza','Gildarts > Erza'],
+['ft','Irene Belserion','Erza','Irene un peu au-dessus d\'Erza'],
+['ft','Erza','Larcade,God Serena','Erza > Larcade + God Serena'],
+['ft','August','Gildarts','August un peu au-dessus de Gildarts'],
+['ft','Erza','Mirajane','Erza > Mirajane'],
 ];
 (async()=>{let s=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const i=s.lastIndexOf('</script>'),j=s.lastIndexOf('}',i);
  s=s.slice(0,j)+'window.__t={teamDet};\n'+s.slice(j);const f=path.join(os.tmpdir(),'mp-versus.html');fs.writeFileSync(f,s);
