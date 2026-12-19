@@ -3066,7 +3066,9 @@ function soloAnswer(i){const g=S.g,q=g.q;if(g.ans!=null||g.over||q.k=='flou'&&!q
  if(ok){g.score++;g.combo++;g.bc=Math.max(g.bc,g.combo);SP.good++;SP.combo++;SP.best=Math.max(SP.best,SP.combo);const x=10+(dOf(g.d)=='x'?5:dOf(g.d)=='z'?(q.ul?20:10):0)+Math.min(10,Math.floor(g.combo/3)*2);spXp(g,x);if(dOf(g.d)=='x'||dOf(g.d)=='z')SP.expert++;if(dOf(g.d)=='z')SP.zg++;if(q.k!='pm'&&q.k!='flou'){const l=SP.an[q.a]=SP.an[q.a]||[];if(!l.includes(q.id))l.push(q.id)}sfx.ok();fxTap(FX.x,FX.y,'#2ec46b',1);fxWord(g.combo);if(g.combo>0&&g.combo%5==0){stamp('Série de '+g.combo+' !');fxBolt({col:'#ff9f43'})}}
  else{g.combo=0;SP.combo=0;sfx.bad();buzz(120);fxShake();if(g.solo=='surv'||g.solo=='pm'||g.solo=='boss')g.lives--;if(g.solo=='clm'){g.end-=3000;if(g.score>0){g.score--;stamp('-1')}}}
  if(ok&&g.solo=='boss'){g.hp--;if(g.hp>0)stamp(['Touché !','Coup critique !','Ça fait mal !','Il vacille !'][BOSS_HP-1-g.hp]||'Touché !')}
- spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}}
+ spSave();if(g.solo=='clm'){setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over){g.i++;g.ans=null;g.q=soloNext();draw()}},ok?350:900)}
+ /* Perso flou : bonne réponse trouvée, on passe tout seul au perso suivant après un court instant */
+ if(g.solo=='flou'&&ok){const q0=g.q;setTimeout(()=>{if(S.screen=='soloPlay'&&S.g===g&&!g.over&&g.q===q0&&g.ans!=null){soloAfter();draw()}},1500)}}
 const soloFin=(g,c)=>(g.solo=='surv'||g.solo=='pm')&&g.lives<=0||['daily','train','flou'].includes(g.solo)&&c>=10||g.solo=='ult'&&c>=ULT_N||g.solo=='boss'&&(g.lives<=0||g.hp<=0||c>=g.qs.length);
 function soloAfter(){const g=S.g;g.i++;g.ans=null;if(soloFin(g,g.i))return soloEnd();g.q=soloNext();if(g.q&&g.q.k=='flou'&&g.q.ready)flouTick()}
 function soloEnd(){const g=S.g;if(g.over)return;g.over=true;stopT();SP.games++;
