@@ -2161,7 +2161,7 @@ function profMerge(p,d){const before=avCount(p);p.prog=p.prog||{};p.feats=p.feat
    Le jeu marche sans compte. Un profil relié à un compte (store 'acct' : {id du profil:{u:identifiant,uid,rt:jeton}}) est
    récupéré au lancement et renvoyé après chaque sauvegarde. Fusion : on garde le meilleur des deux (maximum partout), rien ne se perd.
    Firestore : document comptes/{uid} = {pseudo, data:JSON du profil, maj}. Rien à configurer ici à part FB. */
-const FB={apiKey:'',projectId:''};
+const FB={apiKey:'AIzaSyAL5j8HqXGyk2HozDsG-IkZS09yljX6uG0',projectId:'manga-party-97dba'};
 const CLOUD_ON=!!(FB.apiKey&&FB.projectId);
 const ACCT_DOM='@joueurs.manga-party.fr';
 const acctAll=()=>store.get('acct',{});
