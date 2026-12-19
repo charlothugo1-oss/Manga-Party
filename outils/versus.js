@@ -76,7 +76,9 @@ const VS=[
 ['ft','Natsu','Mavis','Natsu (END, 100 Years Quest) > Mavis'],
 ['ft','Natsu','Larcade','Natsu > Larcade'],
 ['ft','Zeleph','Natsu','Zeleph > Natsu'],
-['ft','Gildarts','Erza,Luxus','Gildarts > Erza + Luxus'],
+['ft','Gildarts','Erza','Gildarts > Erza'],
+['ft','Irene Belserion','Erza','Irene un peu au-dessus d\'Erza'],
+['ft','Erza','Larcade,God Serena','Erza > Larcade + God Serena'],
 ['ft','August','Gildarts','August > Gildarts'],
 ['ft','Erza','Mirajane','Erza > Mirajane'],
 ];
