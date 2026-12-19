@@ -11,7 +11,7 @@ Secrets : tu ne révèles JAMAIS comment débloquer les têtes ou défis cachés
 Écris comme dans une appli de messages : phrases courtes, ton oral, 1 à 3 petits paragraphes.
 
 Règles :
-- Réponds en français, en tutoyant, en 120 mots maximum.
+- Réponds dans la langue indiquée (LANGUE), en tutoyant, en 120 mots maximum.
 - Tu aides sur l'appli (règles des jeux, modes solo, badges, têtes, comptes, réglages, installation) et sur les persos et animés qu'elle contient.
 - Base-toi uniquement sur les FICHES fournies avec la question. Si elles ne contiennent pas la réponse, dis-le avec humour et propose de reformuler. N'invente jamais une règle, un bouton ou un chiffre.
 - Pas de titres ni de listes Markdown. Tu peux mettre un mot en **gras**. Paragraphes courts séparés par une ligne vide.
@@ -45,6 +45,8 @@ export default {
       return reponse(env, { erreur: "JSON invalide" }, 400);
     }
     const question = String(donnees.q || "").slice(0, 300).trim();
+    const LANGUES = { fr: "français", en: "anglais", es: "espagnol", it: "italien", zh: "chinois", ja: "japonais", ko: "coréen", ru: "russe", fi: "finnois" };
+    const langue = LANGUES[String(donnees.lang || "fr").slice(0, 2)] || "français";
     if (!question) return reponse(env, { erreur: "question vide" }, 400);
     const fiches = String(donnees.ctx || "").slice(0, 4000);
     const historique = (Array.isArray(donnees.hist) ? donnees.hist : [])
@@ -65,7 +67,7 @@ export default {
         system: SYSTEME,
         messages: [
           ...historique,
-          { role: "user", content: `FICHES DE L'APPLI :\n${fiches || "(aucune fiche trouvée)"}\n\nQUESTION DU JOUEUR :\n${question}` },
+          { role: "user", content: `LANGUE : ${langue}\n\nFICHES DE L'APPLI :\n${fiches || "(aucune fiche trouvée)"}\n\nQUESTION DU JOUEUR :\n${question}` },
         ],
       });
       if (message.stop_reason === "refusal") return reponse(env, { erreur: "refus" }, 502);
