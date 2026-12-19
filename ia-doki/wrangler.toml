@@ -1,0 +1,20 @@
+# Petit serveur de Doki (Cloudflare Workers, offre gratuite).
+# La clé Claude ne se met PAS ici : npx wrangler secret put ANTHROPIC_API_KEY
+name = "ia-doki"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Seul le site du jeu peut appeler Doki
+ORIGINE = "https://charlothugo1-oss.github.io"
+# Modèle Claude. claude-haiku-5-5 coûte environ 40 fois moins cher (voir README).
+MODELE = "claude-opus-5-5"
+
+# Anti-abus : 8 questions par minute et par appareil au maximum
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 8
+  period = 60
