@@ -383,7 +383,7 @@ body.setup .panel.who{padding:8px 8px 8px 16px}
 .avsec .lab small,.pbars small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .pbars{display:grid;gap:10px;font-size:14px;font-weight:700}
 .pbar{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:4px}.pbar .bar{display:block;height:5px;background:rgba(255,255,255,.12)}.pbar small{font-size:12px;color:var(--muted);font-weight:600}.phead .pbar{max-width:240px}
-em.solo{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}.plist .back-in{font-style:normal;font-weight:700;color:var(--gold);font-size:14px;flex:none}.plist.saved button{background:var(--s1)}
+em.solo.cloud{background:var(--s1);color:var(--ink);border:1px solid var(--line)}.acct{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.acct input{margin-bottom:8px}.acct .row,#sheet .acmsg+.row{margin-top:4px}.acmsg:empty{display:none}em.solo{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;vertical-align:2px}.plist .back-in{font-style:normal;font-weight:700;color:var(--gold);font-size:14px;flex:none}.plist.saved button{background:var(--s1)}
 details.link{border-top:1px solid var(--line);margin-top:12px}details.link summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;margin:4px 0}details.link summary::-webkit-details-marker{display:none}details.link summary::after{content:'+';margin-left:auto;color:var(--gold);font-size:20px}details.link[open] summary::after{content:'−'}
 .pcode{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--s2);font:600 12px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
 .chip.solo-t{display:flex;width:fit-content;margin:4px 0 8px}
@@ -1983,7 +1983,7 @@ const seenCount=()=>Object.values(SEEN).reduce((n,a)=>n+a.length,0);
 function dealPair(d){let c,a,b,id;for(let i=0;i<15;i++){c=impPick(d);[a,b]=shuffle(c.l);id=[a,b].sort().join('|');if(!seenHas('imp',id))break}markSeen('imp',[id]);return {c,a,b}}
 
 /* ---------- État ---------- */
-const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}if(k=='profiles_v1')try{cloudSoon()}catch(e){}}};
 const S={screen:'home',players:store.get('players',['Hugo','Joueur 2','Joueur 3']),animes:store.get('animes2',Object.keys(ANIME)),scores:{},g:{}};
 let tick=null,actx=null;
 /* ---------- Profils joueurs : pseudo + tête de perso déblocable ----------
@@ -2157,6 +2157,77 @@ function profMerge(p,d){const before=avCount(p);p.prog=p.prog||{};p.feats=p.feat
   else if(typeof v=='number')p.feats[k]=numMax(p.feats[k],v)}
  if(d.f.A&&!d.f.E){const O2=p.feats.E=p.feats.E||{};for(const [kk,o] of Object.entries(d.f.A)){const t=O2[kk]=O2[kk]||{};for(const [a,x] of Object.entries(o||{}))if(ANIME[a]||a=='*')t[a]=numMax(t[a],x)}}
  avCheck();return avCount(p)-before}
+/* ---------- Comptes en ligne (Firebase) : pseudo + mot de passe, la progression d'un profil suit le joueur sur tous les téléphones ----------
+   Le jeu marche sans compte. Un profil relié à un compte (store 'acct' : {id du profil:{u:identifiant,uid,rt:jeton}}) est
+   récupéré au lancement et renvoyé après chaque sauvegarde. Fusion : on garde le meilleur des deux (maximum partout), rien ne se perd.
+   Firestore : document comptes/{uid} = {pseudo, data:JSON du profil, maj}. Rien à configurer ici à part FB. */
+const FB={apiKey:'AIzaSyAL5j8HqXGyk2HozDsG-IkZS09yljX6uG0',projectId:'manga-party-97dba'};
+const CLOUD_ON=!!(FB.apiKey&&FB.projectId);
+const ACCT_DOM='@joueurs.manga-party.fr';
+const acctAll=()=>store.get('acct',{});
+const acctOf=p=>p&&acctAll()[p.id];
+const acctSet=(id,v)=>{const a=acctAll();if(v)a[id]=v;else delete a[id];store.set('acct',a)};
+/* « Hugo Charlot » → hugo-charlot ; une vraie adresse e-mail est gardée telle quelle */
+const acctId=s=>{s=String(s||'').trim().toLowerCase();if(s.includes('@'))return s;return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]+/g,'-').replace(/^[-.]+|[-.]+$/g,'').slice(0,30)};
+const acctMail=u=>u.includes('@')?u:u+ACCT_DOM;
+const ACCT_ERR={EMAIL_EXISTS:'Ce pseudo a déjà un compte. Touche « Se connecter ».',INVALID_LOGIN_CREDENTIALS:'Pseudo ou mot de passe incorrect.',INVALID_PASSWORD:'Mot de passe incorrect.',EMAIL_NOT_FOUND:'Aucun compte avec ce pseudo. Touche « Créer le compte ».',
+ USER_DISABLED:'Ce compte est désactivé.',TOO_MANY_ATTEMPTS_TRY_LATER:'Trop d\'essais. Réessaie dans quelques minutes.',WEAK_PASSWORD:'Mot de passe trop court : 6 caractères minimum.',INVALID_EMAIL:'Ce pseudo ne marche pas pour un compte. Utilise des lettres et des chiffres.',
+ FULL:PROF_MAX+' joueurs maximum : retire un joueur avant de te connecter.',NOMAIL:'Sans adresse e-mail, impossible de changer le mot de passe. Crée un nouveau compte.',OPERATION_NOT_ALLOWED:'Les comptes ne sont pas encore activés.',NET:'Pas de connexion internet. Réessaie plus tard.'};
+const acctErr=e=>{const c=String(e&&e.message||e).split(/[ :]/)[0];return ACCT_ERR[c]||'Ça n\'a pas marché ('+c+'). Réessaie.'};
+async function fbPost(url,body,form){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body):JSON.stringify(body)})}catch(e){throw new Error('NET')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP_'+r.status));return j}
+const FB_ID='https://identitytoolkit.googleapis.com/v1/accounts:';
+/* Connexion ou création : renvoie {uid,rt,tok} */
+async function fbAuth(u,pw,create){const j=await fbPost(FB_ID+(create?'signUp':'signInWithPassword')+'?key='+FB.apiKey,{email:acctMail(u),password:pw,returnSecureToken:true});
+ const s={uid:j.localId,rt:j.refreshToken,tok:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000-60000};FB_TOK[s.uid]=s;return s}
+const FB_TOK={};
+async function fbToken(a){const t=FB_TOK[a.uid];if(t&&t.exp>Date.now())return t.tok;
+ const j=await fbPost('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{grant_type:'refresh_token',refresh_token:a.rt},1);
+ if(j.refresh_token&&j.refresh_token!==a.rt){a.rt=j.refresh_token;const all=acctAll();for(const k in all)if(all[k].uid===a.uid)all[k].rt=a.rt;store.set('acct',all)}
+ FB_TOK[a.uid]={tok:j.id_token,exp:Date.now()+(+j.expires_in||3600)*1000-60000};return j.id_token}
+const fbDoc=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/comptes/${uid}`;
+async function fbGet(a){const tok=await fbToken(a);let r;try{r=await fetch(fbDoc(a.uid),{headers:{Authorization:'Bearer '+tok}})}catch(e){throw new Error('NET')}
+ if(r.status==404)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.status)||('HTTP_'+r.status));
+ try{return JSON.parse(j.fields.data.stringValue)}catch(e){return null}}
+async function fbPut(a,p){const tok=await fbToken(a),d={v:1,pseudo:p.pseudo,avatarId:p.avatarId,unlocked:p.unlocked,prog:p.prog,progX:p.progX,feats:p.feats,day:p.day,dayX:p.dayX};let r;
+ try{r=await fetch(fbDoc(a.uid),{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{pseudo:{stringValue:p.pseudo},data:{stringValue:JSON.stringify(d)},maj:{timestampValue:new Date().toISOString()}}})})}catch(e){throw new Error('NET')}
+ if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.status)||('HTTP_'+r.status))}}
+/* Fusion « le meilleur des deux » : nombres au maximum, objets fusionnés clé par clé */
+function deepMax(a,b){if(typeof a=='number'&&typeof b=='number')return Math.max(a,b);
+ if(a&&b&&typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o=Object.assign({},a);for(const k in b)o[k]=k in a?deepMax(a[k],b[k]):JSON.parse(JSON.stringify(b[k]));return o}
+ return a===undefined||a===null?(b===undefined?b:JSON.parse(JSON.stringify(b))):a}
+const dayMax=(a,b)=>!b||!b.date?a:!a||!a.date||b.date>a.date?JSON.parse(JSON.stringify(b)):b.date<a.date?a:deepMax(a,b);
+/* Ajoute la progression du compte (d) dans le profil p ; renvoie le nombre de têtes gagnées */
+function cloudMerge(p,d){if(!d||typeof d!='object')return 0;CLOUD.mute++;try{const before=avCount(p);
+ p.prog=deepMax(p.prog||{},d.prog||{});for(const a in p.prog)p.prog[a]=Math.min(100,+p.prog[a]||0);
+ p.progX=deepMax(p.progX||{},d.progX||{});for(const a in p.progX)p.progX[a]=Math.min(100,+p.progX[a]||0);
+ p.feats=ftSeed(deepMax(p.feats||{},d.feats||{}));p.day=dayMax(p.day,d.day);p.dayX=dayMax(p.dayX,d.dayX);
+ p.unlocked=[...new Set([...(p.unlocked||[]),...(d.unlocked||[])])].filter(id=>AVI[id]);
+ avCheck();return avCount(p)-before}finally{CLOUD.mute--}}
+/* Synchro d'un profil : on lit le compte, on fusionne, on renvoie le tout */
+const CLOUD={busy:{},err:{},at:{},mute:0};
+async function cloudSync(p){const a=acctOf(p);if(!CLOUD_ON||!a||CLOUD.busy[p.id])return 0;CLOUD.busy[p.id]=1;
+ try{const d=await fbGet(a);const n=d?cloudMerge(p,d):0;CLOUD.mute++;try{store.set('profiles_v1',profs())}finally{CLOUD.mute--}await fbPut(a,p);CLOUD.err[p.id]='';CLOUD.at[p.id]=Date.now();return n}
+ catch(e){CLOUD.err[p.id]=acctErr(e);if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(e.message)){acctSet(p.id,null);CLOUD.err[p.id]='Session expirée : reconnecte-toi.'}throw e}
+ finally{delete CLOUD.busy[p.id]}}
+async function cloudSyncAll(){if(!CLOUD_ON)return;const P=profs(),all=acctAll();let n=0;
+ for(const p of P.list.concat(P.saved))if(all[p.id])try{n+=await cloudSync(p)}catch(e){}
+ if(n>0)try{stamp(n>1?n+' têtes récupérées':'1 tête récupérée');draw()}catch(e){}}
+/* Après chaque sauvegarde des profils : envoi groupé 3 s plus tard */
+let cloudT=null;
+function cloudSoon(){if(!CLOUD_ON||CLOUD.mute||!Object.keys(acctAll()).length)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSyncAll,3000)}
+/* Connexion ou création d'un compte pour le profil p (ou, sans p, pour un joueur qui arrive sur ce téléphone) */
+async function acctLogin(u,pw,create,p){u=acctId(u);if(!p&&S.players.length>=PROF_MAX)throw new Error('FULL');if(u.length<2)throw new Error('INVALID_EMAIL');if(String(pw).length<6)throw new Error('WEAK_PASSWORD');
+ const s=await fbAuth(u,pw,create),a={u,uid:s.uid,rt:s.rt},P=profs();
+ const d=create?null:await fbGet(a);
+ if(!p){const name=String((d&&d.pseudo)||u).slice(0,16),all=acctAll();
+  p=P.list.concat(P.saved).find(q=>all[q.id]&&all[q.id].uid===s.uid)||P.list.concat(P.saved).find(q=>q.pseudo===name);
+  if(!p){p=profNew(name);if(d&&AVI[d.avatarId])p.avatarId=d.avatarId;P.saved.push(p)}
+  if(!S.players.includes(p.pseudo)&&S.players.length<PROF_MAX){S.players.push(p.pseudo);store.set('players',S.players)}}
+ const all=acctAll();for(const k in all)if(all[k].uid===s.uid&&k!==p.id)delete all[k];all[p.id]=a;store.set('acct',all);
+ const n=d?cloudMerge(p,d):0;profSync();await cloudSync(p).catch(()=>{});return {p,n}}
+function acctOut(p){const a=acctOf(p);if(a)delete FB_TOK[a.uid];acctSet(p.id,null);delete CLOUD.err[p.id]}
+async function acctReset(u){u=acctId(u);if(!u.includes('@'))throw new Error('NOMAIL');await fbPost(FB_ID+'sendOobCode?key='+FB.apiKey,{requestType:'PASSWORD_RESET',email:u})}
 /* Renommer un joueur partout : liste, scores de la soirée, stats, tournoi */
 function renamePlayer(from,to){const i=S.players.indexOf(from);if(i<0||!to||to===from||S.players.includes(to))return false;
  S.players[i]=to;const p=profOf(from);if(p)p.pseudo=to;
@@ -2276,17 +2347,31 @@ const playersSheet=()=>`<h2 id="sheetT">Qui joue ?</h2><p class="small" style="m
 /* Barre de progression d'un joueur : têtes débloquées sur le total */
 const profBar=p=>{const n=avCount(p),t=AVATARS.length;return `<span class="pbar"><span class="bar"><i style="width:${Math.round(n/t*100)}%"></i></span><small>${n}/${t} têtes</small></span>`};
 const profHubSheet=()=>{const L=profs().list;return `<h2 id="sheetT">Joueurs</h2><p class="small" style="margin:0">Touche un joueur pour changer son pseudo ou sa tête.</p>
-<ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}${p.id===profActive().id?' <em class="solo">Solo</em>':''}</b>${profBar(p)}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
+<ul class="plist">${L.map((p,i)=>`<li><button data-a="profEdit" data-i="${i}">${av(p.pseudo)}<span><b>${esc(p.pseudo)}${p.id===profActive().id?' <em class="solo">Solo</em>':''}${acctOf(p)?' <em class="solo cloud">En ligne</em>':''}</b>${profBar(p)}</span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>
 ${L.length<PROF_MAX?`<form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Pseudo du joueur</label><input id="pname" maxlength="16" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>`:`<p class="small">${PROF_MAX} profils maximum.</p>`}
 ${profs().saved.length?`<p class="lab">Joueurs enregistrés</p><p class="small" style="margin:0">Retirés de la partie, leur progression est gardée.</p><ul class="plist saved">${profs().saved.map(p=>`<li><button data-a="profBack" data-id="${p.id}" ${L.length>=PROF_MAX?'disabled':''}>${av(p.pseudo)}<span><b>${esc(p.pseudo)}</b>${profBar(p)}</span><em class="back-in">Remettre</em></button></li>`).join('')}</ul>`:''}
-<button class="ghost" data-a="tetesGo" style="width:100%">Voir les têtes à débloquer et comment les avoir</button>
+${CLOUD_ON&&L.length<PROF_MAX?`<button class="ink" data-a="acctIn" style="width:100%;margin:10px 0 8px">J'ai un compte : me connecter</button>`:''}<button class="ghost" data-a="tetesGo" style="width:100%">Voir les têtes à débloquer et comment les avoir</button>
 <p class="small" style="margin-top:6px">Chacun a sa progression. Les parties à plusieurs comptent pour tous les joueurs, le solo et le défi du jour pour le joueur « Solo ».</p>
 <div class="row"><button class="pri" data-a="sheetX">OK</button></div>`};
+/* Bloc « Compte en ligne » (profil) et feuille de connexion (hub) */
+const acctFields=(u,create)=>{const c=S.ac||{};return `<label class="sr" for="acU">Pseudo du compte</label><input id="acU" maxlength="40" value="${esc(c.u!=null?c.u:u)}" placeholder="Pseudo du compte" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label class="sr" for="acP">Mot de passe</label><input id="acP" type="password" value="${esc(c.pw||'')}" placeholder="Mot de passe (6 caractères minimum)" autocomplete="${create?'new-password':'current-password'}" enterkeyhint="go">`};
+const acctMsg=()=>{const c=S.ac||{};return `<p class="small acmsg${c.bad?' bad':''}" role="status">${c.busy?'Connexion…':c.msg?esc(c.msg):''}</p>`};
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function acctBlock(p){if(!CLOUD_ON)return '';const a=acctOf(p),c=S.ac||{};
+ if(a)return `<div class="acct on"><p class="lab">Compte en ligne</p><p class="small" style="margin:0">Connecté au compte <b>${esc(a.u)}</b>. Sa progression le suit sur tous les téléphones où il se connecte.</p>
+${CLOUD.err[p.id]?`<p class="small bad" role="status">${esc(CLOUD.err[p.id])}</p>`:acctMsg()||''}${!CLOUD.err[p.id]&&!c.msg&&CLOUD.at[p.id]?`<p class="small">À jour (${hhmm(CLOUD.at[p.id])}).</p>`:''}
+<div class="row"><button class="ghost" data-a="acctOut">Se déconnecter</button><button class="ink" data-a="acctSync" ${c.busy?'disabled':''}>Mettre à jour</button></div></div>`;
+ return `<div class="acct"><p class="lab">Compte en ligne</p><p class="small" style="margin:0 0 8px">Avec un pseudo et un mot de passe, ${esc(p.pseudo)} retrouve sa progression et ses têtes sur n'importe quel téléphone. Ce qui est déjà gagné ici est gardé.</p>
+${acctFields(acctId(p.pseudo),1)}${acctMsg()}<div class="row"><button data-a="acctGo" ${c.busy?'disabled':''}>Se connecter</button><button class="ink" data-a="acctGo" data-c="1" ${c.busy?'disabled':''}>Créer le compte</button></div></div>`}
+const acctSheet=()=>{const c=S.ac||{};return `<h2 id="sheetT">Se connecter</h2><p class="small" style="margin:0 0 10px">Entre ton pseudo et ton mot de passe : ta progression et tes têtes arrivent sur ce téléphone.</p>
+${acctFields('',0)}${acctMsg()}<div class="row"><button class="ghost" data-a="profHub">Retour</button><button class="pri" data-a="acctGo" ${c.busy?'disabled':''}>Se connecter</button></div>
+<p class="small">Pas encore de compte ? Ouvre ton joueur dans la liste et touche « Créer le compte ».</p>`};
 const profEditSheet=()=>{const e=S.pe,p=profs().list[e.i];if(!p)return profHubSheet();const c=avCtx(p),pr=c.prog,x=AVI[e.av],isMe=p.id===profActive().id;
  return `<div class="phead">${avArt(x,'av av-p av-lg')}<div><h2 id="sheetT">${esc(e.pseudo||p.pseudo)}</h2><p class="small" style="margin:0">${esc(x.n)} · ${esc(animeName(x.a))}</p>${profBar(p)}</div></div>
 <button class="chip solo-t" data-a="profMe" aria-pressed="${isMe}">${isMe?'Joueur du solo et du défi':'Jouer le solo avec ce profil'}</button>
 <label class="lab" for="pePseudo">Pseudo</label><input id="pePseudo" maxlength="16" value="${esc(e.pseudo)}" autocomplete="off" enterkeyhint="done">
-<details class="link"><summary class="lab">Relier à un autre téléphone</summary><p class="small" style="margin:0 0 8px">Sur le téléphone où ${esc(p.pseudo)} a joué, ouvre son profil et touche « Partager mon code ». Colle le code ici : on garde le meilleur des deux.</p>
+${acctBlock(p)}<details class="link"><summary class="lab">Relier à un autre téléphone</summary><p class="small" style="margin:0 0 8px">Sur le téléphone où ${esc(p.pseudo)} a joué, ouvre son profil et touche « Partager mon code ». Colle le code ici : on garde le meilleur des deux.</p>
 <div class="row" style="flex-wrap:nowrap"><button class="ink" data-a="profShare" style="flex:1">Partager mon code</button></div>${e.code?`<code class="pcode">${esc(e.code)}</code>`:''}
 <div class="row" style="flex-wrap:nowrap;margin-top:8px"><label class="sr" for="peCode">Code d'un autre téléphone</label><input id="peCode" placeholder="Coller un code SM1…" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-a="profImport" style="flex:none">Relier</button></div></details>
 ${AV_ANIMES.map(a=>{const v=Math.min(100,pr[a]|0),L=AVATARS.filter(y=>y.a==a),nOpen=L.filter(y=>avOpen(y,c)||p.unlocked.includes(y.id)).length;return `<details class="avsec" ${a==x.a?'open':''}><summary class="lab"><span>${esc(animeName(a))}<small> ${nOpen}/${L.length}</small></span><span class="bar"><i style="width:${v}%"></i></span><small>${v} %</small></summary><div class="avgrid">${L.map(y=>{const lock=!avOpen(y,c)&&!p.unlocked.includes(y.id),hid=lock&&y.feat&&!y.feat.vis;return `<button class="avc${lock?' locked':''}${hid?' hidden':''}" data-a="profAv" data-id="${y.id}" aria-pressed="${e.av==y.id}" aria-label="${hid?'Défi caché':esc(y.n)}${lock&&!hid?' : verrouillé':''}">${avArt(y,'av av-p')}<span>${hid?'???':esc(y.n)}</span>${lock?`<em>${hid?'Caché':y.streak?'Série '+y.streak:y.feat?'Mission '+Math.min(featVal(c.f,y.feat.k,y.a)|0,y.feat.n)+'/'+y.feat.n:y.need+' %'}</em>`:''}</button>`}).join('')}</div></details>`}).join('')}
@@ -4441,8 +4526,17 @@ home(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}closeSheet
 back(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}const to=backTarget();closeSheet();stopT();bClose();oClose();if(to=='tIntro'){T.screen='tIntro';tSave()}S.screen=to},
 rules(d){if(RULES[d.k])openSheet(rulesSheet(d.k));return 'nodraw'},
 pEdit(){openSheet(playersSheet);return 'nodraw'},
-profHub(){profSync();openSheet(profHubSheet);return 'nodraw'},
-profEdit(d){const p=profs().list[+d.i];if(!p)return 'nodraw';S.pe={i:+d.i,pseudo:p.pseudo,av:p.avatarId,msg:''};openSheet(profEditSheet);$('#sheet').scrollTop=0;return 'nodraw'},
+profHub(){profSync();S.ac={};openSheet(profHubSheet);return 'nodraw'},
+acctIn(){S.ac={};openSheet(acctSheet);return 'nodraw'},
+acctGo(d){const c=S.ac=S.ac||{};if(c.busy)return 'nodraw';const u=$('#acU')?.value||'',pw=$('#acP')?.value||'',inHub=sheetFn===acctSheet,p=inHub?null:profs().list[(S.pe||{}).i];if(!inHub&&!p)return 'nodraw';
+ c.u=u;c.pw=pw;c.busy=1;c.msg='';c.bad=0;
+ acctLogin(u,pw,!!d.c,p).then(r=>{S.ac={msg:d.c?'Compte créé. Note bien ton mot de passe : il sert sur les autres téléphones.':r.n>0?'Connecté : +'+r.n+' tête'+(r.n>1?'s':'')+' récupérée'+(r.n>1?'s':'')+'.':'Connecté. Ta progression est à jour.'};sfx.ok();
+  if(inHub){const i=profs().list.indexOf(r.p);if(i>=0){S.pe={i,pseudo:r.p.pseudo,av:r.p.avatarId,msg:''};openSheet(profEditSheet)}else openSheet(profHubSheet)}draw()})
+ .catch(e=>{S.ac={u,msg:acctErr(e),bad:1};sfx.bad();draw()})},
+acctSync(){const p=profs().list[(S.pe||{}).i];if(!p)return 'nodraw';const c=S.ac={busy:1};
+ cloudSync(p).then(n=>{S.ac={msg:n>0?'+'+n+' tête'+(n>1?'s':'')+' récupérée'+(n>1?'s':'')+'.':'Progression à jour.'}}).catch(()=>{S.ac={}}).finally(()=>draw())},
+acctOut(){const p=profs().list[(S.pe||{}).i];if(!p)return 'nodraw';acctOut(p);S.ac={msg:'Déconnecté sur ce téléphone. La progression reste ici et sur le compte.'}},
+profEdit(d){const p=profs().list[+d.i];if(!p)return 'nodraw';S.ac={};S.pe={i:+d.i,pseudo:p.pseudo,av:p.avatarId,msg:''};openSheet(profEditSheet);$('#sheet').scrollTop=0;return 'nodraw'},
 profAv(d){const e=S.pe,p=profs().list[e.i],y=AVI[d.id];if(!p||!y)return 'nodraw';
  if(!avOpen(y,avCtx(p))&&!p.unlocked.includes(y.id)){e.msg=avHow(y,avCtx(p));sfx.bad()}else{e.av=y.id;e.msg=y.n+' — obtenue : '+avGot(y)}},
 profBack(d){const P=profs(),q=P.saved.find(x=>x.id===d.id);if(!q)return 'nodraw';if(S.players.length>=PROF_MAX){sfx.bad();return 'nodraw'}if(!S.players.includes(q.pseudo))S.players.push(q.pseudo);save();openSheet(profHubSheet);draw();return 'nodraw'},
@@ -4601,8 +4695,9 @@ qsjPass(){qsjTry('')},
 qsjNext(){qsjDeal()}
 };
 Object.assign(A,NXA);
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='acP'||e.target.id=='acU')){e.preventDefault();const b=e.target.closest('#sheet')?.querySelector('[data-a=acctGo]:not([data-c])');if(b)b.click()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(b.classList.contains('chip')||b.classList.contains('tile'))sfx.tap();else if(b.classList.contains('pri'))buzz(10);if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
-document.addEventListener('input',e=>{if(e.target.id=='pePseudo'&&S.pe){S.pe.pseudo=e.target.value;const h=$('#sheet .phead h2');if(h)h.textContent=e.target.value||'…'}});
+document.addEventListener('input',e=>{if(e.target.id=='acU'||e.target.id=='acP'){S.ac=S.ac||{};S.ac[e.target.id=='acU'?'u':'pw']=e.target.value}if(e.target.id=='pePseudo'&&S.pe){S.pe.pseudo=e.target.value;const h=$('#sheet .phead h2');if(h)h.textContent=e.target.value||'…'}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='chForm'){const v=$('#chIn').value.trim();$('#chIn').value='';if(v){chTry(v);draw();$('#chIn')?.focus()}return}if(e.target.id=='q20Form'){const v=$('#q20In').value.trim();if(v){q20Guess(v);if(S.screen=='soloQ20')draw()}return}if(e.target.id=='oForm'){const i=$('#oIn'),v=i.value.trim();i.value='';if(v)oAct({a:e.target.dataset.x||'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='pdForm'){const v=$('#pdIn').value.trim();if(v){pdGuess(v);draw()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim().slice(0,sheetFn===profHubSheet?16:20);if(v&&!S.players.includes(v)&&S.players.length<(sheetFn===profHubSheet?PROF_MAX:16)){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 /* Vide le champ après chaque envoi (l'écran n'est plus recréé de zéro) */
 document.addEventListener('submit',e=>{e.target.querySelectorAll('input').forEach(i=>{i.value=''})});
@@ -4720,6 +4815,8 @@ Object.assign(window.SM,{soloQ,ANIME,O});
 window.addEventListener('popstate',()=>{if(cdOn)return;if($('#sheet').open){closeSheet();try{history.pushState({mp:1},'')}catch(e){}return}if(S.screen=='home')return;if(A.back({})=='nodraw'){try{history.pushState({mp:1},'')}catch(e){}return}draw()});
 $('#sheet').addEventListener('close',()=>{sheetFn=null});
 draw();
+/* Comptes en ligne : récupère la progression au lancement, à chaque retour dans l'appli, et envoie ce qui reste avant de quitter */
+if(CLOUD_ON){setTimeout(cloudSyncAll,1200);let lastSync=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&Date.now()-lastSync>20000){lastSync=Date.now();cloudSyncAll()}else if(document.visibilityState=='hidden'&&cloudT){clearTimeout(cloudT);cloudT=null;cloudSyncAll()}})}
 /* Mise à jour automatique : vérifie s'il y a une nouvelle version à chaque ouverture et recharge une fois */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let done=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!inGame()&&!cdOn){done=true;location.reload()}});
