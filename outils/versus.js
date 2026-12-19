@@ -79,7 +79,7 @@ const VS=[
 ['ft','Gildarts','Erza','Gildarts > Erza'],
 ['ft','Irene Belserion','Erza','Irene un peu au-dessus d\'Erza'],
 ['ft','Erza','Larcade,God Serena','Erza > Larcade + God Serena'],
-['ft','August','Gildarts','August > Gildarts'],
+['ft','August','Gildarts','August un peu au-dessus de Gildarts'],
 ['ft','Erza','Mirajane','Erza > Mirajane'],
 ];
 (async()=>{let s=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const i=s.lastIndexOf('</script>'),j=s.lastIndexOf('}',i);
