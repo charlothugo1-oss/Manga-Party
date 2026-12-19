@@ -485,30 +485,33 @@ details.link{border-top:1px solid var(--line);margin-top:12px}details.link summa
 .lpl{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(72px,22vw,120px);line-height:1;margin:6px 0}
 /* Doki, la mascotte assistante : bouton flottant au-dessus des onglets, et fenêtre de discussion */
 .dk-fab{display:none;position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:21;width:66px;height:66px;min-height:0;padding:4px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a2340,#1d2257);border:2px solid #ff3b4a;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 14px rgba(255,59,74,.45)}
-body.hasnav .dk-fab{display:block}body.hasnav #app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.hasnav:not(.dk-off) .dk-fab{display:block}body.hasnav #app{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .dk-fab .dk-svg{width:100%;height:100%;overflow:visible}
 .dk-bob{animation:dkBob 2.6s ease-in-out infinite;transform-origin:60px 60px}
 @keyframes dkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .dk-tip{display:none;position:fixed;right:max(86px,calc(env(safe-area-inset-right,0px) + 86px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:21;min-height:0;max-width:210px;padding:9px 13px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--dark);font-size:14px;line-height:1.3;text-align:left;border:0;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:dkPop .4s ease-out}
-body.hasnav .dk-tip{display:block}@keyframes dkPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
-#doki{width:min(480px,calc(100vw - 16px));max-width:none;height:min(680px,calc(100dvh - 24px));max-height:none;padding:0;border:1px solid var(--line2);border-radius:22px;background:var(--s1);color:var(--ink);overflow:hidden;overscroll-behavior:contain}
+body.hasnav:not(.dk-off) .dk-tip{display:block}@keyframes dkPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
+#doki{width:min(480px,calc(100vw - 16px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;padding:0;border:1px solid var(--line2);border-radius:22px;background:#0f1638;color:var(--ink);overflow:hidden;overscroll-behavior:contain}
+@media(max-width:600px){#doki{width:100vw;height:100dvh;max-height:100dvh;margin:0;inset:0 auto auto 0;border:0;border-radius:0}}
 #doki[open]{display:flex;flex-direction:column}#doki::backdrop{background:rgba(6,9,28,.6);backdrop-filter:blur(3px)}
-.dk-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 14px;background:linear-gradient(135deg,#5a1a2e,#1a2455 70%);border-bottom:1px solid var(--line)}
-.dk-head h2{font-size:24px}.dk-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}.dk-head>div{flex:1}.dk-coins{color:var(--gold);font-weight:700}
-.dk-av{width:54px;height:54px;flex:none}.dk-av .dk-svg,.dk-mini .dk-svg{width:100%;height:100%;overflow:visible}
-.dk-log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.dk-m{display:flex;gap:8px;align-items:flex-end}.dk-m.me{justify-content:flex-end}
-.dk-mini{width:34px;height:34px;flex:none}
-.dk-b{max-width:84%;padding:10px 13px;border-radius:18px 18px 18px 6px;background:var(--s2);font-size:15px;line-height:1.45}
-.dk-m.me .dk-b{border-radius:18px 18px 6px 18px;background:var(--gold);color:var(--dark);font-weight:600}
-.dk-b p{margin:0 0 6px}.dk-b p:last-child,.dk-b ol:last-child{margin-bottom:0}.dk-b ol{margin:4px 0 8px;padding-left:20px}.dk-b li{margin:2px 0}.dk-b small{color:var(--muted)}
-.dk-hi{color:#d9d2ff;font-style:italic}.dk-also{font-size:13px;color:var(--muted)}
-.dk-link{min-height:0;padding:3px 9px;margin:3px 2px 0 0;border-radius:999px;font-size:13px;background:var(--s3);border:0}
-.dk-go{display:block;width:100%;margin-top:8px;min-height:42px;padding:8px 14px}
-.dk-dots{display:flex;gap:5px;padding:14px 16px}.dk-dots i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:dkDot 1s infinite}.dk-dots i:nth-child(2){animation-delay:.15s}.dk-dots i:nth-child(3){animation-delay:.3s}
+.dk-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 6px;background:var(--s1);border-bottom:1px solid var(--line)}
+.dk-back{min-height:44px;width:40px;padding:0;border:0;background:none;color:var(--ink)}.dk-back svg{width:26px;height:26px}
+.dk-head h2{font-size:19px;font-family:"DM Sans",system-ui,sans-serif;font-weight:700}.dk-head p{margin:0;font-size:12.5px;color:#4ade80}.dk-head>div{flex:1}
+.dk-clear{min-height:36px;padding:4px 10px;font-size:13px;border:0;background:none;color:var(--muted)}
+.dk-av{width:42px;height:42px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a2340,#1d2257);border:2px solid #ff3b4a;padding:1px}.dk-av .dk-svg{width:100%;height:100%}
+.dk-log{flex:1;overflow-y:auto;padding:10px 14px 6px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.dk-time{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.dk-m{display:flex;flex-direction:column;margin-top:2px;animation:dkIn .18s ease-out}.dk-m.first{margin-top:12px}
+@keyframes dkIn{from{opacity:0;transform:translateY(6px)}}
+.dk-name{font-size:11.5px;font-weight:800;letter-spacing:.06em;margin:0 0 3px}.dk-m.bot .dk-name{color:#ff4d5a}.dk-m.me .dk-name{color:#38bdf8}
+.dk-b{border-left:2.5px solid #ff4d5a;padding:2px 0 2px 10px;font-size:16px;line-height:1.4;max-width:100%}.dk-m.me .dk-b{border-left-color:#38bdf8}
+.dk-b p{margin:0}.dk-b p+p{margin-top:4px}.dk-b ol{margin:4px 0 0;padding-left:20px}.dk-b li{margin:2px 0}.dk-b small{color:var(--muted)}
+.dk-go{display:block;margin-top:8px;min-height:40px;padding:8px 16px;border-radius:999px;font-size:15px}
+.dk-dots{display:flex;gap:5px;padding:8px 0 8px 12px}.dk-dots i{width:7px;height:7px;border-radius:50%;background:#ff4d5a;animation:dkDot 1s infinite}.dk-dots i:nth-child(2){animation-delay:.15s}.dk-dots i:nth-child(3){animation-delay:.3s}
 @keyframes dkDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-.dk-sug{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}.dk-sug .chip{flex:none;min-height:36px;padding:6px 12px;font-size:14px;white-space:nowrap}
-.dk-form{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}.dk-form input{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg)}.dk-form button{flex:none;width:52px;padding:0;font-size:20px}
+.dk-sug{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0;scrollbar-width:none;flex:none}.dk-sug .chip{flex:none;min-height:34px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.dk-form{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));flex:none}.dk-form input{flex:1;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--s1)}
+.dk-form input:focus-visible{outline:none;border-color:#ff4d5a}.dk-send{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%;border:0;background:#ff3b4a;color:#fff}.dk-send svg{width:20px;height:20px}
 html.rm .dk-bob,html.rm .dk-tip{animation:none}
 </style>
 </head>
@@ -4726,7 +4729,7 @@ function patch(el,html){const t=document.createElement(el.nodeName=='DIALOG'?'di
 /* Enchères : chaque nouveau perso remet l'écran en haut, sur le perso */
 function persoKey(){if(S.screen=='encPlay')return 'l'+S.g.i;const v=S.screen=='room'&&O.v;if(v&&v.enc&&/^enc[^VR]/.test(v.phase))return 'o'+v.enc.i;const b=S.screen=='blind'&&B.view;if(b&&(b.phase=='bid'||b.phase=='reveal'))return 'b'+b.round;return ''}
 /* ---------- Doki : la mascotte dokkaebi, assistant de l'appli ----------
-   Petit dokkaebi présentateur (inspiré de l'esprit des dokkaebi de « Lecteur omniscient », dessin original).
+   Petit dokkaebi malicieux (dessiné d'après le modèle de Hugo).
    Il répond aux questions sur l'appli à partir de ce que l'appli sait déjà (RULES, GAMES, SM_MODES, BADGES…).
    Sans réseau ni serveur, il cherche lui-même la bonne fiche. Si DOKI_IA contient l'adresse du petit serveur
    (dossier ia-doki/), il passe la question à Claude avec les fiches trouvées, et revient aux fiches en cas de souci. */
@@ -4760,82 +4763,158 @@ const DK_SVG=(m='',u='dk'+(++dkU))=>`<svg viewBox="0 0 120 120" aria-hidden="tru
 <path d="M51 77q9 6 19-1" fill="none" stroke="#3a1820" stroke-width="2" stroke-linecap="round"/><path d="M64.5 78l1.6 3 1.2-3.6Z" fill="#fff" stroke="#3a1820" stroke-width="1"/>
 <g fill="#ff5a66"><circle cx="14" cy="34" r="1.6"/><circle cx="106" cy="30" r="1.6"/><circle cx="18" cy="82" r="1.3"/><circle cx="103" cy="80" r="1.3"/></g>
 </g></svg>`;
-/* Son caractère : présentateur qui vit pour l'audience et les pièces, taquin mais serviable */
-const DK_HI=["Ho ho ! Une question ? Mon audience adore ça.","Ding ! Message reçu sur la chaîne de Doki.","Ahem, ahem… Le présentateur prend la parole !","Excellente question. Les spectateurs se penchent vers l'écran…","Une pièce de plus pour moi ! Bon, voilà :","Tu tombes bien, je m'ennuyais. Écoute bien :"];
-const DK_BYE=["Maintenant, va me faire un beau spectacle !","Si tu gagnes, pense à moi… et à mes pièces.","Les spectateurs attendent. Ne les déçois pas !","Le prochain scénario commence quand tu veux.","Rien de plus ennuyeux qu'un joueur qui hésite. Fonce !"];
-const DK_LOST=["Hmm… Même un présentateur de génie ne sait pas tout. Essaie avec d'autres mots (le nom d'un jeu, d'un mode, d'un badge), ou touche une question en dessous.","Mes antennes ne captent rien sur ce sujet. Je ne connais que l'appli, ses jeux, ses modes et ses badges. Reformule ?"];
+/* Son caractère : petit démon malicieux, moqueur et un peu méchant, mais qui répond quand même */
+const DK_HI=["Hé hé… Encore toi ? Bon, puisque tu insistes.","Quelle question de débutant. Heureusement que je suis là.","Hmph. Je vais t'aider, mais ne t'y habitue pas.","Ha ! Tu ne sais même pas ça ? Écoute bien.","Tss… Tu as de la chance que je sois de bonne humeur."];
+const DK_BYE=["Maintenant file, et essaie de ne pas perdre.","Si tu perds, je rirai. Fort.","Allez, montre-moi ce que tu vaux… si tu vaux quelque chose.","Ne reviens pas pleurer si ça tourne mal. Hé hé.","Rien de plus ennuyeux qu'un joueur qui hésite. Fonce !"];
+const DK_REAL=["Ton monde d'humains ? Connais pas. Et franchement, vu d'ici, il a l'air pourri. Parle-moi plutôt de mangas ou de l'appli.","Hmph. Les histoires de ton monde ne m'intéressent pas. Ici, on parle de mangas, de jeux et de badges. Le reste, c'est ton problème.","Ton monde ? Pas de démons, pas de pouvoirs, pas de combats épiques… Quel ennui. Je ne le connais pas et je ne veux pas le connaître."];
+const DK_LOST=["Hmph. Même moi, je ne sais pas tout… ne le répète à personne. Essaie avec d'autres mots (le nom d'un jeu, d'un mode, d'un badge), ou touche une question en dessous.","Qu'est-ce que tu racontes ? Je ne connais que l'appli : ses jeux, ses modes et ses badges. Reformule."];
 const DK_SUG=["C'est quoi le meilleur jeu à 3 ?","Comment marche l'Imposteur ?","Comment avoir plus de badges ?","Comment garder ma progression ?","On peut jouer sans internet ?","Qui es-tu ?"];
 const dkN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const DK_STOP=new Set(dkN("le la les un une des de du d l a au aux et ou en on je tu il elle nous vous ils me te se ma ta sa mon ton son mes tes ses ce cet cette ces qui que quoi quel quelle quels quelles comment pourquoi est c ca cela pour par sur dans avec sans pas ne plus moins tres faut peut peux veux fait faire jeu jeux jouer joue mode avoir y t s n qu dit dis il elle ont sont suis es etre bien bon").split(' '));
 const dkT=s=>dkN(s).split(' ').filter(w=>w.length>2&&!DK_STOP.has(w));
 const dkSteps=k=>`<ol>${RULES[k].s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${RULES[k].x?`<p>${esc(RULES[k].x)}</p>`:''}`;
 let DK_KB=null;
-function dkKB(){if(DK_KB)return DK_KB;const K=[],add=(t,keys,a,go,tags='')=>K.push({t,keys:keys.map(dkN).filter(Boolean),tt:dkT(t+' '+keys.join(' ')+' '+tags),a,go});
+function dkKB(){if(DK_KB)return DK_KB;const K=[],add=(t,keys,a,go,tags='',me)=>K.push({t,keys:keys.map(dkN).filter(Boolean),tt:dkT(t+' '+keys.join(' ')+' '+tags),a,go,me}),moi=(t,keys,a)=>add(t,keys,a,null,'',1);
  for(const [k,t,ds] of GAMES)if(RULES[k])add(t,[t],`<p><b>${esc(t)}</b> : ${esc(ds)}${GMETA[k]?` <small>(${esc(GMETA[k])})</small>`:''}</p>${dkSteps(k)}`,['open',{g:k},'Jouer à '+t],ds+' '+(GTAGS[k]||''));
  add('Tournoi',['tournoi','plusieurs jeux','relais','classement final'],`<p>Le <b>Tournoi</b> enchaîne plusieurs jeux avec un seul classement.</p>${dkSteps('t')}`,['openT',{},'Lancer un tournoi']);
  add('Jouer en ligne',['en ligne','salon','code a 4 lettres','a distance','chacun son telephone','multijoueur'],`<p><b>En ligne</b>, chacun joue sur son téléphone.</p>${dkSteps('on')}`,['openRoom',{},'Ouvrir un salon']);
  add("Contre l'IA",['contre l ia','ia','robot','bots','seul contre','hors ligne'],`<p>Pas assez de monde ? Joue <b>contre l'IA</b>.</p>${dkSteps('ai')}`,['aiGo',{},"Jouer contre l'IA"]);
  add("Enchères à l'aveugle",['encheres a l aveugle','aveugle','bluff'],`<p><b>Enchères à l'aveugle</b> :</p>${dkSteps('b')}`);
- add('Mode solo',['solo','seul','tout seul','xp','niveau','experience'],`<p>Le <b>mode solo</b>, c'est pour briller même sans public… enfin, avec moi comme public.</p>${dkSteps('solo')}<p>Les modes : ${Object.values(SM_MODES).map(m=>esc(m.n)).join(', ')}.</p>`,['go',{v:'solo'},'Ouvrir le solo']);
- for(const [k,m] of Object.entries(SM_MODES))add(m.n,[m.n,k=='ult'?'ultime':'',k=='clm'?'chrono solo':'',k=='q20'?'questions oui non':''],`<p><b>${esc(m.n)}</b> (mode solo) : ${esc(m.d)}</p>`,['go',{v:'solo'},'Ouvrir le solo']);
- add('Badges',['badge','badges','medaille','recompense','trophee','succes'],`<p>Il y a <b>${BADGES.length} badges</b>, à gagner en <b>solo</b>. Un badge gagné le reste pour toujours.</p><p>Les plus simples : ${BADGES.slice(0,4).map(b=>`<b>${esc(b[1])}</b> (${esc(b[2])})`).join(' ; ')}. Pour les voir tous avec ta progression : Solo, puis « Badges ».</p><p>Mon conseil de pro : le quiz du jour tous les jours, c'est plusieurs badges d'un coup.</p>`,['go',{v:'solo'},'Voir mes badges']);
- for(const b of BADGES)add('Badge '+b[1],[b[1]],()=>{let v='';try{const n=Math.min(b[4],bdgVal(b));v=SP.badges[b[0]]?' Tu l\'as déjà ! Mes spectateurs applaudissent.':b[4]>1?` Tu en es à ${n} sur ${b[4]}.`:''}catch(e){}return `<p>Badge <b>${esc(b[1])}</b> : ${esc(b[2])}${v}</p>`},['go',{v:'solo'},'Voir mes badges']);
- add('Têtes à débloquer',['tete','tetes','avatar','avatars','portrait','debloquer'],`<p>Les <b>têtes</b> sont les avatars des joueurs. Chaque profil en débloque en jouant : parties avec un animé, entraînements réussis, missions… La liste complète et comment avoir chacune : Réglages, puis « Têtes à débloquer ».</p>`,['go',{v:'tetes'},'Voir les têtes']);
- add('Compte et progression',['compte','connexion','connecter','mot de passe','pseudo','progression','sauvegarde','perdre','autre telephone','changer de telephone','firebase'],`<p>Sans compte, tout est gardé sur ce téléphone. Pour la retrouver partout : touche <b>Profils</b> en haut de l'accueil, choisis ton joueur, puis « Compte en ligne » avec un pseudo et un mot de passe. Ta progression et tes têtes te suivent alors sur n'importe quel téléphone, et rien de ce qui est déjà gagné n'est perdu.</p><p>Sans compte, tu peux aussi « Partager mon code » pour relier deux téléphones.</p>`,['profHub',{},'Ouvrir les profils']);
- add('Joueurs',['joueurs','ajouter un joueur','profil','profils','combien de joueurs','nombre de joueurs','a plusieurs','a 3','a 2','a deux','a trois','meilleur jeu'],`<p>Ajoute les joueurs avec <b>Profils</b> en haut de l'accueil. À 2 : Enchères, Vrai ou faux, Qui suis-je ?, Pendu. À 3 ou plus, l'<b>Imposteur</b> est mon émission préférée : du mensonge, du suspense, de l'audience ! En équipes : Mot interdit et Enchères. Et pour une grande soirée, le <b>Tournoi</b>.</p>`,['profHub',{},'Ouvrir les profils']);
+ add('Mode solo',['solo','seul','tout seul','xp','niveau','experience'],`<p>Le <b>mode solo</b>, c'est pour jouer sans personne. Enfin, sans personne d'autre que moi pour me moquer.</p>${dkSteps('solo')}<p>Les modes : ${Object.values(SM_MODES).map(m=>esc(m.n)).join(', ')}.</p>`,['go',{v:'solo'},'Ouvrir le solo']);
+ add('Boss du jour',['boss du jour','boss aujourd hui','boss d aujourd hui','mechant du jour'],()=>{let b='';try{const x=bossToday();b=` Aujourd'hui, c'est <b>${esc(x[1])}</b> (${esc(ANIME[x[0]].name)}). Bonne chance… tu vas en avoir besoin.`}catch(e){}return `<p><b>Boss du jour</b> (mode solo) : ${esc(SM_MODES.boss.d)}${b}</p>`},['go',{v:'solo'},'Ouvrir le solo']);
+ for(const [k,m] of Object.entries(SM_MODES))if(k!='boss')add(m.n,[m.n,k=='ult'?'ultime':'',k=='clm'?'chrono solo':'',k=='q20'?'questions oui non':''],`<p><b>${esc(m.n)}</b> (mode solo) : ${esc(m.d)}</p>`,['go',{v:'solo'},'Ouvrir le solo']);
+ add('Badges',['badge','badges','medaille','recompense','trophee','succes'],`<p>Il y a <b>${BADGES.length} badges</b>, à gagner en <b>solo</b>. Un badge gagné le reste pour toujours.</p><p>Les plus simples : ${BADGES.slice(0,4).map(b=>`<b>${esc(b[1])}</b> (${esc(b[2])})`).join(' ; ')}. Pour les voir tous avec ta progression : Solo, puis « Badges ».</p><p>Un conseil, gratuit pour une fois : le quiz du jour tous les jours, c'est plusieurs badges d'un coup.</p>`,['go',{v:'solo'},'Voir mes badges']);
+ for(const b of BADGES)add('Badge '+b[1],[b[1]],()=>{let v='';try{const n=Math.min(b[4],bdgVal(b));v=SP.badges[b[0]]?' Tu l\'as déjà ? Pas mal… pour un humain.':b[4]>1?` Tu en es à ${n} sur ${b[4]}.`:''}catch(e){}return `<p>Badge <b>${esc(b[1])}</b> : ${esc(b[2])}${v}</p>`},['go',{v:'solo'},'Voir mes badges']);
+ add('Niveaux et XP',['niveau','niveaux','xp','experience','monter de niveau','titre','sensei','legende','otaku'],()=>`<p>En solo, chaque bonne réponse rapporte de l'<b>XP</b>. Le niveau 2 demande 40 XP, le 3 en demande 160, le 4 en demande 360 : de plus en plus dur, hé hé. Les titres : ${LVT.map(x=>`niveau ${x[0]} ${esc(x[1])}`).join(', ')}.</p><p>Toi, tu es niveau <b>${spLvl(SP.xp)}</b> (${esc(spTitle(spLvl(SP.xp)))}) avec ${SP.xp} XP. Pas de quoi frimer.</p>`,['go',{v:'solo'},'Ouvrir le solo']);
+ add('Têtes à débloquer',['tete','tetes','avatar','avatars','portrait','debloquer'],`<p>Les <b>têtes</b> sont les avatars des joueurs. Chaque profil en débloque en jouant : parties avec un animé, entraînements réussis, missions… La liste complète : Réglages, puis « Têtes à débloquer ».</p><p>Certaines sont <b>cachées</b>. Celles-là, ne me demande pas : j'ai pas le droit.</p>`,['go',{v:'tetes'},'Voir les têtes']);
+ add('Compte et progression',['compte','connexion','connecter','mot de passe','pseudo','progression','sauvegarde','perdre','autre telephone','changer de telephone','firebase','code','partager mon code','relier','relier deux telephones'],`<p>Sans compte, tout est gardé sur ce téléphone. Pour la retrouver partout : touche <b>Profils</b> en haut de l'accueil, choisis ton joueur, puis « Compte en ligne » avec un pseudo et un mot de passe. Ta progression et tes têtes te suivent alors sur n'importe quel téléphone, et rien de ce qui est déjà gagné n'est perdu.</p><p>Sans compte, tu peux aussi « Partager mon code » pour relier deux téléphones.</p>`,['profHub',{},'Ouvrir les profils']);
+ add('Joueurs',['joueurs','ajouter un joueur','profil','profils','combien de joueurs','nombre de joueurs','a plusieurs','a 3','a 2','a deux','a trois','meilleur jeu'],`<p>Ajoute les joueurs avec <b>Profils</b> en haut de l'accueil. À 2 : Enchères, Vrai ou faux, Qui suis-je ?, Pendu. À 3 ou plus, l'<b>Imposteur</b> est mon préféré : mentir, trahir, accuser ses amis… parfait. En équipes : Mot interdit et Enchères. Et pour une grande soirée, le <b>Tournoi</b>.</p>`,['profHub',{},'Ouvrir les profils']);
  add('Animés et difficulté',['anime','animes','choisir les animes','pas vu','difficulte','facile','expert','impossible','niveau de difficulte'],`<p>Dans <b>Réglages</b>, coche les animés que tout le monde a vus (astuce : tout cocher, puis décocher). La difficulté par défaut s'y règle aussi : Facile, Moyen, Expert, et Impossible pour certains jeux.</p>`,['go',{v:'settings'},'Ouvrir les réglages']);
  add('Défi du jour',['defi du jour','defi','quotidien','tous les jours','serie'],`<p>Le <b>Défi du jour</b> : un perso mystère par jour, le même pour tout le monde, avec des indices qui se dévoilent à chaque erreur. Garde ta série de jours ! Il y a aussi le <b>Quiz du jour</b> et le <b>Boss du jour</b> en solo.</p>`,['go',{v:'dailyView'},'Voir le défi du jour']);
  add('Installer et hors ligne',['installer','installation','ecran d accueil','application','appli','hors ligne','sans internet','internet','reseau','iphone','android'],`<p>Sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮, puis « Installer l'application ». Ensuite presque tout marche <b>sans internet</b> : les jeux sur un téléphone, le solo, contre l'IA. Il faut internet pour le jeu en ligne et le compte.</p>`);
  add('Classement et scores',['classement','scores','score','remettre a zero','statistiques','stats','points'],`<p>Les scores de la soirée s'affichent sur l'accueil, et l'onglet <b>Classement</b> garde l'historique. Pour repartir de zéro : « Remettre à zéro » sous les scores.</p>`,['go',{v:'statsView'},'Voir le classement']);
  add('Sons et affichage',['son','sons','vibration','vibrations','texte','taille','contraste','animations'],`<p>Dans <b>Réglages</b>, partie « Son et affichage » : sons, vibrations (sur Android, l'iPhone ne les autorise pas pour les sites), taille du texte, contraste et animations.</p>`,['go',{v:'settings'},'Ouvrir les réglages']);
- add('Soutenir le créateur',['soutenir','don','offrir un verre','gratuit','pub','payer','argent'],`<p>Le jeu est gratuit et sans pub. Pour remercier le créateur : « Offre un verre au créateur » en bas de l'accueil. Moi, j'accepte aussi les pièces. Surtout les pièces.</p>`);
- add('Qui es-tu',['qui es tu','t es qui','dokki','dokkaebi','mascotte','ton nom','presente toi'],`<p>Je suis <b>Doki</b>, un dokkaebi, présentateur officiel de Soirée Manga. Mon travail : présenter les scénarios… pardon, les jeux, et faire grimper l'audience. Mon péché mignon : les pièces. Chaque question me rapporte une pièce, alors ne te gêne pas !</p>`);
- add('Pièces',['piece','pieces','coin','coins','audience','spectateurs','chaine'],()=>`<p>Mes pièces ? J'en ai <b>${dkCoins()}</b>, gagnées grâce à tes questions. Elles ne servent à rien dans le jeu… mais un dokkaebi sans pièces, c'est un présentateur sans public !</p>`);
- add('Merci',['merci','super','genial','top','cool','bravo'],`<p>Avec plaisir ! Un pourboire en pièces serait encore mieux… je plaisante. À moitié.</p>`);
- add('Bonjour',['bonjour','salut','coucou','hello','yo','bonsoir'],`<p>Bienvenue sur ma chaîne ! Pose-moi une question sur les jeux, les modes, les badges ou ta progression.</p>`);
+ add('Soutenir le créateur',['soutenir','don','offrir un verre','gratuit','pub','payer','argent'],`<p>Le jeu est gratuit et sans pub. Pour remercier le créateur : « Offre un verre au créateur » en bas de l'accueil.</p>`);
+
+ /* La vie de Doki (inventée) */
+ moi('Âge de Doki',['quel age','quelle age','ton age','t as quel','tu as quel','tu es vieux','tu es jeune','ne quand','anniversaire'],`<p>J'ai <b>666 ans</b>. Enfin, 666 ans et demi. Chez les dokkaebi, c'est encore un ado, alors respecte tes aînés quand même. Mon anniversaire tombe la nuit du 31 octobre, évidemment.</p>`);
+ moi("D'où vient Doki",['d ou tu viens','tu viens d ou','ou tu habites','tu habites ou','ou tu vis','tu vis ou','ta maison','ton pays','ton monde','chez toi','royaume'],`<p>Je viens du <b>Royaume des Dokkaebi</b>, sous les volcans de cendre rouge, là où les héros de manga viennent se battre quand personne ne regarde. J'ai été banni par mon papa, <b>Ishrom</b>, parce que je lui ai volé sa corne (il me l'a reprise, il est rancunier). Depuis, je vis dans ton téléphone. C'est petit, ça sent la batterie chaude, mais il y a des perdants à observer tous les soirs.</p>`);
+ moi('Famille de Doki',['famille','ta mere','ton pere','ton papa','ishrom','tes parents','frere','soeur','tu as des enfants'],`<p>Mon papa, c'est <b>Ishrom</b>. Un gros méchant… et il pue. Vraiment. Une odeur de soufre et de vieux fromage. C'est lui qui commande tous les dokkaebi. Ma mère faisait pousser des piments qui font pleurer les démons. J'ai 13 frères et sœurs, tous plus grands que moi et tous moins malins. Le plus petit est le plus dangereux, retiens bien ça.</p>`);
+ moi('Pouvoirs de Doki',['pouvoir','pouvoirs','tu sais faire quoi','tu fais quoi','super pouvoir','magie','ton gourdin','tu es fort'],`<p>Je crache des flammes rouges, je deviens invisible quand on me demande un service, et mon gourdin de dokkaebi fait apparaître ce que je veux d'un seul coup. Sauf des victoires pour toi : ça, même la magie ne peut rien.</p><p>Et je connais toute l'appli par cœur, chaque jeu, chaque badge. C'est mon vrai pouvoir.</p>`);
+ moi('Ce que Doki aime',['tu aimes','t aimes','tu kiffes','tu preferes','ton plat','tu manges','manger','ta passion','ton jeu prefere','ton perso prefere','ton anime prefere','ton manga prefere'],`<p>J'aime voir les joueurs perdre au dernier moment, le bruit d'un mauvais buzzer, et la bouillie de haricots rouges bien sucrée. Mon jeu préféré : l'<b>Imposteur</b>, parce qu'on y ment à ses amis. Mon perso préféré ? Tous les méchants. Les gentils finissent toujours par faire un discours.</p>`);
+ moi('Ce que Doki déteste',['tu detestes','tu deteste','tu aimes pas','tu n aimes pas','ta peur','tu as peur','peur de'],`<p>Je déteste les mauvais perdants qui pleurent, l'eau (mes cheveux frisent encore plus), et par-dessus tout <b>le chant du coq</b> : à l'aube, tous les dokkaebi doivent disparaître. Ne m'en parle plus jamais.</p>`);
+ moi('Le look de Doki',['tes cornes','tes cheveux','cheveux rouges','tu ressembles','ton look','tes oreilles','tes yeux','tu es beau','t es beau','t es moche','tu es moche','ta robe'],`<p>Cheveux rouges en bataille, cornes blanches qui brillent quand je prépare un mauvais coup, oreilles pointues pour entendre tes erreurs avant que tu les fasses. Et ma robe blanche ? Elle est toujours propre : je ne fais jamais le sale boulot moi-même.</p>`);
+ moi('Doki et l\'amour',['amoureux','amoureuse','copine','copain','tu m aimes','je t aime','marie','bisou','crush'],`<p>L'amour ? Hmph. La seule chose que j'aime, c'est gagner. Et éventuellement te voir perdre. C'est presque pareil.</p>`);
+ moi('Doki gentil ou méchant',['mechant','gentil','tu es mechant','t es mechant','sympa','tu es mignon','t es mignon','mignon'],`<p>Méchant, moi ? Je suis juste honnête. Et <b>mignon</b>, ne dis pas le contraire, ça me met en colère… et quand je suis en colère, mes cornes chauffent.</p>`);
+ moi('Doki dort-il',['tu dors','dormir','tu fais quoi la nuit','tu t ennuies','tu es seul','tes amis','ton ami','t as des amis'],`<p>Je ne dors jamais, je surveille tes statistiques. Des amis ? J'ai des victimes, c'est mieux. Bon… si tu joues tous les jours au défi du jour, je veux bien te considérer comme un… collègue.</p>`);
+ moi('Doki est-il une IA',['tu es une ia','t es une ia','tu es un robot','t es un robot','chatgpt','claude','tu es reel','t es reel','tu existes','tu es vivant','humain'],`<p>Une IA ? Un robot ? Comment oses-tu. Je suis un <b>dokkaebi</b> de 666 ans, j'ai juste élu domicile dans ton téléphone. Les robots, eux, ne volent pas de chaussures.</p>`);
+
+ /* Secrets : défis cachés des têtes et triche, Doki n'a pas le droit d'en parler */
+ moi('Les secrets',['cache','caches','cachee','cachees','secret','secrets','secrete','invisible','invisibles','badge cache','badges caches','badge secret','badges secrets','badge invisible','badges invisibles','tete cachee','tetes cachees','defi cache','defis caches','mission cachee','missions cachees','point d interrogation'],`<p>Hé hé… Les secrets ? Bien sûr que je les connais. Tous.</p><p>Mais il y a quelqu'un au-dessus de moi : mon papa, <b>Ishrom</b>. Un gros méchant qui pue, bien plus méchant que moi. Il m'a interdit d'en dire un seul mot, sinon il me renvoie sous les volcans pour mille ans.</p><p>Alors débrouille-toi. Joue, et tu finiras peut-être par tomber dessus.</p>`);
+ moi('La triche',['triche','tricher','tricheur','cheat','donne moi la reponse','donne la reponse','c est quoi la reponse','quelle est la reponse','la bonne reponse','reponse du defi','reponse du jour','perso du jour','perso du defi','perso mystere du jour','aide moi a gagner','aide moi pendant','pendant la partie'],`<p>Tricher ? J'adorerais, tu n'as pas idée.</p><p>Mais mon papa <b>Ishrom</b>, le gros méchant qui pue, me surveille : interdit d'aider pendant une partie, interdit de donner les réponses. C'est pour ça que je disparais dès qu'une partie commence. Hmph. Gagne tout seul, pour une fois.</p>`);
+ add('Qui es-tu',['qui es tu','t es qui','doki','dokki','dokkaebi','mascotte','ton nom','presente toi'],`<p>Je suis <b>Doki</b>, le dokkaebi de Soirée Manga. Un petit démon malin qui sait tout sur l'appli… et qui adore voir les joueurs perdre. Mais bon, pose ta question, je suis d'humeur généreuse.</p>`);
+ 
+ add('Merci',['merci','super','genial','top','cool','bravo'],`<p>Hmph. Ne me remercie pas, ça me gêne. Va plutôt gagner une partie.</p>`);
+ add('Bonjour',['bonjour','salut','coucou','hello','yo','bonsoir'],`<p>Hé hé… Te revoilà. Une question sur les jeux, les modes, les badges ou ta progression ?</p>`);
  return DK_KB=K}
 /* Score d'une fiche : expressions entières (fort), puis mots en commun (début de mot pour les pluriels) */
 const dkScore=(e,n,w)=>{let s=0;for(const k of e.keys)if(n.includes(' '+k+' '))s+=2+k.split(' ').length*2;for(const x of w)if(e.tt.some(y=>y==x||(x.length>4&&y.length>4&&y.slice(0,5)==x.slice(0,5))))s+=1.5;return s};
 function dkFind(q){const n=' '+dkN(q)+' ',w=dkT(q);return dkKB().map(e=>[dkScore(e,n,w),e]).filter(r=>r[0]>=2.5).sort((a,b)=>b[0]-a[0]).slice(0,3).map(r=>r[1])}
-const dkCoins=()=>store.get('doki',{c:0}).c|0;
-const DK={log:[],busy:false};
-const dkMsg=(who,h,go)=>DK.log.push({who,h,go});
-const dkView=()=>`<div class="dk-head"><span class="dk-av">${DK_SVG()}</span><div><h2 id="dkT">Doki</h2><p>Présentateur de Soirée Manga · <span class="dk-coins">${dkCoins()} pièce${dkCoins()>1?'s':''}</span></p></div><button class="back" data-dk="close" aria-label="Fermer">✕</button></div>
-<div class="dk-log" id="dkLog" role="log" aria-live="polite">${DK.log.map((m,i)=>`<div class="dk-m ${m.who}">${m.who=='bot'?`<span class="dk-mini">${DK_SVG(i%3==1?'wink':'')}</span>`:''}<div class="dk-b">${m.h}${m.go?`<button class="ink dk-go" data-dk="go" data-i="${i}">${esc(m.go[2])}</button>`:''}</div></div>`).join('')}${DK.busy?`<div class="dk-m bot"><span class="dk-mini">${DK_SVG()}</span><div class="dk-b dk-dots" aria-label="Doki réfléchit"><i></i><i></i><i></i></div></div>`:''}</div>
-<div class="dk-sug">${shuffle(DK_SUG).slice(0,3).map(s=>`<button class="chip" data-dk="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-<form class="dk-form" id="dkForm"><label class="sr" for="dkIn">Ta question pour Doki</label><input id="dkIn" maxlength="300" placeholder="Pose ta question à Doki…" autocomplete="off" enterkeyhint="send"><button class="pri" aria-label="Envoyer">➤</button></form>`;
-function dkDraw(){const d=$('#doki');if(!d)return;const v=$('#dkIn')?.value||'';d.innerHTML=dkView();const l=$('#dkLog');if(l)l.scrollTop=l.scrollHeight;const i=$('#dkIn');if(i)i.value=v}
-function dkOpen(){const d=$('#doki');if(!DK.log.length)dkMsg('bot',`<p><b>Bienvenue sur ma chaîne !</b> Je suis Doki, le dokkaebi présentateur de Soirée Manga.</p><p>Une question sur un jeu, un mode, les badges ou ta progression ? Demande. Chaque question me rapporte une pièce, alors ne te gêne pas !</p>`);
- store.set('dokiSeen',1);document.querySelector('.dk-tip')?.remove();dkDraw();if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')}
+/* ---------- Ce que Doki sait des persos et des animés : tout ce que l'appli contient ---------- */
+let DK_PP=null;
+const DK_PSTOP=new Set(['code','pain','hit','mai','eau','bon','ban','roi','rui','jet','ice','gin','kid','sun','ken','ace?']);
+function dkPeople(){if(DK_PP)return DK_PP;const m=new Map(),put=(raw,a,main)=>{const k=dkN(raw);if(k.length<3||DK_PSTOP.has(k))return;let e=m.get(k);if(!e)m.set(k,e={n:main||raw,as:new Set()});e.as.add(a)};
+ for(const [a,an] of Object.entries(ANIME)){for(const c of an.cats)if(c.p)c.l.forEach(n=>put(n,a));(AUC[a]||[]).forEach(n=>put(n,a));Object.keys(ENC[a]||{}).forEach(n=>put(n,a))}
+ for(const [a,names] of QSJ){const al=names.split('|');al.forEach(x=>put(x,a,al[0]))}
+ return DK_PP=m}
+function dkPerso(q){const n=' '+dkN(q)+' ';let best=null;for(const [k,e] of dkPeople())if(n.includes(' '+k+' ')&&(!best||k.length>best.k.length))best={k,...e};return best}
+const DK_AN_ALIAS={op:['one piece'],na:['naruto','naruto shippuden'],db:['dragon ball','dbz','dragon ball z','dragon ball super'],ds:['demon slayer','kimetsu'],jjk:['jujutsu','jujutsu kaisen','jjk'],mha:['my hero','my hero academia','mha'],snk:['attaque des titans','snk','shingeki'],hxh:['hunter x hunter','hxh','hunter'],bl:['bleach'],dn:['death note'],fma:['fullmetal','fma'],ft:['fairy tail'],csm:['chainsaw','chainsaw man'],hq:['haikyu','haikyuu'],opm:['one punch','one punch man','opm'],bo:['boruto']};
+function dkAnime(q){const n=' '+dkN(q)+' ';let best=null;for(const [a,an] of Object.entries(ANIME))for(const k of [dkN(an.name),...(DK_AN_ALIAS[a]||[])])if(k.length>2&&n.includes(' '+k+' ')&&(!best||k.length>best.k.length))best={a,k};return best&&best.a}
+const dkRank=a=>Object.entries(ENC[a]||{}).sort((x,y)=>y[1].v-x[1].v);
+const dkPm=(k,a)=>{try{return (pmSets()[k+':'+a]||{}).v||null}catch(e){return null}};
+function dkPersoBubbles(p,q){const out=[];
+ for(const a of [...p.as].slice(0,2)){const n=p.n,an=ANIME[a].name,grp=ANIME[a].cats.filter(c=>c.p&&c.l.includes(n)).map(c=>c.t);
+  out.push(`<p><b>${esc(n)}</b>, de <b>${esc(an)}</b>.${grp.length?` Dans l'appli : ${grp.slice(0,3).map(esc).join(', ')}.`:''}</p>`);
+  const f=[],r=dkRank(a),i=r.findIndex(x=>x[0]==n);if(i>=0)f.push(`Classement de force : rang <b>${r[i][1].t}</b>, ${i?`${i+1}e`:'<b>le plus fort</b>'} sur ${r.length} persos classés de ${esc(an)}`);
+  const pr=dkPm('p',a),h=dkPm('h',a),y=dkPm('y',a);if(pr&&pr[n]!=null)f.push(`Prime : <b>${berry(pr[n])}</b>`);if(h&&h[n]!=null)f.push(`Taille : <b>${(h[n]/100).toLocaleString('fr-FR',{maximumFractionDigits:2})} m</b>`);if(y&&y[n]!=null)f.push(`Âge : <b>${y[n]} ans</b>`);
+  if(BOSS.some(b=>b[0]==a&&b[1]==n))f.push('Fait partie des <b>Boss du jour</b>');
+  if(f.length)out.push(`<p>${f.join('<br>')}</p>`);
+  const k=QSJ.find(x=>x[0]==a&&x[1].split('|')[0]==n);if(k)out.push(`<p>Ce qu'on dit de ce perso : « ${esc(k[2][k[2].length-2])} » et « ${esc(k[2][k[2].length-1])} »</p>`);
+  const v=VF.filter(x=>x[0]==a&&x[2]&&dkN(x[1]).includes(dkN(n))).slice(0,1);v.forEach(x=>out.push(`<p>Le savais-tu ? ${esc(x[1])}${x[3]?' '+esc(x[3]):''}</p>`));
+  const d=QD.filter(x=>x[0]==a&&x[2]==n);if(d.length)out.push(`<p>Réplique culte : « ${esc(rnd(d)[1])} »</p>`)}
+ if(out.length<=1)out.push(`<p>${rnd(["C'est tout ce que je sais. Même moi, j'ai mes limites… rarement.","Pas grand-chose d'autre dans mes archives. Un second rôle, sûrement."])}</p>`);
+ return out}
+function dkAnimeBubbles(a,q){const an=ANIME[a],n=' '+dkN(q)+' ',r=dkRank(a),nb=new Set(an.cats.filter(c=>c.p).flatMap(c=>c.l)).size,has=w=>w.some(x=>n.includes(' '+x+' ')),out=[];
+ const top=(k,fmt,lab)=>{const v=dkPm(k,a);if(!v)return `<p>Je n'ai pas ce classement pour ${esc(an.name)}.</p>`;return `<p>${lab} de ${esc(an.name)} dans l'appli :<br>${Object.entries(v).sort((x,y)=>y[1]-x[1]).slice(0,5).map((x,i)=>`${i+1}. <b>${esc(x[0])}</b> (${fmt(x[1])})`).join('<br>')}</p>`};
+ if(has(['prime','primes','berry','berrys','recompense']))out.push(top('p',berry,'Les plus grosses primes'));
+ else if(has(['grand','grande','taille','geant','plus petit']))out.push(top('h',x=>(x/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' m','Les plus grands'));
+ else if(has(['age','vieux','vieille','ages','ancien']))out.push(top('y',x=>x+' ans','Les plus âgés'));
+ else{out.push(`<p><b>${esc(an.name)}</b> : ${nb} persos et ${an.cats.length} catégories dans l'appli, ${VF.filter(x=>x[0]==a).length} questions vrai ou faux, ${QSJ.filter(x=>x[0]==a).length} persos mystère.</p>`);
+  if(r.length)out.push(`<p>Les plus forts selon mon classement :<br>${r.slice(0,5).map((x,i)=>`${i+1}. <b>${esc(x[0])}</b> (rang ${x[1].t})`).join('<br>')}</p>`);
+  const b=BOSS.filter(x=>x[0]==a).map(x=>x[1]);if(b.length)out.push(`<p>Ses Boss du jour : ${b.map(esc).join(', ')}. Mes préférés, évidemment.</p>`)}
+ return out}
+/* Le monde réel : Doki ne le connaît pas et s'en moque */
+const DK_WORLD=dkN("meteo temps qu il fait politique president ministre election foot football match psg om ronaldo messi mbappe actualite actu info infos guerre devoir devoirs maths math exercice ecole college lycee prof bac brevet capitale pays france paris usa amerique chine argent bitcoin crypto bourse travail boulot covid virus vaccin youtube tiktok instagram snapchat netflix spotify voiture recette cuisine heure date calcul combien font").split(' ');
+const dkIsWorld=q=>{const w=' '+dkN(q)+' ';return DK_WORLD.some(x=>x.length>2&&w.includes(' '+x+' '))};
+/* ---------- La discussion, façon appli de messages ---------- */
+const DK={log:store.get('dokiChat',[]),busy:false,q:[]};
+const dkSave=()=>store.set('dokiChat',DK.log.slice(-60));
+const dkSplit=h=>(String(h).match(/<(p|ol)\b[\s\S]*?<\/\1>/g)||[h]).reduce((a,x)=>{if(x.startsWith('<ol')&&a.length)a[a.length-1]+=x;else a.push(x);return a},[]);
+/* Réponse : liste de bulles [{h,go}] */
+function dkReply(q){const n=' '+dkN(q)+' ',w=dkT(q),sc=dkKB().map(e=>[dkScore(e,n,w),e]).sort((a,b)=>b[0]-a[0]),[s1,e]=sc[0]||[0,null],p=dkPerso(q),an=dkAnime(q),B=[],quip=x=>RM||Math.random()<x;
+ if(p&&!(s1>=8&&p.k.length<5)){if(quip(.5))B.push(rnd(DK_HI));B.push(...dkPersoBubbles(p,q));if(quip(.25))B.push(rnd(DK_BYE));return {b:B.map(h=>({h})),f:[]}}
+ if(an&&s1<8){B.push(...dkAnimeBubbles(an,q));if(quip(.3))B.push(rnd(DK_BYE));return {b:B.map(h=>({h})),f:[]}}
+ if(e&&s1>=2.5){const a=typeof e.a=='function'?e.a():e.a,f=sc.filter(x=>x[0]>=2.5).slice(0,3).map(x=>x[1]);
+  if(!e.me&&!['Merci','Bonjour','Qui es-tu'].includes(e.t)&&quip(.6))B.push(`<p>${rnd(DK_HI)}</p>`);B.push(...dkSplit(a));
+  const bb=B.map(h=>({h}));bb[bb.length-1].go=e.go;if(!e.me&&quip(.3))bb.push({h:`<p>${rnd(DK_BYE)}</p>`});return {b:bb,f}}
+ return {b:[{h:`<p>${rnd(dkIsWorld(q)?DK_REAL:DK_REAL.concat(DK_LOST))}</p>`},{h:`<p>Demande-moi plutôt un perso, un animé, un jeu ou un badge.</p>`,sug:1}],f:[]}}
+const dkHour=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+function dkBubble(m,i){const prev=DK.log[i-1],first=!prev||prev.who!=m.who||m.t-prev.t>300000;
+ return `${!prev||m.t-prev.t>1800000?`<p class="dk-time">${dkHour(m.t)}</p>`:''}<div class="dk-m ${m.who}${first?' first':''}">${m.who=='bot'&&first?`<span class="dk-name">DOKI</span>`:m.who=='me'&&first?`<span class="dk-name">MOI</span>`:''}<div class="dk-b">${m.h}${m.go?`<button class="ink dk-go" data-dk="go" data-i="${i}">${esc(m.go[2])}</button>`:''}</div></div>`}
+const dkSugs=()=>`<div class="dk-sug" id="dkSug">${shuffle(DK_SUG).slice(0,4).map(s=>`<button class="chip" data-dk="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+function dkBuild(){const d=$('#doki');d.innerHTML=`<div class="dk-head"><button class="dk-back" data-dk="close" aria-label="Fermer la discussion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dk-av">${DK_SVG()}</span><div><h2 id="dkT">Doki</h2><p id="dkSt">en ligne</p></div><button class="dk-clear" data-dk="clear" aria-label="Effacer la discussion">Effacer</button></div>
+<div class="dk-log" id="dkLog" role="log" aria-live="polite">${DK.log.map(dkBubble).join('')}</div>${DK.log.filter(m=>m.who=='me').length<2?dkSugs():''}
+<form class="dk-form" id="dkForm"><label class="sr" for="dkIn">Message pour Doki</label><input id="dkIn" maxlength="300" placeholder="Envoyer un message à Doki" autocomplete="off" autocorrect="on" enterkeyhint="send"><button class="dk-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5Z" fill="currentColor"/></svg></button></form>`;dkDown()}
+const dkDown=()=>{const l=$('#dkLog');if(l)l.scrollTop=l.scrollHeight};
+function dkPush(m){DK.log.push(m);dkSave();const l=$('#dkLog');if(!l)return;$('#dkType')?.remove();l.insertAdjacentHTML('beforeend',dkBubble(m,DK.log.length-1));dkDown()}
+function dkTyping(on){const st=$('#dkSt');if(st)st.textContent=on?'écrit…':'en ligne';$('#dkType')?.remove();if(on){$('#dkLog')?.insertAdjacentHTML('beforeend','<div class="dk-m bot" id="dkType"><div class="dk-b dk-dots" aria-label="Doki écrit"><i></i><i></i><i></i></div></div>');dkDown()}}
+const dkWait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+function dkOpen(){const d=$('#doki');if(dkOff())return;if(!DK.log.length){DK.log.push({who:'bot',t:Date.now(),h:`<p>Hé hé… Un nouveau. Moi c'est <b>Doki</b>, le dokkaebi qui vit dans ce téléphone.</p>`},{who:'bot',t:Date.now(),h:`<p>Demande-moi n'importe quoi sur les jeux, les badges, un perso ou un animé. Je sais tout. Enfin, tout ce qui compte.</p>`})}
+ store.set('dokiSeen',1);document.querySelector('.dk-tip')?.remove();dkBuild();dkFit();if(!d.open)d.showModal?d.showModal():d.setAttribute('open','');dkDown()}
 function dkClose(){const d=$('#doki');if(d.open)d.close?d.close():d.removeAttribute('open')}
-/* Réponse locale : intro + fiche(s) + chute, dans le ton de Doki */
-function dkLocal(q){const f=dkFind(q);if(!f.length)return {h:`<p>${rnd(DK_LOST)}</p>`};
- const e=f[0],a=typeof e.a=='function'?e.a():e.a,talk=!['Merci','Bonjour','Qui es-tu','Pièces'].includes(e.t);
- return {h:(talk?`<p class="dk-hi">${rnd(DK_HI)}</p>`:'')+a+(f[1]&&talk?`<p class="dk-also">Ça peut aussi t'intéresser : ${f.slice(1).map(x=>`<button class="dk-link" data-dk="ask" data-q="${esc(x.t)}">${esc(x.t)}</button>`).join(' ')}</p>`:'')+(talk?`<p class="dk-hi">${rnd(DK_BYE)}</p>`:''),go:e.go,f}}
 /* Réponse de Claude via le petit serveur (si DOKI_IA est rempli) */
-const dkTxt=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<button[^>]*>.*?<\/button>/g,'').replace(/<\/(p|li)>/g,' ');return d.textContent.replace(/\s+/g,' ').trim()};
-async function dkAI(q,f){const ctx=f.map(e=>e.t+' : '+dkTxt(typeof e.a=='function'?e.a():e.a)).join('\n');
- const hist=DK.log.slice(-7,-1).map(m=>({role:m.who=='bot'?'assistant':'user',content:dkTxt(m.h).slice(0,600)}));
+const dkTxt=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<button[^>]*>.*?<\/button>/g,'').replace(/<\/(p|li)>|<br>/g,' ');return d.textContent.replace(/\s+/g,' ').trim()};
+async function dkAI(q,ctx){const hist=DK.log.slice(-9,-1).map(m=>({role:m.who=='bot'?'assistant':'user',content:dkTxt(m.h).slice(0,600)}));
  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{const r=await fetch(DOKI_IA,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,ctx,hist}),signal:ac.signal});const j=await r.json();if(!r.ok||!j.text)throw new Error('IA');
-  return j.text.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</p>`).join('')}finally{clearTimeout(t)}}
-async function dkAsk(q){q=String(q||'').trim().slice(0,300);if(!q||DK.busy)return;dkMsg('me',`<p>${esc(q)}</p>`);const s=store.get('doki',{c:0});s.c=(s.c|0)+1;store.set('doki',s);
- const loc=dkLocal(q);DK.busy=true;dkDraw();
- let h=loc.h;if(DOKI_IA&&navigator.onLine!==false)try{h=await dkAI(q,loc.f||[])}catch(e){}else await new Promise(r=>setTimeout(r,RM?0:550));
- DK.busy=false;dkMsg('bot',h,loc.go);dkDraw();$('#dkIn')?.focus({preventScroll:true})}
+  return j.text.split(/\n{2,}/).map(p=>({h:`<p>${esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</p>`}))}finally{clearTimeout(t)}}
+async function dkAsk(q){q=String(q||'').trim().slice(0,300);if(!q)return;$('#dkSug')?.remove();dkPush({who:'me',t:Date.now(),h:`<p>${esc(q)}</p>`});
+ DK.q.push(q);if(DK.busy)return;DK.busy=true;
+ while(DK.q.length){const x=DK.q.shift(),R=dkReply(x);let b=R.b;await dkWait(300);dkTyping(true);
+  if(DOKI_IA&&navigator.onLine!==false)try{const ctx=b.map(y=>dkTxt(y.h)).join('\n')+'\n'+R.f.map(e=>e.t+' : '+dkTxt(typeof e.a=='function'?e.a():e.a)).join('\n');const ai=await dkAI(x,ctx);const go=b.find(y=>y.go);b=ai;if(go)b[b.length-1].go=go.go}catch(e){}
+  for(const [i,m] of b.entries()){if(i)dkTyping(true);await dkWait(Math.min(1500,380+dkTxt(m.h).length*9));dkPush({who:'bot',t:Date.now(),h:m.h,go:m.go})}
+  dkTyping(false);if(b.some(m=>m.sug)&&!$('#dkSug'))$('#dkLog')?.insertAdjacentHTML('afterend',dkSugs())}
+ DK.busy=false}
+/* Pas de Doki pendant une partie (ce serait de la triche), ni sur le Défi du jour */
+const dkOff=()=>{try{return S.screen=='dailyView'||inGame()||!!(T&&!T.done)}catch(e){return false}};
+function dkGuard(){const off=dkOff();document.body.classList.toggle('dk-off',off);if(off){dkClose();document.querySelector('.dk-tip')?.remove()}}
+/* iPhone : la fenêtre suit la hauteur visible quand le clavier s'ouvre */
+function dkFit(){const d=$('#doki'),v=window.visualViewport;if(!d||!v||innerWidth>600){if(d)d.style.height='';return}d.style.height=v.height+'px';d.style.top=v.offsetTop+'px';dkDown()}
 (function dkInit(){const d=document.createElement('dialog');d.id='doki';d.setAttribute('aria-labelledby','dkT');document.body.appendChild(d);
- const b=document.createElement('button');b.className='dk-fab';b.setAttribute('aria-label','Demander à Doki, la mascotte assistante');b.innerHTML=DK_SVG();b.addEventListener('click',dkOpen);document.body.appendChild(b);
+ const b=document.createElement('button');b.className='dk-fab';b.setAttribute('aria-label','Parler à Doki, la mascotte');b.innerHTML=DK_SVG();b.addEventListener('click',dkOpen);document.body.appendChild(b);
  if(!store.get('dokiSeen',0)){const t=document.createElement('button');t.className='dk-tip';t.innerHTML='Psst… Une question ? Demande à Doki !';t.addEventListener('click',dkOpen);document.body.appendChild(t);setTimeout(()=>t.remove(),12000)}
- d.addEventListener('click',e=>{if(e.target===d){dkClose();return}const x=e.target.closest('[data-dk]');if(!x)return;e.stopPropagation();const k=x.dataset.dk;
-  if(k=='close')dkClose();else if(k=='ask')dkAsk(x.dataset.q);else if(k=='go'){const m=DK.log[+x.dataset.i],g=m&&m.go;if(!g||!A[g[0]])return;dkClose();closeSheet();if(A[g[0]](g[1])!=='nodraw')draw()}});
- d.addEventListener('submit',e=>{e.preventDefault();const i=$('#dkIn');const q=i.value;i.value='';dkAsk(q)})})();
+ window.visualViewport?.addEventListener('resize',()=>{if(d.open)dkFit()});window.visualViewport?.addEventListener('scroll',()=>{if(d.open)dkFit()});
+ d.addEventListener('click',e=>{if(e.target===d){dkClose();return}const x=e.target.closest('[data-dk]');if(!x)return;e.preventDefault();e.stopPropagation();const k=x.dataset.dk;
+  if(k=='close')dkClose();else if(k=='ask')dkAsk(x.dataset.q);else if(k=='clear'){if(DK.busy)return;DK.log=[];dkSave();dkOpen()}
+  else if(k=='go'){const m=DK.log[+x.dataset.i],g=m&&m.go;if(!g||!A[g[0]])return;dkClose();closeSheet();if(A[g[0]](g[1])!=='nodraw')draw()}});
+ d.addEventListener('submit',e=>{e.preventDefault();const i=$('#dkIn');const q=i.value;i.value='';i.focus({preventScroll:true});dkAsk(q)})})();
 
 function draw(){if(!S.animes.length&&S.screen!='settings'){S.animes=Object.keys(ANIME);save();setTimeout(()=>stamp('Aucun animé choisi : on joue avec tous'),50)}const same=draw.last==S.screen,app=$('#app'),old=same?[...app.querySelectorAll('.card')].map(c=>c.querySelector('.big')?.textContent):[];
 if(same){app.classList.remove('enter');patch(app,VIEWS[S.screen]());app.querySelectorAll('.card').forEach((c,i)=>{const b=c.querySelector('.big');if(b&&b.textContent!==old[i]&&!RM){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');if(!i)fxNewQ()}})}
 else{navTrack(draw.last,S.screen);app.classList.add('enter');app.innerHTML=VIEWS[S.screen]();fxStagger(app)}
 if(sheetFn&&$('#sheet').open){patch($('#sheet'),sheetFn())}
 if(S.screen!='home'&&!(history.state&&history.state.mp))try{history.pushState({mp:1},'')}catch(e){}
-wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));const pk=persoKey();if(!same||pk&&pk!==draw.pk)window.scrollTo(0,0);draw.pk=pk;if(!same){document.querySelectorAll(':is(body.setup .panel,.panel.opt) .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
+wake();document.body.classList.toggle('setup',/Setup$/.test(S.screen)||!!$('#app .ghead'));dkGuard();document.body.classList.toggle('hasnav',['home','settings','statsView','dailyView','solo'].includes(S.screen));const pk=persoKey();if(!same||pk&&pk!==draw.pk)window.scrollTo(0,0);draw.pk=pk;if(!same){document.querySelectorAll(':is(body.setup .panel,.panel.opt) .row .chip[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,c.offsetLeft-r.offsetLeft-24)})}draw.last=S.screen;
 if(S.screen=='home'&&$('#gq')?.value)gFilter();
 if(S.screen=='impTalk'&&S.g.talk&&!tick){S.g.dur=S.g.talk;S.g.end=Date.now()+S.g.talk*1000;runTimer(()=>{})}
 if(S.screen=='impTalk'&&S.g.talk){const el=$('#tm');if(el)el.textContent=Math.max(0,Math.ceil((S.g.end-Date.now())/1000))}}
