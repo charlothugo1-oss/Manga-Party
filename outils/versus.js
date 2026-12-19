@@ -68,6 +68,8 @@ const VS=[
 ['ds','Akaza','Tanjiro,Inosuke,Zenitsu','Akaza > le trio'],
 ['mha','All Might','Stain,Toga,Twice,Kurogiri,Muscular','All Might > vilains moyens'],
 ['mha','Deku','Bakugo,Todoroki','Deku final > Bakugo+Todoroki'],
+['mha','Star and Stripe','Endeavor,Hawks','Star and Stripe > Endeavor + Hawks'],
+['mha','Shigaraki','Star and Stripe','Shigaraki a vaincu Star and Stripe'],
 ['hxh','Meruem','Shaiapouf,Youpi,Neferpitou','Roi > gardes'],
 ['hxh','Maha Zoldyck','Zeno','Maha > Zeno'],
 ['hxh','Cheadle','Knuckle','Présidente de l\'Association > Knuckle'],
