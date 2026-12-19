@@ -72,6 +72,8 @@ const VS=[
 ['hxh','Maha Zoldyck','Zeno','Maha > Zeno'],
 ['hxh','Cheadle','Knuckle','Présidente de l\'Association > Knuckle'],
 ['hxh','Chrollo','Hisoka','Chrollo a battu Hisoka'],
+['hxh','Chrollo','Zeno','Chrollo > Zeno'],
+['hxh','Chrollo','Silva','Chrollo > Silva'],
 ['hxh','Netero','Maha Zoldyck','Netero a défié Maha et survécu'],
 ['bl','Aizen','Byakuya,Toshiro,Soi Fon,Komamura,Shinji','Aizen > 5 capitaines'],
 ['bl','Yhwach','Aizen','Yhwach > Aizen'],
