@@ -613,7 +613,7 @@ const GAMES=[
 ['tp','Tu préfères ?',"Des dilemmes manga, la majorité gagne.",'#a3e635'],
 ['dr',"Draft d'équipe","Choisissez vos persos à tour de rôle.",'#fb923c'],
 ['ix',"L'intrus de l'arc","4 noms vont ensemble, trouvez l'intrus.",'#e11d48'],
-['qb',"Qui l'a battu ?","Cite qui a vaincu ce perso ou ce boss.",'#dc2626'],
+['qb',"Qui l'a battu ?","Une chaîne de combats, une erreur et tu es éliminé.",'#dc2626'],
 ['ap','Arc, perso, pouvoir ou lieu ?',"Classe chaque mot le plus vite possible.",'#0ea5e9'],
 ['pa','Première apparition',"Qui est apparu en premier dans le manga ?",'#14b8a6'],
 ['fc','Famille de combos',"Chacun son tour un nom du thème, sans répéter.",'#f59e0b'],
@@ -2228,9 +2228,9 @@ qd:{t:'Qui a dit ça ?',s:["Une réplique culte s'affiche.","Le joueur dont c'es
 tp:{t:'Tu préfères ?',s:["Un dilemme manga s'affiche : deux choix.","Tout le monde vote à main levée en même temps.","Touche ceux qui ont choisi le 1er choix : la majorité gagne 1 point."],x:"Parfait pour débattre entre deux autres jeux."},
 dr:{t:"Draft d'équipe",s:["Une liste de persos s'affiche.","Chacun son tour choisit un perso pour son équipe (l'ordre s'inverse à chaque tour).","À la fin, la table vote pour la meilleure équipe : +2 points."],x:"Mode Pioche : 3 persos tirés au hasard, tu en gardes 1. Pas d'accord au vote ? L'IA compare la force des équipes."},
 ix:{t:"L'intrus de l'arc",s:["5 noms s'affichent : 4 vont ensemble (même groupe, même arc, même équipage), 1 est l'intrus.","Réfléchissez, puis tout le monde pointe l'intrus en même temps.","On révèle : chaque joueur qui a trouvé marque 1 point."],x:"L'appli explique pourquoi c'est l'intrus. En Expert, les groupes sont pointus."},
-qb:{t:"Qui l'a battu ?",s:["Un perso ou un boss s'affiche.","Le joueur dont c'est le tour cite quelqu'un qui l'a vaincu.","On regarde la réponse : s'il a trouvé, +1 point."],x:"Quand plusieurs persos l'ont battu, chacun d'eux est une bonne réponse."},
+qb:{t:"Qui l'a battu ?",s:["Un perso ou un boss s'affiche. Le joueur dont c'est le tour cite quelqu'un qui l'a vaincu.","Bonne réponse : +1, et le perso cité devient le suivant (Kaido → Luffy → Crocodile…).","Raté : éliminé. Le dernier en jeu gagne 2 points."],x:"Quand la chaîne arrive sur un perso que personne n'a battu, un nouveau perso est tiré."},
 ap:{t:'Arc, perso, pouvoir ou lieu ?',s:["Chacun son tour a 30 secondes.","Un mot s'affiche (ex. Marineford, Luffy, Sharingan) : touche Arc, Perso, Pouvoir ou Lieu.","Bonne réponse +1, et +1 bonus toutes les 3 bonnes réponses de suite."],x:"Quand un arc porte le nom d'un lieu (Marineford, Wano…), les deux réponses comptent."},
-pa:{t:'Première apparition',s:["3 persos du même animé s'affichent.","Le joueur les classe du plus ancien au plus récent dans le manga.","+1 par perso bien placé, +3 pour l'ordre parfait."],x:"On compte le chapitre où le perso apparaît vraiment, pas une silhouette ou un flashback."},
+pa:{t:'Première apparition',s:["Des persos du même animé s'affichent : 3 en Facile, 4 en Moyen, 5 en Expert.","Le joueur les classe du plus ancien au plus récent dans le manga.","+1 par perso bien placé, +1 de bonus pour l'ordre parfait."],x:"On compte le chapitre où le perso apparaît vraiment, pas une silhouette ou un flashback."},
 fc:{t:'Famille de combos',s:["Un thème est tiré (ex. l'Akatsuki, les utilisateurs de feu).","Chacun son tour tape un nom du thème avant la fin du chrono.","Un doublon ou la fin du chrono : éliminé. Le dernier en jeu gagne 2 points."],x:"Un nom juste mais absent de la liste ? Le groupe peut le valider."},
 lp:{t:'Une lettre, un perso',s:["Une lettre et un animé sont tirés.","Chacun son tour a 30 secondes pour taper un max de persos qui commencent par cette lettre.","Le plus de noms gagne 1 point."],x:"À la fin, l'appli montre toutes les réponses possibles. Un nom refusé à tort peut être validé par le groupe."},
 solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, boss du jour, survie, perso flou, plus ou moins, la chaîne, perso mystère, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"En survie, une seule vie et des questions pièges de temps en temps. Au contre-la-montre, une erreur enlève 3 secondes."}};
@@ -2581,7 +2581,7 @@ function dTry(txt){const d=dState();if(d.done)return;const q=dailyQ(),ok=guessOk
 /* --- Tournoi --- */
 let T=store.get('tourney',null);
 const TG={vf:'Vrai ou faux',qsj:'Qui suis-je ?',qd:'Qui a dit ça ?',chr:'Chrono 1 minute',imp:'Imposteur',ix:"L'intrus de l'arc",qb:"Qui l'a battu ?",pa:'Première apparition'};
-const TR={ix:"Trouvez l'intrus parmi 5 noms, tout le monde pointe en même temps.",qb:"Chacun son tour cite qui a battu le perso affiché.",pa:"Chacun son tour classe 3 persos du plus ancien au plus récent.",qd:"Chacun son tour, retrouve qui a dit la réplique culte.",vf:"Chacun répond à son tour à des questions vrai ou faux.",qsj:"Trois persos à deviner, chacun son tour (niveau Moyen).",chr:"Chaque joueur a 60 secondes pour citer un maximum de noms.",imp:"Une manche d'Imposteur. Démasquez-le !"};
+const TR={ix:"Trouvez l'intrus parmi 5 noms, tout le monde pointe en même temps.",qb:"Chacun son tour cite qui a battu le perso affiché, puis on enchaîne sur le vainqueur. Une erreur et tu es éliminé.",pa:"Chacun son tour classe 3 persos du plus ancien au plus récent.",qd:"Chacun son tour, retrouve qui a dit la réplique culte.",vf:"Chacun répond à son tour à des questions vrai ou faux.",qsj:"Trois persos à deviner, chacun son tour (niveau Moyen).",chr:"Chaque joueur a 60 secondes pour citer un maximum de noms.",imp:"Une manche d'Imposteur. Démasquez-le !"};
 const tSave=()=>store.set('tourney',T);
 /* Relais d'univers : un animé n'est imposé à une manche que s'il a assez de questions pour ce jeu */
 const tAnOk=(k,a)=>{const n=(L,f)=>L.filter(f).length;if(k=='pa')return !!PA[a];if(k=='qb')return n(QB,q=>q[0]==a)>=3;if(k=='qd')return n(QD,q=>q[0]==a)>=5;if(k=='vf')return n(VF,q=>q[0]==a)>=8;if(k=='qsj')return n(QSJ,q=>q[0]==a)>=3;return true};
@@ -2605,7 +2605,7 @@ function tFinal(){const e=T.players.map(p=>[p,T.pts[p]||0]).sort((a,b)=>b[1]-a[1
  <div class="podium">${[1,0,2].filter(i=>pod[i]).map(i=>`<div class="pd p${i}">${av(pod[i][0])}<b>${esc(pod[i][0])}</b><span>${pod[i][1]} pts</span><i>${i+1}</i></div>`).join('')}</div></div>${tTable()}${shareBtn('tourney')}<button class="pri" data-a="tQuit">Terminer</button></div></main>`}
 function tLaunch(){const k=T.plan[T.i],P=S.players;T.snap={...S.scores};tSave();S.focus=T.rel&&ANIME[T.rel[T.i]]?T.rel[T.i]:'';
  if(k=='ix'){S.g={d:T.d};ixDeal();S.screen='ixPlay'}
- if(k=='qb'){S.g={};qbDeal();S.screen='qbPlay'}
+ if(k=='qb'){S.g={};qbStart();S.screen='qbPlay'}
  if(k=='pa'){S.g={d:T.d};paDeal();S.screen='paPlay'}
  if(k=='vf'){S.g={d:T.d};vfDeal();S.g.qs=S.g.qs.slice(0,Math.max(4,P.length*2));S.screen='vfPlay'}
  if(k=='qsj'){S.g={seen:[],start:0,lvl:tQ(),tcount:0};qsjDeal();S.screen='qsjPlay'}
@@ -3888,7 +3888,7 @@ function rViewX(id,v){const g=gOfPhase(R.phase);if(RX[g]&&R[g])RX[g].view(id,v);
 /* ========== Nouveaux jeux (décembre 2026) : données vérifiées ========== */
 /* Qui l'a battu ? [animé, perso vaincu, [ceux qui l'ont battu], précision]. Combats vérifiés sur les wikis Fandom de chaque série. */
 const QB=[
-['op','Arlong',['Luffy'],"Arlong Park, East Blue."],['op','Crocodile',['Luffy'],"Alabasta, au troisième combat."],['op','Enel',['Luffy'],"Skypiea : le caoutchouc ne craint pas la foudre."],
+['op','Luffy',['Crocodile','Aokiji','Magellan','Kaido'],"Crocodile à Alabasta, Aokiji à Long Ring Long Land, Magellan à Impel Down, Kaido à Wano."],['op','Arlong',['Luffy'],"Arlong Park, East Blue."],['op','Crocodile',['Luffy'],"Alabasta, au troisième combat."],['op','Enel',['Luffy'],"Skypiea : le caoutchouc ne craint pas la foudre."],
 ['op','Rob Lucci',['Luffy'],"Enies Lobby, en Gear 2 et 3."],['op','Gecko Moria',['Luffy'],"Thriller Bark, en Nightmare Luffy."],['op','Doflamingo',['Luffy'],"Dressrosa, en Gear 4."],
 ['op','Katakuri',['Luffy'],"Whole Cake Island, dans le monde des miroirs."],['op','Kaido',['Luffy'],"Wano, en Gear 5."],['op','Hody Jones',['Luffy'],"Île des Hommes-Poissons."],
 ['op','Kaku',['Zoro'],"Enies Lobby."],['op','Mr 1',['Zoro'],"Alabasta : Zoro apprend à trancher l'acier."],['op','Pica',['Zoro'],"Dressrosa."],['op','King',['Zoro'],"Wano, sur le toit d'Onigashima."],
@@ -3896,36 +3896,36 @@ const QB=[
 ['op','Perona',['Usopp'],"Thriller Bark."],['op','Sugar',['Usopp'],"Dressrosa : évanouie de peur."],['op','Vergo',['Trafalgar Law'],"Punk Hazard."],['op','Big Mom',['Trafalgar Law','Eustass Kid'],"Wano, à deux contre elle."],
 ['op','Caesar Clown',['Luffy'],"Punk Hazard."],['op','Bellamy',['Luffy'],"Jaya, d'un seul coup."],['op','Ace',['Barbe Noire','Akainu'],"Barbe Noire l'a battu sur l'île de Banaro, Akainu l'a tué à Marineford."],
 ['op','Zoro',['Mihawk'],"Au Baratie."],['op','Kuro',['Luffy'],"Village de Syrup."],['op','Don Krieg',['Luffy'],"Au Baratie."],['op','Fukuro',['Franky'],"Enies Lobby."],['op','Absalom',['Nami'],"Thriller Bark."],
-['na','Zabuza',['Kakashi'],"Au pays des Vagues."],['na','Neji',['Naruto'],"Finale de l'examen chûnin."],['na','Gaara',['Naruto'],"Pendant l'invasion de Konoha."],['na','Rock Lee',['Gaara'],"Examen chûnin."],
+['na','Naruto',['Sasuke'],"À la Vallée de la Fin, à la fin de la première partie."],['na','Kakashi',['Itachi','Pain'],"Itachi le met hors combat avec Tsukuyomi, Pain le tue pendant l'invasion de Konoha."],['na','Gaara',['Naruto','Deidara'],"Naruto pendant l'invasion de Konoha, Deidara quand l'Akatsuki l'enlève."],['na','Zabuza',['Kakashi'],"Au pays des Vagues."],['na','Neji',['Naruto'],"Finale de l'examen chûnin."],['na','Rock Lee',['Gaara'],"Examen chûnin."],
 ['na','Orochimaru',['Sasuke'],"Dans son repaire."],['na','Itachi',['Sasuke'],"Le combat des deux frères Uchiha."],['na','Deidara',['Sasuke'],"Deidara finit par s'auto-détruire."],['na','Sasori',['Sakura','Chiyo'],"À Suna, pendant le sauvetage de Gaara."],
 ['na','Hidan',['Shikamaru'],"Pour venger Asuma."],['na','Kakuzu',['Naruto','Kakashi'],"Le Rasen Shuriken de Naruto, puis le coup final de Kakashi."],['na','Pain',['Naruto'],"L'invasion de Konoha."],
 ['na','Kisame',['Gaï'],"Gaï l'a battu et capturé."],['na','Danzo',['Sasuke'],"Au sommet des Kage."],['na','Jiraiya',['Pain'],"Au village de la Pluie."],['na','Hiruzen',['Orochimaru'],"Pendant l'invasion de Konoha."],
 ['na','Kaguya',['Naruto','Sasuke'],"Scellée par les deux."],['na','Asuma',['Hidan'],"Hidan l'a tué."],
-['db','Raditz',['Goku','Piccolo'],"Piccolo a tiré le Makankosappo."],['db','Vegeta',['Goku','Gohan','Krilin'],"À son arrivée sur Terre."],['db','Nappa',['Goku','Vegeta'],"Goku l'a battu, Vegeta l'a achevé."],
+['db','Goku',['Beerus'],"Battle of Gods : Beerus bat Goku en Super Saiyan God."],['db','Jiren',['Goku','Freezer'],"Éliminé du Tournoi du pouvoir par Goku et Freezer."],['db','Raditz',['Goku','Piccolo'],"Piccolo a tiré le Makankosappo."],['db','Vegeta',['Goku','Gohan','Krilin'],"À son arrivée sur Terre."],['db','Nappa',['Goku','Vegeta'],"Goku l'a battu, Vegeta l'a achevé."],
 ['db','Freezer',['Goku','Trunks'],"Goku sur Namek, puis Trunks sur Terre."],['db','Cell',['Gohan'],"Le Kamehameha père-fils."],['db','Kid Boo',['Goku'],"Avec le Genkidama."],['db','Yamcha',['Saibaman'],"La célèbre pose de Yamcha."],
 ['db','Dodoria',['Vegeta'],"Sur Namek."],['db','Zarbon',['Vegeta'],"Sur Namek, au second combat."],['db','C-19',['Vegeta'],"En Super Saiyan."],['db','Broly',['Gogeta'],"Dans le film Dragon Ball Super : Broly."],['db','Moro',['Goku'],"Avec l'Ultra Instinct."],
 ['ds','Démon des mains',['Tanjiro'],"La sélection finale."],['ds','Rui',['Giyu'],"Mont Natagumo."],['ds','Enmu',['Tanjiro','Inosuke'],"Le Train de l'infini."],['ds','Akaza',['Tanjiro','Giyu'],"Au château de l'infini."],
 ['ds','Daki',['Zenitsu','Inosuke'],"Le quartier des plaisirs : ils lui tranchent la tête ensemble."],['ds','Gyutaro',['Tanjiro','Tengen'],"Le quartier des plaisirs."],['ds','Gyokko',['Muichiro'],"Le village des forgerons."],
 ['ds','Hantengu',['Tanjiro'],"Le village des forgerons."],['ds','Doma',['Kanao','Inosuke'],"Grâce au poison de Shinobu."],['ds','Kokushibo',['Gyomei','Sanemi','Muichiro','Genya'],"Au château de l'infini."],
-['ds','Kaigaku',['Zenitsu'],"Au château de l'infini."],['ds','Rengoku',['Akaza'],"Après le Train de l'infini."],['ds','Shinobu',['Doma'],"Au château de l'infini."],
+['ds','Kaigaku',['Zenitsu'],"Au château de l'infini."],['ds','Rengoku',['Akaza'],"Après le Train de l'infini."],['ds','Muichiro',['Kokushibo'],"Au château de l'infini."],['ds','Genya',['Kokushibo'],"Au château de l'infini."],['ds','Shinobu',['Doma'],"Au château de l'infini."],
 ['jjk','Kashimo',['Hakari','Sukuna'],"Hakari a gagné leur combat, Sukuna l'a tué ensuite."],['jjk','Naoya',['Maki'],"Pendant le massacre du clan Zenin."],['jjk','Mahito',['Yuji'],"Fin de l'incident de Shibuya."],
 ['jjk','Jogo',['Sukuna'],"À Shibuya."],['jjk','Gojo',['Toji','Sukuna'],"Toji l'a battu une première fois, Sukuna à Shinjuku."],['jjk','Toji',['Gojo'],"Le passé de Gojo."],['jjk','Kenjaku',['Yuta'],"Pendant la bataille de Shinjuku."],
 ['jjk','Nanami',['Mahito'],"À Shibuya."],['jjk','Eso',['Yuji','Nobara'],"Contre les frères de Choso."],
 ['snk','Annie',['Eren'],"Le combat de Stohess."],['snk','Zeke',['Livaï'],"Dans la forêt des arbres géants."],
-['hxh','Uvogin',['Kurapika'],"À Yorknew."],['hxh','Hisoka',['Chrollo'],"Leur combat au Ciel Arena."],['hxh','Netero',['Meruem'],"Le roi a gagné le combat."],
+['hxh','Gon',['Hisoka'],"Au Ciel Arena, Hisoka gagne leur combat."],['hxh','Kite',['Neferpitou'],"Neferpitou le tue."],['hxh','Uvogin',['Kurapika'],"À Yorknew."],['hxh','Hisoka',['Chrollo'],"Leur combat au Ciel Arena."],['hxh','Netero',['Meruem'],"Le roi a gagné le combat."],
 ['hxh','Genthru',['Gon'],"Greed Island."],['hxh','Neferpitou',['Gon'],"La transformation de Gon."],['hxh','Kastro',['Hisoka'],"Au Ciel Arena."],['hxh','Gido',['Gon'],"Au Ciel Arena."],
-['bl','Byakuya',['Ichigo'],"Soul Society."],['bl','Kenpachi',['Ichigo'],"Soul Society."],['bl','Renji',['Ichigo'],"Soul Society."],['bl','Ulquiorra',['Ichigo'],"Las Noches, en forme Hollow."],
+['bl','Ichigo',['Byakuya','Ulquiorra','Aizen'],"Byakuya la première fois, Ulquiorra à Las Noches, Aizen à Karakura."],['bl','Byakuya',['Ichigo'],"Soul Society."],['bl','Kenpachi',['Ichigo'],"Soul Society."],['bl','Renji',['Ichigo'],"Soul Society."],['bl','Ulquiorra',['Ichigo'],"Las Noches, en forme Hollow."],
 ['bl','Grimmjow',['Ichigo'],"Hueco Mundo."],['bl','Aizen',['Ichigo','Urahara'],"Ichigo le bat, le sceau d'Urahara l'emprisonne."],['bl','Yhwach',['Ichigo','Uryu'],"La flèche d'Uryu, puis le coup d'Ichigo."],
 ['bl','Starrk',['Kyoraku'],"Fake Karakura."],['bl','Nnoitra',['Kenpachi'],"Hueco Mundo."],['bl','Szayel Aporro',['Mayuri'],"Hueco Mundo."],['bl','Gin',['Aizen'],"Aizen le tue à Karakura."],
 ['dn','L',['Light Yagami','Rem'],"Rem écrit son nom, piégée par Light."],['dn','Light Yagami',['Near','Ryuk'],"Near le démasque, Ryuk écrit son nom."],['dn','Higuchi',['Rem'],"Rem écrit son nom."],
 ['dn','Watari',['Rem'],"Rem écrit son nom."],['dn','Raye Penber',['Light Yagami'],"Light écrit son nom."],['dn','Naomi Misora',['Light Yagami'],"Light écrit son nom."],
 ['fma','Lust',['Roy Mustang'],"Avec son alchimie de flamme."],['fma','Envy',['Roy Mustang'],"La vengeance de Roy pour Hughes."],['fma','Pride',['Edward'],"Le Jour promis."],['fma','Le Père',['Edward'],"Le Jour promis."],
 ['fma','Wrath',['Scar'],"Le Jour promis."],['fma','Maes Hughes',['Envy'],"Envy l'a tué."],
-['ft','Erigor',['Natsu'],"L'arc Lullaby."],['ft','Jellal',['Natsu'],"La Tour du Paradis."],['ft','Brain',['Natsu'],"Les Oracion Seis : Natsu bat Zero, la vraie personnalité de Brain."],['ft','Luxus',['Natsu','Gajil'],"La bataille de Fairy Tail."],
+['ft','Natsu',['Gildarts'],"L'examen de rang S sur l'île Tenrô."],['ft','Erigor',['Natsu'],"L'arc Lullaby."],['ft','Jellal',['Natsu'],"La Tour du Paradis."],['ft','Brain',['Natsu'],"Les Oracion Seis : Natsu bat Zero, la vraie personnalité de Brain."],['ft','Luxus',['Natsu','Gajil'],"La bataille de Fairy Tail."],
 ['ft','Gajil',['Natsu'],"Phantom Lord."],['ft','Minerva',['Erza'],"Les Grands Jeux magiques."],['ft','Sting',['Natsu'],"Les Grands Jeux magiques, contre Sting et Rogue."],['ft','Kyôka',['Erza'],"Tartaros."],
 ['csm','Katana Man',['Denji','Aki Hayakawa'],"Au train."],['csm','Makima',['Denji'],"Denji l'a mangée."],['csm','Quanxi',['Makima'],"L'arc international."],['csm','Démon du Pistolet',['Makima'],"Makima l'a tué."],['csm','Démon de l\'Éternité',['Denji'],"À l'hôtel."],
 ['opm','Boros',['Saitama'],"Sur son vaisseau."],['opm','Deep Sea King',['Saitama'],"Sous la pluie."],['opm','Carnage Kabuto',['Saitama'],"La Maison de l'évolution."],['opm','Garou',['Saitama'],"Le combat final."],['opm','Gouketsu',['Saitama'],"Le QG de l'Association des monstres."],['opm','Vaccine Man',['Saitama'],"Le tout premier monstre du manga."],
-['mha','Stain',['Deku','Todoroki','Iida'],"À Hosu."],['mha','Muscular',['Deku'],"Au camp d'entraînement."],['mha','Overhaul',['Deku'],"Avec l'aide d'Eri."],['mha','All For One',['All Might'],"À Kamino."],
+['mha','Deku',['Bakugo'],"Leur deuxième combat, au terrain Gamma."],['mha','Stain',['Deku','Todoroki','Iida'],"À Hosu."],['mha','Muscular',['Deku'],"Au camp d'entraînement."],['mha','Overhaul',['Deku'],"Avec l'aide d'Eri."],['mha','All For One',['All Might'],"À Kamino."],
 ['mha','Shigaraki',['Deku'],"La guerre finale."],['mha','Gentle Criminal',['Deku'],"Pendant le festival de Yuei."],['mha','Dabi',['Todoroki'],"La guerre finale."],
 ['hq','Shiratorizawa',['Karasuno'],"Finale de qualification du tournoi de printemps."],['hq','Aoba Johsai',['Karasuno'],"Demi-finale de qualification du tournoi de printemps."],['hq','Inarizaki',['Karasuno'],"Tournoi national de printemps."],
 ['hq','Nekoma',['Karasuno'],"La bataille de la décharge."],['hq','Karasuno',['Kamomedai','Aoba Johsai'],"Aoba Johsai à l'Inter-lycée, Kamomedai au tournoi national."]];
@@ -3992,14 +3992,21 @@ ${T?tBtn():''}<div class="cta"><button class="${T?'':'pri'}" data-a="ixNext">Man
 
 /* --- Qui l'a battu ? --- */
 const qbPool=()=>{const p=QB.filter(q=>S.animes.includes(q[0]));return p.length?p:QB};
-function qbDeal(){const g=S.g;g.q=pickFresh('qb',qbPool(),q=>q[0]+':'+q[1],1)[0];g.show=false;g.n=(g.n||0)+1}
-function qbPlay(){const g=S.g,q=g.q,p=nxTurn(g);
- return `${top("Qui l'a battu ?")}<main class="band"><div class="wrap stack">${g.n==1&&!g.show&&!T?howTo('qb')+modes('qb'):''}
-<p class="small">Manche ${g.n} · au tour de <b>${esc(p)}</b></p>
-<div class="card"><span class="tag">${animeName(q[0])}</span>${pic(q[1],q[0],'lg')}<div class="big">${esc(q[1])}</div><p>Qui l'a battu ?</p><p class="small" style="margin:0">${esc(p)} répond à voix haute. Une bonne réponse suffit.</p></div>
-${g.show?`<div class="panel fb"><h2>${q[2].length>1?'Les bonnes réponses':'La bonne réponse'}</h2><div class="roster" style="justify-content:center;margin:10px 0">${q[2].map(n=>`<span>${pic(n,q[0],'sm')}${esc(n)}</span>`).join('')}</div><p class="small">${esc(q[3])}</p></div>
-<div class="opts two"><button class="right" data-a="qbRes" data-v="1">${esc(p)} a trouvé (+1)</button><button data-a="qbRes" data-v="0">Raté</button></div>${T?tBtn():''}`
-:`<div class="cta"><button class="pri" data-a="qbShow">Voir la réponse</button></div><p style="text-align:center;margin:0"><button class="ghost" data-a="qbSkip">Autre perso</button></p>`}${scoreboard()}</div></main>`}
+/* Qui l'a battu ? en chaîne : le vainqueur cité devient le perso suivant. Une erreur élimine. */
+const qbOf=(a,n)=>QB.find(q=>q[0]==a&&norm(q[1])==norm(n));
+const qbNext=(chain,a,n)=>{const q=a&&qbOf(a,n);return q&&!chain.some(c=>norm(c)==norm(q[1]))?q:null};
+function qbFresh(chain){const pool=qbPool().filter(q=>!chain.includes(q[1])),both=pool.filter(q=>q[2].some(w=>qbOf(q[0],w)));return pickFresh('qb',both.length&&Math.random()<.75?both:pool,q=>q[0]+':'+q[1],1)[0]}
+function qbStart(){const g=S.g;Object.assign(g,{alive:qPlayers().slice(),out:[],cur:0,chain:[],best:0,len:0,over:false,show:false,n:0});g.q=qbFresh([]);g.chain=[g.q[1]]}
+function qbDeal(){qbStart()}
+function qbPlay(){const g=S.g,q=g.q,P=g.alive,p=P[g.cur%P.length],multi=qPlayers().length>1;
+ const chain=g.chain.length>1?`<p class="small">Chaîne : ${g.chain.map(esc).join(' → ')}</p>`:'';
+ if(g.over)return `${top("Qui l'a battu ?")}<main class="band"><div class="wrap stack"><div class="card fb"><p>${multi?'Dernier survivant':'Partie terminée'}</p><div class="big">${multi?esc(P[0]||'Personne'):g.best+' de suite'}</div><p class="small">${multi?'+2 points · ':''}Plus longue chaîne : ${g.best}</p></div>${g.out.length?`<div class="panel"><h3>Éliminés</h3><div class="score" style="margin-top:8px">${g.out.slice().reverse().map(([n,w])=>`<div><span>${av(n)} ${esc(n)}</span><span class="small">${esc(w)}</span></div>`).join('')}</div></div>`:''}${T?tBtn():'<div class="cta"><button class="pri" data-a="qbAgain">Nouvelle partie</button></div>'}${scoreboard()}</div></main>`;
+ return `${top("Qui l'a battu ?")}<main class="band"><div class="wrap stack">${g.n==0&&!g.show&&!T?howTo('qb')+modes('qb'):''}
+<p class="small">Au tour de <b>${esc(p)}</b>${multi?` · encore en jeu : ${P.length}`:''} · chaîne de ${g.len}</p>${chain}
+<div class="card"><span class="tag">${animeName(q[0])}</span>${pic(q[1],q[0],'lg')}<div class="big">${esc(q[1])}</div><p>Qui l'a battu ?</p><p class="small" style="margin:0">${esc(p)} répond à voix haute. Le perso cité devient le suivant !</p></div>
+${g.show?`<div class="panel fb"><h2>Qu'a dit ${esc(p)} ?</h2><p class="small">Touche le perso cité : +1, et on enchaîne sur lui.</p><div class="opts two dr">${q[2].map(n=>`<button class="right" data-a="qbHit" data-v="${esc(n)}">${pic(n,q[0])}${esc(n)}</button>`).join('')}</div><p class="small">${esc(q[3])}</p></div>
+<div class="cta"><button data-a="qbMiss">${multi?`Raté : ${esc(p)} est éliminé`:'Raté : fin de la partie'}</button></div>`
+:`<div class="cta"><button class="pri" data-a="qbShow">Voir la réponse</button></div>`}${T&&!g.over?'':''}${scoreboard()}</div></main>`}
 
 /* --- Arc, perso, pouvoir ou lieu ? --- */
 function apWords(an){an=an&&an.length?an:Object.keys(APL);const out=[];
@@ -4027,21 +4034,23 @@ function apEnd(){stopT();const g=S.g,P=qPlayers();g.res.push([P[g.res.length],g.
 
 /* --- Première apparition --- */
 const paAn=()=>{const a=S.animes.filter(x=>PA[x]);return a.length?a:Object.keys(PA)};
-function paMake(d,an){d=d3(d);an=an||paAn();for(let k=0;k<80;k++){const a=rnd(an),l=PA[a];if(!l||l.length<3)continue;const mx=l[l.length-1].c,gap={f:.16,m:.05,x:0}[d]*mx;
-  const t=shuffle(l).slice(0,3).sort((x,y)=>x.c-y.c);if(t[1].c-t[0].c<=gap||t[2].c-t[1].c<=gap||t[0].c==t[1].c||t[1].c==t[2].c)continue;if(d=='x'&&t[2].c-t[0].c>mx*.35&&k<60)continue;
+const paN=d=>({f:3,m:4,x:5})[d3(d)];
+function paMake(d,an){d=d3(d);an=an||paAn();const N=paN(d);for(let k=0;k<120;k++){const a=rnd(an),l=PA[a];if(!l||l.length<N+2)continue;const mx=l[l.length-1].c,gap={f:.12,m:.03,x:0}[d]*mx;
+  const t=shuffle(l).slice(0,N).sort((x,y)=>x.c-y.c);if(t.some((x,i)=>i&&x.c-t[i-1].c<=gap))continue;if(d=='x'&&t[N-1].c-t[0].c>mx*.45&&k<90)continue;
   return {a,ord:t,opts:shuffle(t.map(x=>x.n)),key:a+':'+t.map(x=>x.n).join('/')}}return null}
-const paScore=(q,pick)=>{const ok=pick.filter((n,i)=>q.ord[i].n==n).length;return ok==3?3:ok};
-const PAN={f:"Des persos apparus très loin les uns des autres.",m:"Des écarts moyens entre les apparitions.",x:"Des persos apparus à quelques chapitres d'écart."};
+const paScore=(q,pick)=>{const ok=pick.filter((n,i)=>q.ord[i]&&q.ord[i].n==n).length;return ok==q.ord.length?ok+1:ok};
+const paMsg=(s,N)=>s==N+1?`Ordre parfait ! +${s}`:s?`${s} bien placé${s>1?'s':''} : +${s}`:'Raté';
+const PAN={f:"3 persos apparus loin les uns des autres.",m:"4 persos, avec des écarts moyens entre les apparitions.",x:"5 persos à placer, parfois apparus à quelques chapitres d'écart."};
 function paDeal(){const g=S.g;g.q=paMake(g.d);g.pick=[];g.done=false;g.n=(g.n||0)+1}
-const paOrder=(q,pick,show)=>`<div class="paord">${[0,1,2].map(i=>{const n=show?q.ord[i].n:pick[i],ok=show&&pick[i]==q.ord[i].n;return `<div class="${show?(ok?'good':'bad'):''}"><em>${i+1}</em>${n?`${pic(n,q.a,'sm')}<b>${esc(n)}</b>${show?`<small>chapitre ${q.ord[i].c}</small>`:''}`:'<span class="small">…</span>'}</div>`}).join('')}</div>`;
+const paOrder=(q,pick,show,N)=>`<div class="paord">${[...Array(N||(q.ord?q.ord.length:3)).keys()].map(i=>{const n=show?q.ord[i].n:pick[i],ok=show&&pick[i]==q.ord[i].n;return `<div class="${show?(ok?'good':'bad'):''}"><em>${i+1}</em>${n?`${pic(n,q.a,'sm')}<b>${esc(n)}</b>${show?`<small>chapitre ${q.ord[i].c}</small>`:''}`:'<span class="small">…</span>'}</div>`}).join('')}</div>`;
 function paPlay(){const g=S.g,q=g.q,p=nxTurn(g);if(!q)return `${top('Première apparition')}<main class="band"><div class="wrap stack"><div class="card"><p>Coche un de ces animés pour jouer : ${Object.keys(PA).map(animeName).join(', ')}.</p></div></div></main>`;
  return `${top('Première apparition')}<main class="band"><div class="wrap stack">${g.n==1&&!g.done&&!T?howTo('pa')+modes('pa')+`<div class="panel">${lvlRow(g.d,'data-a="paLv"',PAN)}</div>`:''}
 <p class="small">Manche ${g.n} · au tour de <b>${esc(p)}</b></p>
-<div class="card"><span class="tag">${animeName(q.a)}</span><p style="margin-top:10px">Qui est apparu en premier dans le manga ?</p><p class="small" style="margin:0">Touche les persos du plus ancien au plus récent.</p></div>
+<div class="card"><span class="tag">${animeName(q.a)}</span><p style="margin-top:10px">Qui est apparu en premier dans le manga ?</p><p class="small" style="margin:0">Range-les du plus ancien au plus récent.</p></div>
 ${g.done?'':`<div class="opts three">${q.opts.map(n=>`<button data-a="paTap" data-v="${esc(n)}" ${g.pick.includes(n)?'disabled class="dim"':''}>${pic(n,q.a)}${esc(n)}</button>`).join('')}</div>`}
 ${paOrder(q,g.pick,g.done)}
-${g.done?`<div class="panel fb"><h2 class="${g.sc==3?'good':g.sc?'':'bad'}">${g.sc==3?'Ordre parfait ! +3':g.sc?`${g.sc} bien placé${g.sc>1?'s':''} : +${g.sc}`:'Raté'}</h2><p class="small">Chapitres relevés sur le wiki de l'animé (vraie première apparition, sans les silhouettes).</p></div>${T?tBtn():''}<div class="cta"><button class="${T?'':'pri'}" data-a="paNext">Manche suivante</button></div>`
-:`<div class="row" style="justify-content:center"><button class="ghost" data-a="paUndo" ${g.pick.length?'':'disabled'}>Annuler</button><button class="pri" data-a="paOk" ${g.pick.length==3?'':'disabled'}>Valider</button></div>`}${scoreboard()}</div></main>`}
+${g.done?`<div class="panel fb"><h2 class="${g.sc>q.ord.length?'good':g.sc?'':'bad'}">${paMsg(g.sc,q.ord.length)}</h2><p class="small">Chapitres relevés sur le wiki de l'animé (vraie première apparition, sans les silhouettes).</p></div>${T?tBtn():''}<div class="cta"><button class="${T?'':'pri'}" data-a="paNext">Manche suivante</button></div>`
+:`<div class="row" style="justify-content:center"><button class="ghost" data-a="paUndo" ${g.pick.length?'':'disabled'}>Annuler</button><button class="pri" data-a="paOk" ${g.pick.length==q.ord.length?'':'disabled'}>Valider</button></div>`}${scoreboard()}</div></main>`}
 
 /* --- Famille de combos --- */
 const fcCats=()=>{const l=S.animes.flatMap(a=>ANIME[a].cats.filter(c=>c.p&&c.l.length>=7&&!INTRUS_SKIP.includes(c.t)).map(c=>({...c,a})));return S.animes.length>1?l.concat(FCX.map(c=>({...c,a:''}))):l};
@@ -4103,16 +4112,20 @@ const NXA={
  ixTog(d){const g=S.g,p=d.v;g.a=g.a.includes(p)?g.a.filter(x=>x!=p):[...g.a,p]},
  ixNext(){const g=S.g;g.a.forEach(p=>pts(p,1));ixDeal()},
  qbShow(){S.g.show=true;played('qb')},
- qbSkip(){S.g.n--;qbDeal()},
- qbRes(d){const g=S.g;if(+d.v){pts(nxTurn(g),1);sfx.ok()}else sfx.bad();g.turn=(g.turn||0)+1;qbDeal()},
+ qbHit(d){const g=S.g,P=g.alive,p=P[g.cur%P.length];pts(p,1);sfx.ok();g.len++;g.best=Math.max(g.best,g.len);g.n++;g.show=false;g.cur=(g.cur%P.length+1)%P.length;
+  const nx=qbNext(g.chain,g.q[0],d.v);if(nx){g.q=nx;g.chain.push(nx[1])}else{stamp('Fin de la chaîne');g.q=qbFresh([]);g.chain=[g.q[1]];g.len=0}},
+ qbMiss(){const g=S.g,P=g.alive,i=g.cur%P.length,p=P[i];sfx.bad();buzz(60);g.out.push([p,'sur '+g.q[1]]);g.n++;g.show=false;
+  if(qPlayers().length>1){P.splice(i,1);if(i>=P.length)g.cur=0;if(P.length<=1){g.over=true;if(P[0])pts(P[0],2);celebrate();return}}else{g.over=true;return}
+  g.q=qbFresh([]);g.chain=[g.q[1]];g.len=0},
+ qbAgain(){qbStart()},
  apGo(){countdown('Prêt ?',()=>{const g=S.g;Object.assign(g,{deck:apDeck(80),i:0,sc:0,combo:0,best:0,fb:null,end:Date.now()+AP_DUR*1000,dur:AP_DUR,lastBeep:null});S.screen='apPlay';draw();runTimer(()=>apEnd())});return 'nodraw'},
  apAns(d){const g=S.g;if(S.screen!='apPlay'||Date.now()>g.end)return;const o=g.deck[g.i],ok=o.ok.includes(d.v);if(ok){g.sc++;g.combo++;if(g.combo%3==0)g.sc++;g.best=Math.max(g.best,g.combo);sfx.ok()}else{g.combo=0;sfx.bad();buzz(40)}
   g.fb={ok,w:o.w,t:o.ok.map(k=>APK[k]).join(' ou ')};g.i++;if(g.i>=g.deck.length){g.deck=g.deck.concat(apDeck(60));}},
  apAgain(){S.g={res:[]};S.screen='apSetup'},
  paLv(d){S.g.d=d.v;S.lvl=d.v;store.set('lvl',d.v);S.g.n=0;paDeal()},
- paTap(d){const g=S.g;if(!g.done&&g.pick.length<3&&!g.pick.includes(d.v))g.pick.push(d.v);sfx.tap()},
+ paTap(d){const g=S.g;if(!g.done&&g.pick.length<g.q.ord.length&&!g.pick.includes(d.v))g.pick.push(d.v);sfx.tap()},
  paUndo(){S.g.pick.pop()},
- paOk(){const g=S.g;if(g.pick.length<3)return;g.done=true;g.sc=paScore(g.q,g.pick);if(g.sc)pts(nxTurn(g),g.sc);(g.sc==3?celebrate:g.sc?sfx.ok:sfx.bad)();played('pa')},
+ paOk(){const g=S.g;if(g.pick.length<g.q.ord.length)return;g.done=true;g.sc=paScore(g.q,g.pick);if(g.sc)pts(nxTurn(g),g.sc);(g.sc>g.q.ord.length?celebrate:g.sc?sfx.ok:sfx.bad)();played('pa')},
  paNext(){const g=S.g;g.turn=(g.turn||0)+1;paDeal()},
  fcGo(){countdown('Thème !',()=>{fcStart();draw()});return 'nodraw'},
  fcVal(){const g=S.g;if(!g.fb)return;const n=g.fb.t;if(g.said.some(x=>norm(x)==norm(n)))return fcOut('Doublon : '+n);fcOk(n)},
@@ -4123,7 +4136,7 @@ const NXA={
  lpNew(){const g=S.g;S.g={res:[],dur:g.dur,q:lpMake()}}};
 const NX_OPEN={
  ix(){S.g={d:S.lvl};ixDeal();S.screen='ixPlay'},
- qb(){S.g={};qbDeal();S.screen='qbPlay'},
+ qb(){S.g={};qbStart();S.screen='qbPlay'},
  ap(){S.g={res:[]};S.screen='apSetup'},
  pa(){S.g={d:S.lvl};paDeal();S.screen='paPlay'},
  fc(){S.g={sec:store.get('fcSec',12)};S.screen='fcSetup'},
@@ -4141,13 +4154,16 @@ Object.assign(RX,{
   view(id,v){const f=R.ix,q=f.qs[Math.min(f.i,f.qs.length-1)];if(!q)return;v.ix={i:f.i,n:f.qs.length,an:q.a,opts:q.opts,my:f.ans[id]??null,count:Object.keys(f.ans).length};if(R.phase=='ixR')Object.assign(v.ix,{ans:q.ans,t:q.t,why:q.why,first:f.first?rName(f.first):null,ok:Object.entries(f.ans).filter(([,a])=>a==q.ans).map(([k])=>rName(k))})},
   bot(id,s,acc){const f=R.ix;if(R.phase!='ixQ'||f.ans[id]!=null)return null;const q=f.qs[f.i],i=f.i,n=f.qs.length;return {k:'ix'+i,ms:sqMs(id,rr(3500,9000),i,n),fn:()=>{const ok=nxBotOk(id,acc,q.a,i,n);sqDone(id,ok,Object.keys(f.ans).some(j=>!isBot(j)));return {a:'ans',v:ok?q.ans:rnd([0,1,2,3,4].filter(x=>x!=q.ans))}}}}},
  /* Qui l'a battu ? : un choix parmi 4 */
- qb:{start(ids){const pool=qbPool(),n=R.tour?5:Math.min(R.opt.nq||10,pool.length);const qs=pickFresh('qb',pool,q=>q[0]+':'+q[1],n).map(q=>{const right=rnd(q[2]),bad=shuffle((AUC[q[0]]||[]).filter(x=>!q[2].includes(x)&&x!=q[1]&&!guessOk(x,q[1]))).slice(0,3),opts=shuffle([right,...bad]);return {a:q[0],who:q[1],opts,ans:opts.indexOf(right),all:q[2],note:q[3]}});R.qb={qs,i:0,ans:{},first:null};R.phase='qbQ'},
-  act(id,d,H){const f=R.qb;if(d.a=='ans'&&R.phase=='qbQ'&&f.ans[id]==null){const v=+d.v;f.ans[id]=v;if(v==f.qs[f.i].ans&&!f.first)f.first=id}
-   if(H&&d.a=='reveal'&&R.phase=='qbQ')this.rev();if(H&&d.a=='next'&&R.phase=='qbR'){f.i++;f.ans={};f.first=null;R.phase=f.i>=f.qs.length?'qbEnd':'qbQ'}},
-  rev(){const f=R.qb,q=f.qs[f.i];for(const [id,a] of Object.entries(f.ans))if(a==q.ans)rPts(id,1);if(f.first)rPts(f.first,1);R.phase='qbR'},
-  check(on){if(R.phase=='qbQ'&&on.every(i=>R.qb.ans[i]!=null))this.rev()},
-  view(id,v){const f=R.qb,q=f.qs[Math.min(f.i,f.qs.length-1)];v.qb={i:f.i,n:f.qs.length,an:q.a,who:q.who,opts:q.opts,my:f.ans[id]??null,count:Object.keys(f.ans).length};if(R.phase=='qbR')Object.assign(v.qb,{ans:q.ans,all:q.all,note:q.note,first:f.first?rName(f.first):null,ok:Object.entries(f.ans).filter(([,a])=>a==q.ans).map(([k])=>rName(k))})},
-  bot(id,s,acc){const f=R.qb;if(R.phase!='qbQ'||f.ans[id]!=null)return null;const q=f.qs[f.i],i=f.i,n=f.qs.length;return {k:'qb'+i,ms:sqMs(id,rr(2500,7500),i,n),fn:()=>{const ok=nxBotOk(id,acc,q.a,i,n);sqDone(id,ok,Object.keys(f.ans).some(j=>!isBot(j)));return {a:'ans',v:ok?q.ans:rnd([0,1,2,3].filter(x=>x!=q.ans&&x<q.opts.length))}}}}},
+ qb:{mk(q){const f=R.qb;f.chain.push(q[1]);const nx=q[2].filter(w=>qbNext(f.chain,q[0],w)),right=rnd(nx.length?nx:q[2]),bad=shuffle((AUC[q[0]]||[]).filter(x=>!q[2].includes(x)&&x!=q[1]&&!guessOk(x,q[1]))).slice(0,3),opts=shuffle([right,...bad]);f.q={a:q[0],who:q[1],opts,ans:opts.indexOf(right),all:q[2],note:q[3]};f.ans={};f.first=null;f.i++;R.phase='qbQ'},
+  start(ids){R.qb={alive:ids.slice(),out:[],chain:[],i:-1,len:0,best:0,max:R.tour?6:Math.max(10,(R.opt.nq||10)*2)};this.mk(qbFresh([]))},
+  act(id,d,H){const f=R.qb;if(d.a=='ans'&&R.phase=='qbQ'&&f.alive.includes(id)&&f.ans[id]==null){const v=+d.v;f.ans[id]=v;if(v==f.q.ans&&!f.first)f.first=id}
+   if(H&&d.a=='reveal'&&R.phase=='qbQ')this.rev();if(H&&d.a=='next'&&R.phase=='qbR'){if(f.alive.length<=1||f.i+1>=f.max){f.alive.forEach(i=>rPts(i,f.alive.length==1?2:1));R.phase='qbEnd';return}
+    const q=f.q,nx=qbNext(f.chain,q.a,q.opts[q.ans]);f.cut=!nx;if(!nx){f.chain=[];f.len=0}this.mk(nx||qbFresh([]))}},
+  rev(){const f=R.qb,q=f.q,ok=f.alive.filter(i=>f.ans[i]==q.ans);ok.forEach(i=>rPts(i,1));if(f.first)rPts(f.first,1);f.len++;f.best=Math.max(f.best,f.len);
+   f.lost=ok.length?f.alive.filter(i=>!ok.includes(i)):[];f.lost.forEach(i=>f.out.push([rName(i),q.who]));if(ok.length)f.alive=ok;f.saved=!ok.length&&f.alive.length>1;R.phase='qbR'},
+  check(on){const f=R.qb;if(R.phase=='qbQ'&&f.alive.filter(i=>on.includes(i)).every(i=>f.ans[i]!=null))this.rev()},
+  view(id,v){const f=R.qb,q=f.q;v.qb={i:f.i,an:q.a,who:q.who,opts:q.opts,my:f.ans[id]??null,inG:f.alive.includes(id)||(f.lost||[]).includes(id)&&R.phase=='qbR',count:Object.keys(f.ans).length,nA:f.alive.length,alive:f.alive.map(rName),out:f.out,chain:f.chain.slice(),best:f.best,cut:f.cut&&f.i>0};if(R.phase=='qbR')Object.assign(v.qb,{ans:q.ans,all:q.all,note:q.note,first:f.first?rName(f.first):null,lost:(f.lost||[]).map(rName),saved:f.saved,me:(f.lost||[]).includes(id)?'out':f.ans[id]==q.ans?'ok':'x'})},
+  bot(id,s,acc){const f=R.qb;if(R.phase!='qbQ'||f.ans[id]!=null||!f.alive.includes(id))return null;const q=f.q,i=f.i,n=f.max;return {k:'qb'+i,ms:sqMs(id,rr(2500,7500),i,n),fn:()=>{const ok=nxBotOk(id,acc+.08,q.a,i,n);sqDone(id,ok,Object.keys(f.ans).some(j=>!isBot(j)));return {a:'ans',v:ok?q.ans:rnd([0,1,2,3].filter(x=>x!=q.ans&&x<q.opts.length))}}}}},
  /* Arc, perso, pouvoir ou lieu ? : un mot pour tout le monde, 6 secondes */
  ap:{start(ids){const n=R.tour?8:Math.min((R.opt.nq||10)*2,20);R.ap={ws:apDeck(n),i:0,ans:{},first:null};this.q()},
   q(){R.phase='apQ';rTimer(6000,()=>this.rev())},
@@ -4160,12 +4176,12 @@ Object.assign(RX,{
  /* Première apparition : chacun classe les 3 persos sur son téléphone */
  pa:{start(ids){const n=R.tour?3:Math.min(R.opt.nq==5?5:8,8),qs=[];for(let k=0;k<40&&qs.length<n;k++){const q=paMake(R.opt.d);if(q&&!qs.some(x=>x.key==q.key))qs.push(q)}R.pa={qs,i:0,ans:{}};R.phase=qs.length?'paQ':'paEnd'},
   rev(){const f=R.pa,q=f.qs[f.i];f.sc={};for(const [id,p] of Object.entries(f.ans)){const s=paScore(q,p);f.sc[id]=s;if(s)rPts(id,s)}R.phase='paR'},
-  act(id,d,H){const f=R.pa;if(d.a=='ord'&&R.phase=='paQ'&&!f.ans[id]){const p=String(d.v||'').split('|');const q=f.qs[f.i];if(p.length==3&&p.every(n=>q.opts.includes(n))&&new Set(p).size==3)f.ans[id]=p}
+  act(id,d,H){const f=R.pa;if(d.a=='ord'&&R.phase=='paQ'&&!f.ans[id]){const p=String(d.v||'').split('|');const q=f.qs[f.i];if(p.length==q.ord.length&&p.every(n=>q.opts.includes(n))&&new Set(p).size==p.length)f.ans[id]=p}
    if(H&&d.a=='reveal'&&R.phase=='paQ')this.rev();if(H&&d.a=='next'&&R.phase=='paR'){f.i++;f.ans={};R.phase=f.i>=f.qs.length?'paEnd':'paQ'}},
   check(on){if(R.phase=='paQ'&&on.every(i=>R.pa.ans[i]))this.rev()},
-  view(id,v){const f=R.pa,q=f.qs[Math.min(f.i,f.qs.length-1)];if(!q)return;v.pa={i:f.i,n:f.qs.length,an:q.a,opts:q.opts,my:f.ans[id]||null,count:Object.keys(f.ans).length};if(R.phase=='paR')Object.assign(v.pa,{ord:q.ord,all:Object.entries(f.sc||{}).map(([k,s])=>[rName(k),s]).sort((a,b)=>b[1]-a[1])})},
+  view(id,v){const f=R.pa,q=f.qs[Math.min(f.i,f.qs.length-1)];if(!q)return;v.pa={i:f.i,n:f.qs.length,an:q.a,opts:q.opts,N:q.ord.length,my:f.ans[id]||null,count:Object.keys(f.ans).length};if(R.phase=='paR')Object.assign(v.pa,{ord:q.ord,all:Object.entries(f.sc||{}).map(([k,s])=>[rName(k),s]).sort((a,b)=>b[1]-a[1])})},
   bot(id,s,acc){const f=R.pa;if(R.phase!='paQ'||f.ans[id])return null;const q=f.qs[f.i],i=f.i,n=f.qs.length;return {k:'pa'+i,ms:sqMs(id,rr(5000,12000),i,n),fn:()=>{const a=sqAcc(id,acc,q.a,i,n),o=q.ord.map(x=>x.n);/* chaque paire voisine peut être inversée si l'IA se trompe */
-    if(Math.random()>a){const k=Math.random()<.5?0:1;[o[k],o[k+1]]=[o[k+1],o[k]]}if(Math.random()>a+.15)o.reverse();return {a:'ord',v:o.join('|')}}}}},
+    for(let r=0;r<o.length-2;r++)if(Math.random()>a){const k=Math.floor(Math.random()*(o.length-1));[o[k],o[k+1]]=[o[k+1],o[k]]}if(Math.random()>a+.15)o.reverse();return {a:'ord',v:o.join('|')}}}}},
  /* Famille de combos : chacun son tour, élimination */
  fc:{start(ids){const c=pickFresh('fc',fcCats(),c=>c.a+':'+c.t,1)[0];R.fc={cat:c,alive:shuffle(ids),out:[],said:[],log:[],cur:0,fb:null,n:(R.fc?R.fc.n:0)+1,t:0};this.turn()},
   turn(){const f=R.fc;f.t++;f.fb=null;R.phase='fcP';rTimer((R.opt.dur2||12)*1000,()=>this.out('Temps écoulé'))},
@@ -4202,21 +4218,21 @@ function roomNx(v,H,me,fx){let body='';const endW=(k,g)=>{if((v.gw||[]).includes
   <div class="opts two dr">${f.opts.map((o,i)=>`<button data-a="oA" data-x="ans" data-v="${i}" class="${done?(i==f.ans?'right':i==f.my?'wrong':'dim'):f.my==i?'right':''}" ${done||f.my!=null?'disabled':''}>${pic(o.n,o.a)}${esc(o.n)}</button>`).join('')}</div>`;
   if(!done)body+=f.my==null?`<p class="small">Le plus rapide à trouver gagne 1 point bonus.</p>`:`<div class="panel"><p>Vote envoyé. Votes : ${f.count} / ${v.nOn}</p></div>${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
   else{fx('ix'+f.i,f.my==f.ans?sfx.ok:sfx.bad);body+=`<div class="panel"><h2 class="${f.my==f.ans?'good':'bad'}">L'intrus : ${esc(f.opts[f.ans].n)}</h2><p>Les 4 autres : <b>${esc(f.t)}</b>.</p><p class="small">${esc(f.why)}</p><p class="small">${f.ok.length?'Trouvé par : '+f.ok.map(esc).join(', '):'Personne n\'a trouvé.'}${f.first?` · Le plus rapide : <b>${esc(f.first)}</b> (+1 bonus)`:''}</p></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.i+1>=f.n?'Voir la fin':'Manche suivante'}</button>`:''}`}}
- if(v.qb&&v.phase.startsWith('qb')){const f=v.qb;if(v.phase=='qbEnd')return fin('qb');const done=v.phase=='qbR';
-  body=`<p class="small">Question ${f.i+1} sur ${f.n}</p><div class="card"><span class="tag">${animeName(f.an)}</span>${pic(f.who,f.an,'lg')}<div class="big">${esc(f.who)}</div><p>Qui l'a battu ?</p></div>
-  <div class="opts two">${f.opts.map((o,i)=>`<button data-a="oA" data-x="ans" data-v="${i}" class="${done?(i==f.ans?'right':i==f.my?'wrong':'dim'):f.my==i?'right':''}" ${done||f.my!=null?'disabled':''}>${pic(o,f.an,'sm')}${esc(o)}</button>`).join('')}</div>`;
-  if(!done)body+=f.my==null?`<p class="small">Le plus rapide à répondre juste gagne 1 point bonus.</p>`:`<div class="panel"><p>Réponse envoyée. Réponses : ${f.count} / ${v.nOn}</p></div>${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
-  else{fx('qb'+f.i,f.my==f.ans?sfx.ok:sfx.bad);body+=`<div class="panel"><h2 class="${f.my==f.ans?'good':'bad'}">${f.my==null?'Pas de réponse':f.my==f.ans?'Bonne réponse':'Raté'}</h2><p>${f.all.length>1?'Vaincu par : <b>'+f.all.map(esc).join('</b> et <b>')+'</b>':'Vaincu par <b>'+esc(f.all[0])+'</b>'}. <span class="small">${esc(f.note)}</span></p><p class="small">${f.ok.length?'Juste : '+f.ok.map(esc).join(', '):'Personne n\'a trouvé.'}${f.first?` · Le plus rapide : <b>${esc(f.first)}</b> (+1 bonus)`:''}</p></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.i+1>=f.n?'Voir la fin':'Question suivante'}</button>`:''}`}}
+ if(v.qb&&v.phase.startsWith('qb')){const f=v.qb;if(v.phase=='qbEnd')return fin('qb',`Plus longue chaîne : ${f.best}.${f.alive.length==1?' Dernier survivant : '+esc(f.alive[0])+' (+2).':''}`);const done=v.phase=='qbR',spec=!f.inG;
+  body=`<p class="small">Question ${f.i+1} · encore en jeu : ${f.alive.map(esc).join(', ')}</p>${f.chain.length>1?`<p class="small">Chaîne : ${f.chain.map(esc).join(' → ')}</p>`:f.cut?`<p class="small">Fin de la chaîne, nouveau perso.</p>`:''}<div class="card"><span class="tag">${animeName(f.an)}</span>${pic(f.who,f.an,'lg')}<div class="big">${esc(f.who)}</div><p>Qui l'a battu ?</p></div>
+  <div class="opts two">${f.opts.map((o,i)=>`<button data-a="oA" data-x="ans" data-v="${i}" class="${done?(i==f.ans?'right':i==f.my?'wrong':'dim'):f.my==i?'right':''}" ${done||spec||f.my!=null?'disabled':''}>${pic(o,f.an,'sm')}${esc(o)}</button>`).join('')}</div>`;
+  if(!done)body+=spec?`<div class="panel"><p>Tu es éliminé, tu regardes la suite.</p></div>`:f.my==null?`<p class="small">Une erreur et tu es éliminé. La bonne réponse devient le perso suivant.</p>`:`<div class="panel"><p>Réponse envoyée. Réponses : ${f.count} / ${f.nA}</p></div>${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`;
+  else{fx('qb'+f.i,f.me=='ok'?sfx.ok:f.me=='out'?sfx.bad:()=>{});body+=`<div class="panel"><h2 class="${f.me=='ok'?'good':f.me=='out'?'bad':''}">${f.me=='ok'?'Bonne réponse : +1':f.me=='out'?'Éliminé':spec?'Résultat':f.saved?'Personne n\'a trouvé':'Raté'}</h2><p>${f.all.length>1?'Vaincu par : <b>'+f.all.map(esc).join('</b> et <b>')+'</b>':'Vaincu par <b>'+esc(f.all[0])+'</b>'}. <span class="small">${esc(f.note)}</span></p><p class="small">${f.lost.length?'Éliminé'+(f.lost.length>1?'s':'')+' : '+f.lost.map(esc).join(', '):f.saved?'Tout le monde s\'est trompé : personne n\'est éliminé.':'Personne n\'est éliminé.'}${f.first?` · Le plus rapide : <b>${esc(f.first)}</b> (+1 bonus)`:''}</p></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.alive.length<=1?'Voir la fin':'Perso suivant'}</button>`:''}`}}
  if(v.ap&&v.phase.startsWith('ap')){const f=v.ap;if(v.phase=='apEnd')return fin('ap');const done=v.phase=='apR';
   body=`<p class="small">Mot ${f.i+1} sur ${f.n}</p>${done?'':rTimerUI(v,6)}<div class="card"><span class="tag">${animeName(f.an)}</span><div class="big" style="margin-top:10px">${esc(f.w)}</div><p class="small" style="margin:8px 0 0">Arc, perso, pouvoir ou lieu ?</p></div>
   ${apBtns('oA" data-x="ans',done||f.my!=null,k=>done?(f.ok.includes(k)?'right':k==f.my?'wrong':'dim'):f.my==k?'right':'')}`;
   if(!done)body+=f.my!=null?`<p class="small">Réponses : ${f.count} / ${v.nOn}</p>`:`<p class="small">Le plus rapide à répondre juste gagne 1 point bonus.</p>`;
   else{fx('ap'+f.i,f.ok.includes(f.my)?sfx.ok:sfx.bad);body+=`<div class="panel"><h2 class="${f.ok.includes(f.my)?'good':'bad'}">${f.ok.map(k=>APK[k]).join(' ou ')}</h2><p class="small">${f.good.length?'Juste : '+f.good.map(esc).join(', '):'Personne n\'a trouvé.'}${f.first?` · Le plus rapide : <b>${esc(f.first)}</b> (+1)`:''}</p></div>`}}
- if(v.pa&&v.phase.startsWith('pa')){const f=v.pa;if(v.phase=='paEnd')return fin('pa');const done=v.phase=='paR',my=O.paPick=f.my||(O.paK==v.gn+':'+f.i?O.paPick||[]:[]);O.paK=v.gn+':'+f.i;
-  body=`<p class="small">Manche ${f.i+1} sur ${f.n}</p><div class="card"><span class="tag">${animeName(f.an)}</span><p style="margin-top:10px">Qui est apparu en premier dans le manga ?</p><p class="small" style="margin:0">Touche les persos du plus ancien au plus récent.</p></div>`;
-  if(!done){body+=f.my?`<div class="panel"><p>Ordre envoyé. Réponses : ${f.count} / ${v.nOn}</p></div>${paOrder({a:f.an},f.my,false)}${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`
-   :`<div class="opts three">${f.opts.map(n=>`<button data-a="paO" data-v="${esc(n)}" ${my.includes(n)?'disabled class="dim"':''}>${pic(n,f.an)}${esc(n)}</button>`).join('')}</div>${paOrder({a:f.an},my,false)}<div class="row" style="justify-content:center"><button class="ghost" data-a="paOU" ${my.length?'':'disabled'}>Annuler</button><button class="pri" data-a="paOS" ${my.length==3?'':'disabled'}>Valider</button></div>`}
-  else{const s=f.my?paScore({ord:f.ord},f.my):0;fx('pa'+f.i,s==3?celebrate:s?sfx.ok:sfx.bad);body+=paOrder({a:f.an,ord:f.ord},f.my||[],true)+`<div class="panel"><h2 class="${s==3?'good':s?'':'bad'}">${s==3?'Ordre parfait ! +3':s?`${s} bien placé${s>1?'s':''} : +${s}`:'Raté'}</h2><div class="score" style="margin-top:8px">${f.all.map(([n,k])=>`<div><span>${av(n)} ${esc(n)}${botTag(v,n)}</span><span>+${k}</span></div>`).join('')}</div></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.i+1>=f.n?'Voir la fin':'Manche suivante'}</button>`:''}`}}
+ if(v.pa&&v.phase.startsWith('pa')){const f=v.pa;if(v.phase=='paEnd')return fin('pa');const done=v.phase=='paR';O.paN=f.N;const my=O.paPick=f.my||(O.paK==v.gn+':'+f.i?O.paPick||[]:[]);O.paK=v.gn+':'+f.i;
+  body=`<p class="small">Manche ${f.i+1} sur ${f.n}</p><div class="card"><span class="tag">${animeName(f.an)}</span><p style="margin-top:10px">Qui est apparu en premier dans le manga ?</p><p class="small" style="margin:0">Range-les du plus ancien au plus récent.</p></div>`;
+  if(!done){body+=f.my?`<div class="panel"><p>Ordre envoyé. Réponses : ${f.count} / ${v.nOn}</p></div>${paOrder({a:f.an},f.my,false,f.N)}${H?`<button data-a="oA" data-x="reveal">Révéler sans attendre</button>`:''}`
+   :`<div class="opts three">${f.opts.map(n=>`<button data-a="paO" data-v="${esc(n)}" ${my.includes(n)?'disabled class="dim"':''}>${pic(n,f.an)}${esc(n)}</button>`).join('')}</div>${paOrder({a:f.an},my,false,f.N)}<div class="row" style="justify-content:center"><button class="ghost" data-a="paOU" ${my.length?'':'disabled'}>Annuler</button><button class="pri" data-a="paOS" ${my.length==f.N?'':'disabled'}>Valider</button></div>`}
+  else{const s=f.my?paScore({ord:f.ord},f.my):0;fx('pa'+f.i,s>f.N?celebrate:s?sfx.ok:sfx.bad);body+=paOrder({a:f.an,ord:f.ord},f.my||[],true)+`<div class="panel"><h2 class="${s>f.N?'good':s?'':'bad'}">${paMsg(s,f.N)}</h2><div class="score" style="margin-top:8px">${f.all.map(([n,k])=>`<div><span>${av(n)} ${esc(n)}${botTag(v,n)}</span><span>+${k}</span></div>`).join('')}</div></div>${H?`<button class="pri" data-a="oA" data-x="next">${f.i+1>=f.n?'Voir la fin':'Manche suivante'}</button>`:''}`}}
  if(v.fc&&v.phase.startsWith('fc')){const f=v.fc,head=`<div class="card"><span class="tag">${f.an?animeName(f.an):'Tous animés'}</span><h2 style="margin-top:8px">${esc(f.t)}</h2><p class="small">${f.said} / ${f.n} déjà dits</p></div>`;
   const log=`<div class="panel"><p class="lab" style="margin-top:0">Déjà dits</p><div class="roster">${f.log.map(([n,t,ok])=>`<span class="${ok?'good':'bad'}">${esc(n)} : ${esc(t)}</span>`).join('')||'<span class="small empty">Rien pour l\'instant</span>'}</div></div>`;
   if(v.phase=='fcR'){const win=f.alive.includes(me.name);if(win)onFeat(v,'fw','wins',f.an||null);fx('fcR'+f.tn,win?celebrate:sfx.end);return head+`<div class="card"><p>${f.alive.length==1?'Dernier survivant':'Liste complète ! Les survivants gagnent'}</p><div class="big">${f.alive.map(esc).join(', ')}</div><p class="small">${f.alive.length==1?'+2 points':'+1 point chacun'}</p></div><div class="panel"><h3>Ceux qu'on n'a pas dits</h3><div class="row" style="margin-top:8px">${f.miss.map(n=>`<span class="chip miss">${esc(n)}</span>`).join('')||'<span class="small">Aucun, bravo !</span>'}</div></div>${log}${H?`<button class="pri" data-a="oA" data-x="start">Nouveau thème</button>`:''}`}
@@ -4233,12 +4249,12 @@ function roomNx(v,H,me,fx){let body='';const endW=(k,g)=>{if((v.gw||[]).includes
    <div class="panel"><h3>Toutes les réponses</h3><div class="row" style="margin-top:8px">${c.list.map((n,i)=>`<span class="chip ${c.hit.includes(i)?'hit':'miss'}">${esc(n)}</span>`).join('')}</div></div>${H?`<button class="pri" data-a="oA" data-x="start">Nouvelle lettre</button>`:''}`}}
  return body}
 /* Première apparition en ligne : l'ordre se compose sur le téléphone, puis part d'un coup */
-Object.assign(NXA,{paO(d){const p=O.paPick||(O.paPick=[]);if(p.length<3&&!p.includes(d.v))p.push(d.v)},paOU(){(O.paPick||[]).pop()},paOS(){const p=O.paPick||[];if(p.length==3){oAct({a:'ord',v:p.join('|')})}}});
-const NX_LOBBY={ix:"Tout le monde vote en secret pour l'intrus. +1 si tu trouves, +1 pour le plus rapide.",qb:"Un perso s'affiche : choisis qui l'a battu parmi 4. +1 si c'est juste, +1 pour le plus rapide.",
+Object.assign(NXA,{paO(d){const p=O.paPick||(O.paPick=[]);if(p.length<(O.paN||3)&&!p.includes(d.v))p.push(d.v)},paOU(){(O.paPick||[]).pop()},paOS(){const p=O.paPick||[];if(p.length==(O.paN||3)){oAct({a:'ord',v:p.join('|')})}}});
+const NX_LOBBY={ix:"Tout le monde vote en secret pour l'intrus. +1 si tu trouves, +1 pour le plus rapide.",qb:"Un perso s'affiche : choisis qui l'a battu parmi 4. La bonne réponse devient le perso suivant. Une erreur et tu es éliminé, le dernier en jeu gagne 2 points.",
  ap:"Un mot toutes les 6 secondes : arc, perso, pouvoir ou lieu ? +1 si c'est juste, +1 pour le plus rapide.",pa:"Chacun classe 3 persos du plus ancien au plus récent. +1 par perso bien placé, +3 pour l'ordre parfait.",
  fc:"Chacun son tour donne un nom du thème. Un doublon ou la fin du chrono : éliminé. Le dernier survivant gagne +2.",lp:"Une lettre et un animé : tapez un max de persos en même temps. 1 point par nom, +2 pour le meilleur."};
 function lobbyNx(g,o,ch){let h='';
- if(g=='ix'||g=='qb')h=`<p class="lab">Nombre de manches</p>${ch('nq',[5,10])}`;
+ if(g=='ix')h=`<p class="lab">Nombre de manches</p>${ch('nq',[5,10])}`;
  if(g=='ix'||g=='pa')h+=`<p class="lab">Difficulté</p>${ch('d',['f','m','x'],x=>DL[x])}`;
  if(g=='ap')h=`<p class="lab">Nombre de mots</p>${ch('nq',[5,10],x=>x*2)}`;
  if(g=='pa')h+=`<p class="lab">Nombre de manches</p>${ch('nq',[5,10],x=>x==5?5:8)}`;
