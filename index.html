@@ -492,10 +492,14 @@ body.hasnav:not(.dk-off) .dk-fab{display:block}body.hasnav #app{padding-bottom:c
 .dk-tip{display:none;position:fixed;right:max(86px,calc(env(safe-area-inset-right,0px) + 86px));bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:21;min-height:0;max-width:210px;padding:9px 13px;border-radius:16px 16px 4px 16px;background:var(--ink);color:var(--dark);font-size:14px;line-height:1.3;text-align:left;border:0;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:dkPop .4s ease-out}
 body.hasnav:not(.dk-off) .dk-tip{display:block}@keyframes dkPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
 #doki{width:min(480px,calc(100vw - 16px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;padding:0;border:1px solid var(--line2);border-radius:22px;background:#0f1638;color:var(--ink);overflow:hidden;overscroll-behavior:contain}
-@media(max-width:600px){#doki{width:100vw;height:100dvh;max-height:100dvh;margin:0;inset:0 auto auto 0;border:0;border-radius:0}}
+@media(max-width:600px){#doki{position:fixed;width:100vw;height:100dvh;max-height:none;margin:0;inset:0 auto auto 0;border:0;border-radius:0;transition:none}dialog#doki::backdrop{background:#0f1638;backdrop-filter:none}}
+/* Discussion ouverte : l'accueil derrière est figé (iPhone compris) */
+html.dk-lock,html.dk-lock body{overflow:hidden;overscroll-behavior:none}body.dk-lock{position:fixed;left:0;right:0;width:100%}
+#doki .dk-head,#doki .dk-form,#doki .dk-sug{touch-action:none}#doki .dk-sug{touch-action:pan-x}
 #doki[open]{display:flex;flex-direction:column}#doki::backdrop{background:rgba(6,9,28,.6);backdrop-filter:blur(3px)}
 .dk-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 6px;background:var(--s1);border-bottom:1px solid var(--line)}
-.dk-back{min-height:44px;width:40px;padding:0;border:0;background:none;color:var(--ink)}.dk-back svg{width:26px;height:26px}
+.dk-back{display:flex;align-items:center;gap:0;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:var(--ink);font-weight:600;font-size:16px}.dk-back svg{width:26px;height:26px}
+.dk-confirm{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--s2);border-bottom:1px solid var(--line);font-size:15px}.dk-confirm[hidden]{display:none}.dk-confirm span{flex:1}.dk-confirm button{min-height:38px;padding:6px 14px;font-size:15px}.dk-del{background:#ff3b4a;border:0;color:#fff}
 .dk-head h2{font-size:19px;font-family:"DM Sans",system-ui,sans-serif;font-weight:700}.dk-head p{margin:0;font-size:12.5px;color:#4ade80}.dk-head>div{flex:1}
 .dk-clear{min-height:36px;padding:4px 10px;font-size:13px;border:0;background:none;color:var(--muted)}
 .dk-av{width:42px;height:42px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a2340,#1d2257);border:2px solid #ff3b4a;padding:1px}.dk-av .dk-svg{width:100%;height:100%}
@@ -4858,7 +4862,7 @@ const DK_WORLD=dkN("meteo temps qu il fait politique president ministre election
 const dkIsWorld=q=>{const w=' '+dkN(q)+' ';return DK_WORLD.some(x=>x.length>2&&w.includes(' '+x+' '))};
 /* ---------- La discussion, façon appli de messages ---------- */
 const DK={log:store.get('dokiChat',[]),busy:false,q:[]};
-const dkSave=()=>store.set('dokiChat',DK.log.slice(-60));
+const dkSave=()=>store.set('dokiChat',DK.log.slice(-800));
 const dkSplit=h=>(String(h).match(/<(p|ol)\b[\s\S]*?<\/\1>/g)||[h]).reduce((a,x)=>{if(x.startsWith('<ol')&&a.length)a[a.length-1]+=x;else a.push(x);return a},[]);
 /* Réponse : liste de bulles [{h,go}] */
 function dkReply(q){const n=' '+dkN(q)+' ',w=dkT(q),sc=dkKB().map(e=>[dkScore(e,n,w),e]).sort((a,b)=>b[0]-a[0]),[s1,e]=sc[0]||[0,null],p=dkPerso(q),an=dkAnime(q),B=[],quip=x=>RM||Math.random()<x;
@@ -4872,7 +4876,7 @@ const dkHour=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2
 function dkBubble(m,i){const prev=DK.log[i-1],first=!prev||prev.who!=m.who||m.t-prev.t>300000;
  return `${!prev||m.t-prev.t>1800000?`<p class="dk-time">${dkHour(m.t)}</p>`:''}<div class="dk-m ${m.who}${first?' first':''}">${m.who=='bot'&&first?`<span class="dk-name">DOKI</span>`:m.who=='me'&&first?`<span class="dk-name">MOI</span>`:''}<div class="dk-b">${m.h}${m.go?`<button class="ink dk-go" data-dk="go" data-i="${i}">${esc(m.go[2])}</button>`:''}</div></div>`}
 const dkSugs=()=>`<div class="dk-sug" id="dkSug">${shuffle(DK_SUG).slice(0,4).map(s=>`<button class="chip" data-dk="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
-function dkBuild(){const d=$('#doki');d.innerHTML=`<div class="dk-head"><button class="dk-back" data-dk="close" aria-label="Fermer la discussion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dk-av">${DK_SVG()}</span><div><h2 id="dkT">Doki</h2><p id="dkSt">en ligne</p></div><button class="dk-clear" data-dk="clear" aria-label="Effacer la discussion">Effacer</button></div>
+function dkBuild(){const d=$('#doki');d.innerHTML=`<div class="dk-head"><button class="dk-back" data-dk="close" aria-label="Fermer la discussion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Retour</span></button><span class="dk-av">${DK_SVG()}</span><div><h2 id="dkT">Doki</h2><p id="dkSt">en ligne</p></div><button class="dk-clear" data-dk="ask-clear" aria-label="Effacer la discussion">Effacer</button></div><div class="dk-confirm" id="dkConf" hidden><span>Tout effacer ?</span><button class="ghost" data-dk="no-clear">Garder</button><button class="dk-del" data-dk="clear">Effacer</button></div>
 <div class="dk-log" id="dkLog" role="log" aria-live="polite">${DK.log.map(dkBubble).join('')}</div>${DK.log.filter(m=>m.who=='me').length<2?dkSugs():''}
 <form class="dk-form" id="dkForm"><label class="sr" for="dkIn">Message pour Doki</label><input id="dkIn" maxlength="300" placeholder="Envoyer un message à Doki" autocomplete="off" autocorrect="on" enterkeyhint="send"><button class="dk-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5Z" fill="currentColor"/></svg></button></form>`;dkDown()}
 const dkDown=()=>{const l=$('#dkLog');if(l)l.scrollTop=l.scrollHeight};
@@ -4880,8 +4884,12 @@ function dkPush(m){DK.log.push(m);dkSave();const l=$('#dkLog');if(!l)return;$('#
 function dkTyping(on){const st=$('#dkSt');if(st)st.textContent=on?'écrit…':'en ligne';$('#dkType')?.remove();if(on){$('#dkLog')?.insertAdjacentHTML('beforeend','<div class="dk-m bot" id="dkType"><div class="dk-b dk-dots" aria-label="Doki écrit"><i></i><i></i><i></i></div></div>');dkDown()}}
 const dkWait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
 function dkOpen(){const d=$('#doki');if(dkOff())return;if(!DK.log.length){DK.log.push({who:'bot',t:Date.now(),h:`<p>Hé hé… Un nouveau. Moi c'est <b>Doki</b>, le dokkaebi qui vit dans ce téléphone.</p>`},{who:'bot',t:Date.now(),h:`<p>Demande-moi n'importe quoi sur les jeux, les badges, un perso ou un animé. Je sais tout. Enfin, tout ce qui compte.</p>`})}
- store.set('dokiSeen',1);document.querySelector('.dk-tip')?.remove();dkBuild();dkFit();if(!d.open)d.showModal?d.showModal():d.setAttribute('open','');dkDown()}
-function dkClose(){const d=$('#doki');if(d.open)d.close?d.close():d.removeAttribute('open')}
+ store.set('dokiSeen',1);document.querySelector('.dk-tip')?.remove();dkLock();dkBuild();dkFit();if(!d.open)d.showModal?d.showModal():d.setAttribute('open','');dkDown()}
+function dkClose(){const d=$('#doki');if(d.open)d.close?d.close():d.removeAttribute('open');dkUnlock()}
+/* Fige la page derrière la discussion, et la remet exactement où elle était en sortant */
+let dkY=null;
+function dkLock(){if(dkY!==null)return;dkY=window.scrollY;document.documentElement.classList.add('dk-lock');document.body.classList.add('dk-lock');document.body.style.top=-dkY+'px'}
+function dkUnlock(){if(dkY===null)return;const y=dkY;dkY=null;document.documentElement.classList.remove('dk-lock');document.body.classList.remove('dk-lock');document.body.style.top='';window.scrollTo(0,y);const d=$('#doki');if(d){d.style.height='';d.style.top=''}}
 /* Réponse de Claude via le petit serveur (si DOKI_IA est rempli) */
 const dkTxt=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<button[^>]*>.*?<\/button>/g,'').replace(/<\/(p|li)>|<br>/g,' ');return d.textContent.replace(/\s+/g,' ').trim()};
 async function dkAI(q,ctx){const hist=DK.log.slice(-9,-1).map(m=>({role:m.who=='bot'?'assistant':'user',content:dkTxt(m.h).slice(0,600)}));
@@ -4899,13 +4907,16 @@ async function dkAsk(q){q=String(q||'').trim().slice(0,300);if(!q)return;$('#dkS
 const dkOff=()=>{try{return S.screen=='dailyView'||inGame()||!!(T&&!T.done)}catch(e){return false}};
 function dkGuard(){const off=dkOff();document.body.classList.toggle('dk-off',off);if(off){dkClose();document.querySelector('.dk-tip')?.remove()}}
 /* iPhone : la fenêtre suit la hauteur visible quand le clavier s'ouvre */
-function dkFit(){const d=$('#doki'),v=window.visualViewport;if(!d||!v||innerWidth>600){if(d)d.style.height='';return}d.style.height=v.height+'px';d.style.top=v.offsetTop+'px';dkDown()}
+function dkFit(){const d=$('#doki'),v=window.visualViewport;if(!d||!d.open||!v||innerWidth>600){if(d){d.style.height='';d.style.top=''}return}d.style.height=Math.round(v.height)+'px';d.style.top=Math.round(v.offsetTop)+'px';dkDown()}
+const dkFitSoon=()=>{dkFit();[60,180,350,600].forEach(t=>setTimeout(dkFit,t))};
 (function dkInit(){const d=document.createElement('dialog');d.id='doki';d.setAttribute('aria-labelledby','dkT');document.body.appendChild(d);
  const b=document.createElement('button');b.className='dk-fab';b.setAttribute('aria-label','Parler à Doki, la mascotte');b.innerHTML=DK_SVG();b.addEventListener('click',dkOpen);document.body.appendChild(b);
  if(!store.get('dokiSeen',0)){const t=document.createElement('button');t.className='dk-tip';t.innerHTML='Psst… Une question ? Demande à Doki !';t.addEventListener('click',dkOpen);document.body.appendChild(t);setTimeout(()=>t.remove(),12000)}
  window.visualViewport?.addEventListener('resize',()=>{if(d.open)dkFit()});window.visualViewport?.addEventListener('scroll',()=>{if(d.open)dkFit()});
+ d.addEventListener('close',dkUnlock);d.addEventListener('focusin',e=>{if(e.target.id=='dkIn')dkFitSoon()});d.addEventListener('focusout',e=>{if(e.target.id=='dkIn')dkFitSoon()});
+ window.addEventListener('scroll',()=>{if(dkY!==null&&window.scrollY&&innerWidth<=600)window.scrollTo(0,0)},{passive:true});
  d.addEventListener('click',e=>{if(e.target===d){dkClose();return}const x=e.target.closest('[data-dk]');if(!x)return;e.preventDefault();e.stopPropagation();const k=x.dataset.dk;
-  if(k=='close')dkClose();else if(k=='ask')dkAsk(x.dataset.q);else if(k=='clear'){if(DK.busy)return;DK.log=[];dkSave();dkOpen()}
+  if(k=='close')dkClose();else if(k=='ask')dkAsk(x.dataset.q);else if(k=='ask-clear'){const c=$('#dkConf');if(c)c.hidden=!c.hidden}else if(k=='no-clear'){const c=$('#dkConf');if(c)c.hidden=true}else if(k=='clear'){if(DK.busy)return;DK.log=[];dkSave();dkOpen()}
   else if(k=='go'){const m=DK.log[+x.dataset.i],g=m&&m.go;if(!g||!A[g[0]])return;dkClose();closeSheet();if(A[g[0]](g[1])!=='nodraw')draw()}});
  d.addEventListener('submit',e=>{e.preventDefault();const i=$('#dkIn');const q=i.value;i.value='';i.focus({preventScroll:true});dkAsk(q)})})();
 
