@@ -73,6 +73,8 @@ const VS=[
 ['opm','Saitama','Garou','Saitama > Garou'],
 ['opm','Tatsumaki','Bang,Atomic Samurai,Metal Bat,Child Emperor,Zombieman','Tatsumaki > 5 classe S (discutable)'],
 ['ft','Acnologia','Erza,Grey,Luxus,Gajil,Mirajane','Acnologia > Fairy Tail'],
+['ft','Natsu,Gajil,Wendy,Sting,Rogue','Acnologia','5 chasseurs de dragons réunis battent Acnologia'],
+['ft','Acnologia','Natsu,Gajil,Luxus','Acnologia > 3 chasseurs seulement'],
 ['ft','Natsu','Mavis','Natsu (END, 100 Years Quest) > Mavis'],
 ['ft','Natsu','Larcade','Natsu > Larcade'],
 ['ft','Zeleph','Natsu','Zeleph > Natsu'],
