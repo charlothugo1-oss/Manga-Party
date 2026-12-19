@@ -292,6 +292,10 @@ html.rm *{transition:none!important;animation:none!important}
 .fxring{position:fixed;left:50%;top:44%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:5px solid var(--fc);box-shadow:0 0 18px var(--fc),inset 0 0 12px var(--fc);pointer-events:none;z-index:94;animation:fxRingBig .8s cubic-bezier(.1,.7,.3,1) both}
 @keyframes fxRingBig{from{transform:scale(.2);opacity:1}to{transform:scale(9);opacity:0;border-width:1px}}
 .fxbolt .fl.tint{background:var(--fc)}
+.fxbolt.p3 .bo.g{stroke-width:22;opacity:.6}.fxbolt.p3 .bo.w{stroke-width:5}
+#app.fxquake{animation:fxQuake .7s cubic-bezier(.36,.07,.19,.97) both}#app.fxquake4{animation:fxQuake4 .75s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes fxQuake{0%,100%{transform:none}8%{transform:translate(-9px,5px) rotate(-.8deg)}16%{transform:translate(10px,-6px) rotate(.8deg)}26%{transform:translate(-11px,-3px) rotate(-.6deg)}36%{transform:translate(9px,6px) rotate(.6deg)}48%{transform:translate(-7px,-4px)}60%{transform:translate(5px,3px)}74%{transform:translate(-3px,-2px)}88%{transform:translate(2px,1px)}}
+@keyframes fxQuake4{0%,100%{transform:none}6%{transform:translate(-14px,8px) rotate(-1.4deg) scale(1.02)}14%{transform:translate(15px,-9px) rotate(1.4deg)}22%{transform:translate(-16px,-5px) rotate(-1deg) scale(1.03)}32%{transform:translate(13px,9px) rotate(1deg)}44%{transform:translate(-10px,-6px) rotate(-.6deg)}56%{transform:translate(8px,5px)}70%{transform:translate(-5px,-3px)}85%{transform:translate(3px,2px)}}
 @media(prefers-reduced-motion:reduce){.fxtap,.fxxp,.fxbolt,.fxw,.fxring{display:none}}
 html.rm .fxtap,html.rm .fxxp,html.rm .fxbolt,html.rm .fxw,html.rm .fxring{display:none}
 form.row input{flex:1;width:auto}
@@ -2366,6 +2370,7 @@ function fxTap(x,y,col,big){if(RM)return;const d=document.createElement('div');d
  const n=big?10:7,o=Math.random()*60;let h='<b></b>';for(let i=0;i<n;i++)h+=`<i style="--r:${(o+i*360/n+(Math.random()-.5)*18).toFixed(0)}deg;--l:${14+Math.random()*16|0}px;animation-delay:${(Math.random()*.04).toFixed(2)}s"></i>`;
  d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),520)}
 function fxXp(n,x,y){if(RM||!n)return;const d=document.createElement('div');d.className='fxxp';d.textContent='+'+n+' XP';d.style.left=Math.max(50,Math.min(innerWidth-50,x??FX.x))+'px';d.style.top=(y??FX.y)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
+const fxQuake=pw=>{if(RM)return;const a=$('#app');if(!a)return;a.classList.remove('fxquake','fxquake4');void a.offsetWidth;const k=pw>=4?'fxquake4':'fxquake';a.classList.add(k);buzz([80,40,120]);clearTimeout(FX.qt);FX.qt=setTimeout(()=>a.classList.remove('fxquake','fxquake4'),760)};
 const fxShake=()=>{if(RM)return;const a=$('#app main')||$('#app');if(!a)return;a.classList.remove('fxshake');void a.offsetWidth;a.classList.add('fxshake');setTimeout(()=>a.classList.remove('fxshake'),420)};
 /* Un éclair en zigzag, du haut de l'écran jusqu'à (tx,ty), en coordonnées 0-100 */
 /* Effets variés : chaque récompense tire au hasard un style d'éclairs, une couleur et des particules, jamais deux fois de suite les mêmes */
@@ -2405,17 +2410,19 @@ function fxZap(){tone(1400,.06,'sawtooth',.07);tone(700,.1,'sawtooth',.08,.05);t
 /* opts : {ic, t (petit titre), n (grand nom), s (sous-titre), cls ('', 'lv' ou 'hd'), col} ; sans n : seulement les éclairs */
 function fxBolt(o){if(RM)return;FX.q.push(o||{});if(!FX.busy)fxNext()}
 function fxNext(){const o=FX.q.shift();if(!o){FX.busy=0;return}FX.busy=1;
- const big=!!(o.n||o.w),pw=o.pow||(big?2:1),pk=fxPick(Object.keys(FX_PAL),'pal'),pal=FX_PAL[pk],st=big?fxPick(FX_BS,'st'):rnd(['pluie','cotes','orage']);
+ const big=!!(o.n||o.w),pw=o.pow||(big?2:1),pk=pw>=3&&big?fxPick(['or','bleu'],'pal'):fxPick(Object.keys(FX_PAL),'pal'),pal=FX_PAL[pk],st=big?fxPick(FX_BS,'st'):rnd(['pluie','cotes','orage']);
  const col=pal?pal[0]:'#fff',cols=pal?[...pal,'#ffffff',pal[0]]:FX_ARC;
- const d=document.createElement('div');d.className='fxbolt';d.setAttribute('aria-hidden','true');d.style.setProperty('--fc',col);
+ const d=document.createElement('div');d.className='fxbolt'+(big&&pw>=3?' p3':'');d.setAttribute('aria-hidden','true');d.style.setProperty('--fc',col);
  const nb=big?Math.min(14,(st=='eclat'?6:st=='orage'?4:2)+pw*(st=='eclat'?2:1)):2+(Math.random()*2|0);let b='';
  fxBolts(st,nb).forEach((p,i)=>{const dl=(st=='orage'?i*.13+Math.random()*.1:st=='eclat'?Math.random()*.08:i*.1).toFixed(2),sc=pal?'':` stroke:${FX_ARC[i%FX_ARC.length]};`;
   b+=`<path class="bo g" pathLength="1" d="${p}" style="${sc}animation-delay:${dl}s,${dl}s"/><path class="bo w" pathLength="1" d="${p}" style="animation-delay:${dl}s,${dl}s"/>`});
+ if(big&&pw>=3){const w2=pw>=4?['#ffd23f','#7fb2ff']:[col];fxBolts(rnd(['pluie','eclat','orage','coins'].filter(x=>x!=st)),pw>=4?8:5).forEach((p,i)=>{const dl=(.55+i*.06).toFixed(2),c2=w2[i%w2.length];
+  b+=`<path class="bo g" pathLength="1" d="${p}" style="stroke:${c2};animation-delay:${dl}s,${dl}s"/><path class="bo w" pathLength="1" d="${p}" style="animation-delay:${dl}s,${dl}s"/>`})}
  let sl='';if(big){const n=30+(Math.random()*20|0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,w=.012+((i*37)%5)*.006;sl+=`M50 45L${(50+90*Math.cos(a-w)).toFixed(1)} ${(45+90*Math.sin(a-w)).toFixed(1)}L${(50+90*Math.cos(a+w)).toFixed(1)} ${(45+90*Math.sin(a+w)).toFixed(1)}z`}}
  d.innerHTML=`<div class="fl${Math.random()<.4?' tint':''}"></div>${big?'<div class="fl c2"></div>':''}<svg viewBox="0 0 100 100" preserveAspectRatio="none">${sl?`<path class="sl" fill="rgba(255,255,255,.22)" d="${sl}"/>`:''}${b}</svg>`+
   (o.w?`<div class="fxwin p${pw}"><b>${esc(o.w)}</b>${o.s?`<em>${esc(o.s)}</em>`:''}${pw>=3?'<i>'+'★'.repeat(pw)+'</i>':''}</div>`:'')+
   (o.n?`<div class="fxcard ${o.cls||''}"><div><span class="fxic">${o.art||o.ic||'★'}</span><small>${esc(o.t||'')}</small><b>${esc(o.n)}</b>${o.s?`<em>${esc(o.s)}</em>`:''}</div></div>`:'');
- document.body.appendChild(d);fxZap();fxShake();if(pw>=3)setTimeout(fxShake,480);
+ document.body.appendChild(d);fxZap();if(big&&pw>=3){fxQuake(pw);setTimeout(()=>{fxZap();fxQuake(pw)},550);if(pw>=4)setTimeout(()=>fxQuake(3),1100)}else fxShake();
  if(big)setTimeout(()=>{if(o.n)sfx.win();fxTap(innerWidth/2,innerHeight*.44,'#fff',1);
   if(pw>=3){fxTap(innerWidth*.22,innerHeight*.3,cols[0],1);fxTap(innerWidth*.78,innerHeight*.56,cols[1],1)}
   if(Math.random()<.5||pw>=3)fxRings(col,pw>=4?3:pw>=3?2:1);
