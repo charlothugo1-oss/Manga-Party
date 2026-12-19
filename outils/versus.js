@@ -69,6 +69,8 @@ const VS=[
 ['mha','All Might','Stain,Toga,Twice,Kurogiri,Muscular','All Might > vilains moyens'],
 ['mha','Deku','Bakugo,Todoroki','Deku final > Bakugo+Todoroki'],
 ['hxh','Meruem','Shaiapouf,Youpi,Neferpitou','Roi > gardes'],
+['hxh','Maha Zoldyck','Zeno','Maha > Zeno'],
+['hxh','Netero','Maha Zoldyck','Netero a défié Maha et survécu'],
 ['bl','Aizen','Byakuya,Toshiro,Soi Fon,Komamura,Shinji','Aizen > 5 capitaines'],
 ['bl','Yhwach','Aizen','Yhwach > Aizen'],
 ['bl','Ichigo','Aizen','Ichigo a vaincu Aizen'],
