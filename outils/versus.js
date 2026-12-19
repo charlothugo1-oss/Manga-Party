@@ -72,6 +72,7 @@ const VS=[
 ['hxh','Maha Zoldyck','Zeno','Maha > Zeno'],
 ['hxh','Cheadle','Knuckle','Présidente de l\'Association > Knuckle'],
 ['hxh','Chrollo','Hisoka','Chrollo a battu Hisoka'],
+['hxh','Razor','Gon','Razor > Gon (dodgeball)'],
 ['hxh','Chrollo','Zeno','Chrollo > Zeno'],
 ['hxh','Chrollo','Silva','Chrollo > Silva'],
 ['hxh','Netero','Maha Zoldyck','Netero a défié Maha et survécu'],
