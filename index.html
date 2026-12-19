@@ -2119,9 +2119,12 @@ function featGame(game,winner){const g=S.g||{},W=profsIn(String(winner||'').spli
    if(g.score>=8){const w=f.tk=f.tk||{};w[g.k]=(w[g.k]|0)+1;ftV(f,'tk',g.k)}
    if(hard&&g.score>=9){t.s++;t.b=Math.max(t.b,t.s)}else t.s=0;if(hard&&g.score>=10){f.perf=f.perf||{};f.perf[g.k]=(f.perf[g.k]|0)+1;ftV(f,'perf',g.k)}}}}
 function profNew(n){const st=AV_START;return {id:'p'+Date.now().toString(36)+(strHash(n)%1000),pseudo:String(n).slice(0,16),avatarId:st[strHash(n)%st.length],unlocked:st.slice(),prog:{},feats:{},day:{date:'',g:{}}}}
+/* Passage aux compteurs par niveau (rangs S et A) : on garde ce qui était déjà gagné */
+function ftSeed(f){if(f.tv)return f;const cp=o=>JSON.parse(JSON.stringify(o||{}));const A=f.A||{},E=f.E||{},Z={};for(const k in A)Z[k]=cp(MULTI_K.includes(k)&&E[k]?E[k]:A[k]);
+ f.Z=Z;f.X=cp(A);const V={};for(const k of ['perf','tw','tk','games'])V[k]=cp(f[k]);f.ZV=V;f.XV=cp(V);const G={};GLOBAL_K.forEach(k=>{if(f[k])G[k]=f[k]|0});f.ZG=G;f.XG=cp(G);f.tv=1;return f}
 function profs(){if(PROFS)return PROFS;let P=store.get('profiles_v1',null);if(!P||!Array.isArray(P.list))P={list:[]};
  const mv={na_kawaki:'bo_kawaki',na_boruto:'bo_boruto',na_momoshiki:'bo_momoshiki'},M=id=>mv[id]||id;/* têtes de Boruto passées dans l'animé Boruto */
- const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[M(p.avatarId||p.avatar)]?M(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:[...new Set((p.unlocked||[]).map(M))].filter(id=>AVI[id]),prog:p.prog||{},feats:p.feats||{},day:p.day||{date:'',g:{}}});
+ const norm=p=>({id:p.id||profNew(p.pseudo).id,pseudo:String(p.pseudo).slice(0,16),avatarId:AVI[M(p.avatarId||p.avatar)]?M(p.avatarId||p.avatar):profNew(p.pseudo).avatarId,unlocked:[...new Set((p.unlocked||[]).map(M))].filter(id=>AVI[id]),prog:p.prog||{},progX:p.progX||Object.assign({},p.prog||{}),dayX:p.dayX,feats:ftSeed(p.feats||{}),day:p.day||{date:'',g:{}}});
  P.list=P.list.filter(p=>p&&p.pseudo).map(norm);P.saved=(P.saved||[]).filter(p=>p&&p.pseudo).map(norm);
  /* Migration : l'ancienne progression commune (un seul compteur pour le téléphone) est recopiée dans chaque profil existant */
  if(!P.v2){const prog=store.get('anime_progress_v1',{}),f=store.get('feats_v1',{}),sp=store.get('solo',{}),ds=store.get('dstreak',{});
