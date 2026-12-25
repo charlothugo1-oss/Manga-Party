@@ -26,6 +26,15 @@ Quand tu ajoutes ou touches un perso, passe cette liste et complète chaque tabl
 
 Garde exactement le même nom de perso dans toutes les tables (sinon l'image et les correspondances ne marchent pas).
 
+## Langues (français, anglais, espagnol)
+
+L'appli est écrite en français et traduite à l'affichage par `i18n.js` avec `lang/en.json` et `lang/es.json` (texte français → traduction). Choix dans Réglages > Langue, langue du téléphone par défaut.
+
+- **Tout nouveau texte d'interface** (bouton, règle, badge, message…) doit être ajouté en anglais et en espagnol dans `lang/en.json` et `lang/es.json`. Lancer `node outils/i18n.js` (après `npm i --no-save acorn acorn-walk` dans `outils/`) : il liste les textes manquants.
+- Un texte avec des valeurs `${…}` s'écrit avec `{0}`, `{1}`… ; pluriel : `{0:player|players}`.
+- Doki : ses phrases du quotidien sont dans `DOKI_TXT.fr`, `.en` et `.es` (mots déclencheurs compris).
+- Les questions des jeux (VF, QSJ, QD, catégories, etc.) restent en français pour l'instant.
+
 ## Habitudes du projet
 
 - Récupérer `main` avant de commencer : plusieurs fils modifient `index.html` en même temps.
