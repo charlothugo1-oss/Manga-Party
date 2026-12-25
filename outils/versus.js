@@ -56,6 +56,8 @@ const VS=[
 ['na','Kaguya','Naruto,Kurama','Kaguya > Naruto + Kurama'],
 ['na','Kaguya','Hagoromo','Kaguya > Hagoromo seul'],
 ['na','Madara,Jûbi','Hashirama,Tobirama','Madara jinchûriki > les frères Senju'],
+['na','Kaguya','Madara,Jûbi','Kaguya > Madara jinchûriki du Jûbi'],
+['na','Obito,Jûbi','Minato,Kakashi','Obito jinchûriki > Minato + Kakashi'],
 ['na','Pain','Kakashi,Choji,Shizune,Kurenai,Ino','Pain rase Konoha'],
 ['db','Beerus','Goku','Beerus > Goku'],
 ['db','Whis','Beerus','Ange > Dieu de la destruction'],
