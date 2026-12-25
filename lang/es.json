@@ -1879,5 +1879,10 @@
 "— obtenue :": "— conseguida:",
 "✗ « {0} » n'est pas dans la liste.": "✗ «{0}» no está en la lista.",
 "🎲 hasard": "🎲 al azar",
-"🔥 Série de": "🔥 Racha de"
+"🔥 Série de": "🔥 Racha de",
+"Bienvenue !": "¡Te damos la bienvenida!",
+"Comment tu t'appelles ? Ton pseudo sert pour les tours, les scores et ta progression.": "¿Cómo te llamas? Tu apodo sirve para los turnos, los puntos y tu progreso.",
+"Ton pseudo ou ton prénom": "Tu apodo o tu nombre",
+"Ton pseudo": "Tu apodo",
+"Tu pourras le changer et ajouter tes amis dans « Profils ».": "Podrás cambiarlo y añadir a tus amigos en «Perfiles»."
 }

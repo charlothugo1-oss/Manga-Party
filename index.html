@@ -2104,7 +2104,17 @@ function dealPair(d){let c,a,b,id;for(let i=0;i<15;i++){c=impPick(d);[a,b]=shuff
 
 /* ---------- État ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}if(k=='profiles_v1')try{cloudSoon()}catch(e){}}};
-const S={screen:'home',players:store.get('players',['Hugo','Joueur 2','Joueur 3']),animes:store.get('animes2',Object.keys(ANIME)),scores:{},g:{}};
+const S={screen:'home',players:store.get('players',null),animes:store.get('animes2',Object.keys(ANIME)),scores:{},g:{}};
+/* Premier lancement : le 1er joueur s'appelle « Joueur 1 » jusqu'à ce que le téléphone ait donné son pseudo (ASK, voir nameSheet).
+   Téléphone déjà utilisé : on garde ses joueurs. Si seule la liste par défaut est là (l'ancienne commençait par « Hugo »), sans progression ni compte, on demande aussi. */
+const PDEF=['Joueur 1','Joueur 2','Joueur 3'];
+let ASK=false;
+{const L=((store.get('profiles_v1',null)||{}).list||[]).filter(p=>p&&p.pseudo),any=(o,k)=>k!='tv'&&(typeof o=='number'?o>0:!!o&&typeof o=='object'&&Object.entries(o).some(([q,v])=>any(v,q)));
+ if(!Array.isArray(S.players))S.players=L.length?L.map(p=>String(p.pseudo)):PDEF.slice();
+ const def=S.players.length==3&&['Hugo',PDEF[0]].includes(S.players[0])&&S.players[1]==PDEF[1]&&S.players[2]==PDEF[2];
+ const used=L.some(p=>any(p.prog)||any(p.feats))||Object.keys(store.get('acct',{})).length||Object.keys(store.get('stats',{})).length;
+ ASK=def&&!used&&!store.get('named',false);
+ if(ASK&&S.players[0]!=PDEF[0]){const P=store.get('profiles_v1',null),p=P&&(P.list||[]).find(x=>x&&x.pseudo==S.players[0]);if(p){p.pseudo=PDEF[0];store.set('profiles_v1',P)}S.players[0]=PDEF[0];store.set('players',S.players)}}
 let tick=null,actx=null;
 /* ---------- Profils joueurs : pseudo + tête de perso déblocable ----------
    mp_profiles_v1 : {active:id du joueur du solo, v2, list:[{id,pseudo,avatarId,unlocked,prog:{op:0-100,...},
@@ -2547,10 +2557,20 @@ const howTo=k=>{const g=ghInfo(k);if(!g)return PLAYED[k]?`<details class="panel 
 const who=(min=1)=>{const P=S.players,ok=P.length>=min;return `<div class="panel who">${P.length?`<div class="avs" aria-hidden="true">${P.slice(0,8).map(av).join('')}</div>`:''}<p><b>${P.length} joueur${P.length>1?'s':''}</b>${ok?'':`<br><span class="bad small">Il en faut au moins ${min}.</span>`}</p><button class="${ok?'ghost':'pri'}" data-a="pEdit">${ok?'Modifier':'Ajouter'}</button></div>`};
 let sheetFn=null;
 function openSheet(fn){const d=$('#sheet');sheetFn=fn;d.innerHTML=fn();if(!d.open){d.showModal?d.showModal():d.setAttribute('open','')}}
-function closeSheet(){const d=$('#sheet');sheetFn=null;if(d.open){d.close?d.close():d.removeAttribute('open')}}
+function closeSheet(){if(ASK)return;const d=$('#sheet');sheetFn=null;if(d.open){d.close?d.close():d.removeAttribute('open')}}
 const playersSheet=()=>`<h2 id="sheetT">Qui joue ?</h2><p class="small" style="margin:0">Les joueurs servent pour les tours et les scores.</p><ul class="players">${S.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button class="x" data-a="delP" data-i="${i}" aria-label="Retirer ${esc(p)}">✕</button></li>`).join('')}</ul>
 <form id="addP" class="row" style="flex-wrap:nowrap;margin-top:0"><label class="sr" for="pname">Nom du joueur</label><input id="pname" maxlength="20" placeholder="Ajouter un joueur" autocomplete="off" enterkeyhint="done"><button class="ink" style="flex:none">Ajouter</button></form>
 <div class="row"><button class="pri" data-a="sheetX">C'est bon</button></div>`;
+/* Premier lancement : demande le pseudo du joueur. La feuille reste ouverte tant qu'il n'a pas répondu (ou qu'il ne s'est pas connecté à son compte) */
+const nameSheet=()=>`<h2 id="sheetT">Bienvenue !</h2><p style="margin:0 0 12px">Comment tu t'appelles ? Ton pseudo sert pour les tours, les scores et ta progression.</p>
+<form id="nameF"><label class="lab" for="nmIn">Ton pseudo ou ton prénom</label><input id="nmIn" maxlength="16" style="width:100%;margin-top:4px" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="done">
+<p class="small bad" role="status" style="margin:6px 0 0">${S.nmMsg?esc(S.nmMsg):''}</p><div class="row"><button class="pri">C'est parti</button></div></form>
+${CLOUD_ON?`<button class="ghost" data-a="acctIn" style="width:100%;margin-top:10px">J'ai un compte : me connecter</button>`:''}
+<p class="small" style="margin-bottom:0">Tu pourras le changer et ajouter tes amis dans « Profils ».</p>`;
+function nameOk(v){v=String(v||'').trim().slice(0,16).trim();S.nmMsg=!v?'Choisis un pseudo.':S.players.slice(1).includes(v)?'Ce pseudo est déjà pris.':'';
+ if(S.nmMsg){sfx.bad();openSheet(nameSheet);$('#nmIn')?.focus();return}
+ const p=profOf(S.players[0]);renamePlayer(S.players[0],v);if(p)p.avatarId=profNew(v).avatarId;if(!store.get('bname','')){store.set('bname',v);B.name=v}nameDone()}
+function nameDone(){ASK=false;store.set('named',1);save();closeSheet();draw()}
 /* Hub « Joueurs » et écran profil */
 /* Barre de progression d'un joueur : têtes débloquées sur le total */
 const profBar=p=>{const n=avCount(p),t=AVATARS.length;return `<span class="pbar"><span class="bar"><i style="width:${Math.round(n/t*100)}%"></i></span><small>${n}/${t} têtes</small></span>`};
@@ -5049,11 +5069,12 @@ home(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}closeSheet
 back(d){if(inGame()&&!(d&&d.ok)){openSheet(quitSheet);return 'nodraw'}const to=backTarget();closeSheet();stopT();bClose();oClose();if(to=='tIntro'){T.screen='tIntro';tSave()}S.screen=to},
 rules(d){if(RULES[d.k])openSheet(rulesSheet(d.k));return 'nodraw'},
 pEdit(){openSheet(playersSheet);return 'nodraw'},
-profHub(){profSync();S.ac={};openSheet(profHubSheet);return 'nodraw'},
+profHub(){if(ASK){openSheet(nameSheet);return 'nodraw'}profSync();S.ac={};openSheet(profHubSheet);return 'nodraw'},
 acctIn(){S.ac={};openSheet(acctSheet);return 'nodraw'},
 acctGo(d){const c=S.ac=S.ac||{};if(c.busy)return 'nodraw';const u=$('#acU')?.value||'',pw=$('#acP')?.value||'',inHub=sheetFn===acctSheet,p=inHub?null:profs().list[(S.pe||{}).i];if(!inHub&&!p)return 'nodraw';
  c.u=u;c.pw=pw;c.busy=1;c.msg='';c.bad=0;
  acctLogin(u,pw,!!d.c,p).then(r=>{S.ac={msg:d.c?'Compte créé. Note bien ton mot de passe : il sert sur les autres téléphones.':r.n>0?'Connecté : +'+r.n+' tête'+(r.n>1?'s':'')+' récupérée'+(r.n>1?'s':'')+'.':'Connecté. Ta progression est à jour.'};sfx.ok();
+  if(ASK){const me=r.p.pseudo;S.players=[me,...S.players.slice(1).filter(n=>n!==me&&n!==PDEF[0])];profs().active=r.p.id;S.ac={};nameDone();return}
   if(inHub){const i=profs().list.indexOf(r.p);if(i>=0){S.pe={i,pseudo:r.p.pseudo,av:r.p.avatarId,msg:''};openSheet(profEditSheet)}else openSheet(profHubSheet)}draw()})
  .catch(e=>{S.ac={u,msg:acctErr(e),bad:1};sfx.bad();draw()})},
 acctSync(){const p=profs().list[(S.pe||{}).i];if(!p)return 'nodraw';const c=S.ac={busy:1};
@@ -5221,7 +5242,7 @@ Object.assign(A,NXA);
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='acP'||e.target.id=='acU')){e.preventDefault();const b=e.target.closest('#sheet')?.querySelector('[data-a=acctGo]:not([data-c])');if(b)b.click()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const fn=A[b.dataset.a];if(!fn)return;if(b.classList.contains('chip')||b.classList.contains('tile'))sfx.tap();else if(b.classList.contains('pri'))buzz(10);if(fn(b.dataset)==='nodraw')return;if(S.screen!='encPlay'&&S.screen!='chrPlay'||!['plus','minus'].includes(b.dataset.a))draw();else{const c=$('#cnt');if(c)c.textContent=S.g.n+(S.g.target?' / '+S.g.target:'')}});
 document.addEventListener('input',e=>{if(e.target.id=='acU'||e.target.id=='acP'){S.ac=S.ac||{};S.ac[e.target.id=='acU'?'u':'pw']=e.target.value}if(e.target.id=='pePseudo'&&S.pe){S.pe.pseudo=e.target.value;const h=$('#sheet .phead h2');if(h)h.textContent=e.target.value||'…'}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='chForm'){const v=$('#chIn').value.trim();$('#chIn').value='';if(v){chTry(v);draw();$('#chIn')?.focus()}return}if(e.target.id=='q20Form'){const v=$('#q20In').value.trim();if(v){q20Guess(v);if(S.screen=='soloQ20')draw()}return}if(e.target.id=='oForm'){const i=$('#oIn'),v=i.value.trim();i.value='';if(v)oAct({a:e.target.dataset.x||'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='pdForm'){const v=$('#pdIn').value.trim();if(v){pdGuess(v);draw()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='addP'){const v=$('#pname').value.trim().slice(0,sheetFn===profHubSheet?16:20);if(v&&!S.players.includes(v)&&S.players.length<(sheetFn===profHubSheet?PROF_MAX:16)){S.players.push(v);save();draw();$('#pname')?.focus()}}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='chForm'){const v=$('#chIn').value.trim();$('#chIn').value='';if(v){chTry(v);draw();$('#chIn')?.focus()}return}if(e.target.id=='q20Form'){const v=$('#q20In').value.trim();if(v){q20Guess(v);if(S.screen=='soloQ20')draw()}return}if(e.target.id=='oForm'){const i=$('#oIn'),v=i.value.trim();i.value='';if(v)oAct({a:e.target.dataset.x||'guess',v});return}if(e.target.id=='dForm'){const v=$('#dIn').value.trim();if(v){dTry(v);draw();$('#dIn')?.focus()}return}if(e.target.id=='pdForm'){const v=$('#pdIn').value.trim();if(v){pdGuess(v);draw()}return}if(e.target.id=='qsjForm'){const v=$('#qsjIn').value.trim();if(v){qsjTry(v);draw();$('#qsjIn')?.focus()}return}if(e.target.id=='nameF'){nameOk($('#nmIn').value);return}if(e.target.id=='addP'){const v=$('#pname').value.trim().slice(0,sheetFn===profHubSheet?16:20);if(v&&!S.players.includes(v)&&S.players.length<(sheetFn===profHubSheet?PROF_MAX:16)){S.players.push(v);save();draw();$('#pname')?.focus()}}});
 /* Vide le champ après chaque envoi (l'écran n'est plus recréé de zéro) */
 document.addEventListener('submit',e=>{e.target.querySelectorAll('input').forEach(i=>{i.value=''})});
 document.addEventListener('keydown',e=>{if(S.screen!='pdPlay'||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^[a-z]$/.test(k)){pdLetter(k);draw()}});
@@ -5336,8 +5357,10 @@ picLoad();
 Object.assign(window.SM,{soloQ,ANIME,O});
 /* Bouton retour du téléphone : revient à l'écran d'avant au lieu de fermer l'appli */
 window.addEventListener('popstate',()=>{if(cdOn)return;if($('#sheet').open){closeSheet();try{history.pushState({mp:1},'')}catch(e){}return}if(S.screen=='home')return;if(A.back({})=='nodraw'){try{history.pushState({mp:1},'')}catch(e){}return}draw()});
-$('#sheet').addEventListener('close',()=>{sheetFn=null});
+$('#sheet').addEventListener('close',()=>{sheetFn=null;if(ASK)openSheet(nameSheet)});
+$('#sheet').addEventListener('cancel',e=>{if(ASK)e.preventDefault()});
 draw();
+if(ASK)openSheet(nameSheet);
 /* Comptes en ligne : récupère la progression au lancement, à chaque retour dans l'appli, et envoie ce qui reste avant de quitter */
 if(CLOUD_ON){setTimeout(cloudSyncAll,1200);let lastSync=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&Date.now()-lastSync>20000){lastSync=Date.now();cloudSyncAll()}else if(document.visibilityState=='hidden'&&cloudT){clearTimeout(cloudT);cloudT=null;cloudSyncAll()}})}
 /* Mise à jour automatique : vérifie s'il y a une nouvelle version à chaque ouverture et recharge une fois */
