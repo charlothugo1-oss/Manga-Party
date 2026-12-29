@@ -1879,5 +1879,10 @@
 "— obtenue :": "— earned:",
 "✗ « {0} » n'est pas dans la liste.": "✗ “{0}” isn't on the list.",
 "🎲 hasard": "🎲 random",
-"🔥 Série de": "🔥 Streak of"
+"🔥 Série de": "🔥 Streak of",
+"Bienvenue !": "Welcome!",
+"Comment tu t'appelles ? Ton pseudo sert pour les tours, les scores et ta progression.": "What's your name? Your username is used for turns, scores and your progress.",
+"Ton pseudo ou ton prénom": "Your username or first name",
+"Ton pseudo": "Your username",
+"Tu pourras le changer et ajouter tes amis dans « Profils ».": "You can change it and add your friends in “Profiles”."
 }
