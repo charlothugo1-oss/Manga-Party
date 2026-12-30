@@ -3368,15 +3368,16 @@ const LOCAL=/[?&]local\b/.test(location.search);
 const loadPeer=()=>new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>ko();document.head.appendChild(sc)});
 /* Liaison entre téléphones (PeerJS). Deux points à garder :
    - en 4G ou sur deux réseaux différents, la liaison directe échoue souvent. Le relais (TURN) fourni avec PeerJS est arrêté depuis fin 2023, et le serveur PeerJS
-     refuse les messages de jeu. Si le direct ne passe pas en 2 s, la partie passe donc par notre Firestore : voir relHost et relGuest.
+     refuse les messages de jeu. Si le direct ne passe pas en 3 s, la partie passe donc par notre Firestore : voir relHost et relGuest.
    - l'iPhone coupe la connexion quand on quitte l'appli (pour envoyer le code, par exemple) : on se reconnecte tout seul, avec le même code. */
 const NET_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 const netKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
 /* Relais Firestore. Les règles n'autorisent un compte qu'à lire et écrire son propre document : le salon a donc un compte jetable, dont l'identifiant vient du code,
-   ouvert par l'hôte et les invités, et supprimé à la fin. Document : g_<invité> = {t, q:[[n°, message]…], bye}, s_<invité> = {i:n°, v:dernier état, bye}.
+   créé par l'hôte, ouvert aussi par les invités, et supprimé à la fin. Document : g_<invité> = {t, q:[[n°, message]…], bye}, s_<invité> = {i:n°, v:dernier état, bye}.
    Lecture toutes les 0,7 à 3 s : le quota gratuit est de 50 000 lectures par jour, partagé avec les comptes joueurs. */
-async function relAuth(id){const u=id.toLowerCase()+'@salons.manga-party.fr',pw='salon:'+id;let s;
- try{s=await fbAuth(u,pw,true)}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;s=await fbAuth(u,pw)}return {uid:s.uid,rt:s.rt}}
+/* Seul l'hôte crée le compte : créé par deux téléphones au même instant, Firebase en fait deux différents et ils ne se voient jamais. */
+async function relAuth(id,create){const u=id.toLowerCase()+'@salons.manga-party.fr',pw='salon:'+id;let s;
+ if(!create)s=await fbAuth(u,pw);else try{s=await fbAuth(u,pw,true)}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;s=await fbAuth(u,pw)}return {uid:s.uid,rt:s.rt}}
 async function relReq(a,method,fields,mask){const tok=await fbToken(a),ks=fields?Object.keys(fields):[],o={method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}};
  if(fields)o.body=JSON.stringify({fields:Object.fromEntries(ks.map(k=>[k,{stringValue:JSON.stringify(fields[k])}]))});
  const qs=method=='PATCH'&&mask?'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'):method=='GET'&&mask?'?mask.fieldPaths='+mask:'';
@@ -3395,7 +3396,7 @@ function relOut(z){let w={},busy=false;const go=async()=>{if(busy||z.stop||!z.a|
 /* Hôte : ouvre le relais (une seule fois) et présente chaque invité comme une liaison normale */
 async function relHost(X,id,onConn){if(X.rel||!CLOUD_ON)return;const z=X.rel={stop:false},C={},put=relOut(z);
  const old=store.get('relais',null);if(old)relDel(old);
- while(!z.a&&!z.stop)try{const a=await relAuth(id);if(z.stop)return relDel(a);store.set('relais',a);await relReq(a,'PATCH',{salon:1});z.a=a;netDg(X,'r','2')}catch(e){netDg(X,'r','1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,2500))}
+ while(!z.a&&!z.stop)try{const a=await relAuth(id,true);if(z.stop)return relDel(a);store.set('relais',a);await relReq(a,'PATCH',{salon:1});z.a=a;netDg(X,'r','2')}catch(e){netDg(X,'r','1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,2500))}
  relLoop(z,async()=>{const d=await relReq(z.a,'GET')||{};let hot=false;if(z.stop)return;
   for(const k in d){if(!k.startsWith('g_'))continue;const g=k.slice(2),m=d[k];let c=C[g];const n=m.q.length?m.q[m.q.length-1][0]:0;
    if(m.bye){if(c)c.end();continue}
@@ -3409,7 +3410,7 @@ async function relHost(X,id,onConn){if(X.rel||!CLOUD_ON)return;const z=X.rel={st
 function relGuest(id,dg=()=>{}){const g=netKey(),z={stop:false},put=relOut(z);let q=[],n=0,last=0,hb=0;
  const say=x=>put('g_'+g,{t:Date.now(),q,...x}),stop=()=>{z.stop=true;clearTimeout(z.tm);clearInterval(hb)};
  const c=relConn({rel:true,send:v=>{q=q.concat([[++n,v]]).slice(-8);say()},close:()=>{if(c.dead)return;stop();if(z.a)relReq(z.a,'PATCH',{['g_'+g]:{t:0,q:[],bye:1}},true).catch(()=>{});c.end()}});
- (async()=>{while(!z.a&&!z.stop)try{dg('1');z.a=await relAuth(id);dg('2')}catch(e){dg('1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,2500))}if(z.stop)return;
+ (async()=>{while(!z.a&&!z.stop)try{dg('1');z.a=await relAuth(id);dg('2')}catch(e){dg('1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,1500))}if(z.stop)return;
   say();hb=setInterval(()=>say(),20000);let tries=0;
   relLoop(z,async()=>{const d=await relReq(z.a,'GET',null,'s_'+g),m=d&&d['s_'+g];if(z.stop)return;
    if(!m){if(c.open){stop();c.end()}else if(++tries%4==0)say();return true}
@@ -3439,7 +3440,7 @@ function netJoin(X,host,h){X.dg={s:0,h:0,r:'0'};let at=null,pend=[],lt=0,dt=0,rt
  const stop=m=>{drop();X.net=null;clearTimeout(rt);clearTimeout(N.tm);try{X.peer.destroy()}catch(e){}h.fail(m)};
  const fail=()=>{if(!live())return;drop();tries++;if(was){h.lost();if(tries<40)again(2000);return}
   if(tries>=3)return stop("Le salon existe, mais vos téléphones n'arrivent pas à se joindre. Fermez et rouvrez l'appli sur les deux téléphones, ou mettez-vous sur le même Wi-Fi, puis réessayez.");again(1000)};
- /* on tente le direct ; s'il n'est pas ouvert en 2 s, on tente aussi le relais, et le premier ouvert gagne */
+ /* on tente le direct ; s'il n'est pas ouvert en 3 s, on tente aussi le relais, et le premier ouvert gagne */
  const dial=()=>{if(!live()||(X.conn&&X.conn.open)||!X.peer||!X.peer.open)return;drop();clearTimeout(rt);
   const A=at={},ok=()=>live()&&at===A;let r=null;
   const bind=x=>{pend.push(x);
@@ -3449,7 +3450,7 @@ function netJoin(X,host,h){X.dg={s:0,h:0,r:'0'};let at=null,pend=[],lt=0,dt=0,rt
   const relay=()=>{clearTimeout(lt);if(ok()&&!r&&!X.conn&&CLOUD_ON){r=relGuest(host,v=>{if(ok())netDg(X,'r',v)});bind(r)}};
   dt=setTimeout(()=>{if(ok())fail()},25000);netDg(X,'r','0');const t0=Date.now(),c=X.peer.connect(host,{reliable:true}),pc=()=>c&&c.peerConnection;
   /* relais seulement une fois que l'hôte a répondu : sinon un mauvais code créerait un compte jetable pour rien */
-  const look=()=>{if(!ok()||X.conn)return;if(pc()&&pc().remoteDescription){netDg(X,'h',1);if(Date.now()-t0>=2000)return relay()}else if(Date.now()-t0>8000)return relay();lt=setTimeout(look,400)};lt=setTimeout(look,400);if(c)bind(c);else relay()};
+  const look=()=>{if(!ok()||X.conn)return;if(pc()&&pc().remoteDescription){netDg(X,'h',1);if(Date.now()-t0>=2800)return relay()}else if(Date.now()-t0>8000)return relay();lt=setTimeout(look,400)};lt=setTimeout(look,400);if(c)bind(c);else relay()};
  N=netOpen(X,{id:()=>id,open:()=>{if(X.conn&&X.conn.open)h.hello();else dial()},fatal:t=>h.fail('Connexion impossible ('+t+'). Vérifie internet et réessaie.'),
   none:()=>{if(!at||X.conn)return;drop();none++;netDg(X,'h',0);if(was){h.lost();if(none<40)again(3000);return}if(none>=8)return stop('');
    /* le code vient peut-être de l'autre écran (salon ou Enchères à l'aveugle) : on y cherche aussi */
