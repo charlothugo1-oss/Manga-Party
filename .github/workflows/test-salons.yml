@@ -6,9 +6,13 @@ permissions:
   contents: read
 jobs:
   safari:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir /tmp/t && cp test-salons.js /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install webkit >/dev/null 2>&1
+      - run: mkdir /tmp/t && cp test-salons.js /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps webkit >/dev/null 2>&1
       - run: cd /tmp/t && ROOT=$GITHUB_WORKSPACE node test-salons.js

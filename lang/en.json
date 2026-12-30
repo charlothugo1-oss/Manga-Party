@@ -1890,5 +1890,6 @@
 "Tu peux sortir de l'appli pour envoyer le code, mais reviens dedans ensuite : les autres ne peuvent entrer que si elle est ouverte.": "You can leave the app to send the code, but come back afterwards: others can only join while it is open.",
 "Connexion au serveur… Attends un instant avant d'envoyer le code.": "Connecting to the server… Wait a moment before sending the code.",
 "L'autre joueur choisit « Rejoindre » et tape ce code. Garde l'appli ouverte pour qu'il puisse entrer.": "The other player taps “Join” and types this code. Keep the app open so they can get in.",
-"Le salon existe, mais vos téléphones n'arrivent pas à se joindre. Fermez et rouvrez l'appli sur les deux téléphones, ou mettez-vous sur le même Wi-Fi, puis réessayez.": "The room exists, but your phones can't reach each other. Close and reopen the app on both phones, or join the same Wi-Fi, then try again."
+"Le salon existe, mais vos téléphones n'arrivent pas à se joindre. Fermez et rouvrez l'appli sur les deux téléphones, ou mettez-vous sur le même Wi-Fi, puis réessayez.": "The room exists, but your phones can't reach each other. Close and reopen the app on both phones, or join the same Wi-Fi, then try again.",
+"Code d'aide :": "Help code:"
 }
