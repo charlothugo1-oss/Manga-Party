@@ -2532,6 +2532,7 @@ pd:{t:'Pendu manga',s:["Trouvez le perso mystère lettre par lettre, chacun son 
 t:{t:'Tournoi',s:["Plusieurs jeux s'enchaînent, choisis lesquels et combien de manches.","Après chaque manche : 5 points au 1er, 3 au 2e, 2 au 3e, 1 aux autres.","Le meilleur total remporte le tournoi."],x:"Relais d'univers : chaque manche se joue sur un animé imposé, jamais le même deux fois de suite. Tu peux quitter et reprendre le tournoi plus tard depuis l'accueil."},
 on:{t:'Jouer en ligne',s:["Un joueur crée un salon et donne le code à 4 lettres.","Les autres tapent ce code sur leur téléphone, même à distance.","L'organisateur choisit le jeu, puis chacun joue sur son écran."],x:"Il faut internet sur tous les téléphones. De 2 à 12 joueurs."},
 b:{t:"Enchères à l'aveugle",s:["Deux joueurs, un téléphone chacun, le même budget.","À chaque manche, un seul voit le perso en vente : il peut bluffer.","Celui qui dit « Je m'arrête » laisse le perso à l'autre, qui paie sa dernière offre."],x:"On alterne celui qui voit le perso à chaque manche."},
+b1:{t:"À l'aveugle sur 1 téléphone",s:["Deux joueurs, un seul téléphone, le même budget. Pas besoin d'internet.","À chaque manche, un seul joueur regarde le perso en secret, puis le cache et pose le téléphone entre vous.","Chacun son tour : surenchéris ou dis « Je m'arrête ». Celui qui s'arrête laisse le perso à l'autre, qui paie sa dernière offre."],x:"Celui qui a vu le perso ouvre les enchères et peut bluffer. On alterne à chaque manche."},
 bt:{t:'Blind test fredonné',s:["Un joueur voit un opening en secret et le fredonne, sans les paroles.","Les autres crient le nom de l'animé avant la fin du chrono.","Celui qui trouve gagne 1 point, et celui qui fredonne aussi."],x:"Tu ne connais pas la chanson ? Change-la avant de lancer le chrono."},
 qd:{t:'Qui a dit ça ?',s:["Une réplique culte s'affiche.","Le joueur dont c'est le tour choisit le perso qui l'a dite, parmi 4.","Bonne réponse : +1 point. Puis on passe le téléphone."],x:"10 répliques par partie."},
 tp:{t:'Tu préfères ?',s:["Un dilemme manga s'affiche : deux choix.","Tout le monde vote à main levée en même temps.","Touche ceux qui ont choisi le 1er choix : la majorité gagne 1 point."],x:"Parfait pour débattre entre deux autres jeux."},
@@ -2544,7 +2545,7 @@ fc:{t:'Famille de combos',s:["Un thème est tiré (ex. l'Akatsuki, les utilisate
 lp:{t:'Une lettre, un perso',s:["Une lettre et un animé sont tirés.","Chacun son tour a 30 secondes pour taper un max de persos qui commencent par cette lettre.","Le plus de noms gagne 1 point."],x:"La lettre et l'animé restent cachés jusqu'au départ du chrono. À la fin du tour, les persos que personne n'a trouvés s'affichent en rouge. Un nom refusé à tort peut être validé par le groupe."},
 solo:{t:'Mode solo',s:["Choisis un mode : quiz du jour, boss du jour, survie, perso flou, plus ou moins, la chaîne, perso mystère, contre-la-montre ou entraînement.","Réponds en touchant la bonne réponse.","Gagne de l'XP, monte de niveau et débloque des badges."],x:"En survie, une seule vie et des questions pièges de temps en temps. Au contre-la-montre, une erreur enlève 3 secondes."}};
 const SCR_RULE={ixPlay:'ix',qbPlay:'qb',apSetup:'ap',apPlay:'ap',paPlay:'pa',fcSetup:'fc',fcPlay:'fc',lpSetup:'lp',lpPlay:'lp',impSetup:'imp',impReveal:'imp',impTalk:'imp',impResult:'imp',encSetup:'enc',encPlay:'enc',encResult:'enc',chrSetup:'chr',chrPlay:'chr',chrResult:'chr',vfPlay:'vf',qsjSetup:'qsj',qsjPlay:'qsj',miSetup:'mi',miReady:'mi',miPlay:'mi',miTurn:'mi',miEnd:'mi',pdSetup:'pd',pdPlay:'pd',tSetup:'t',tIntro:'t',tStand:'t',tFinal:'t',roomMenu:'on',room:'on',bMenu:'b',blind:'b',soloPlay:'solo',soloEnd:'solo',soloCh:'solo',soloQ20:'solo',pmSetup:'solo',btSetup:'bt',btReady:'bt',btSing:'bt',btRes:'bt',qdPlay:'qd',tpPlay:'tp',drSetup:'dr',drPlay:'dr',drEnd:'dr',impVote:'imp'};
-const ruleKey=()=>S.screen=='room'&&O.ai?'ai':SCR_RULE[S.screen]||'';
+const ruleKey=()=>S.screen=='room'&&O.ai?'ai':S.screen=='blind'&&B.role=='duo'?'b1':SCR_RULE[S.screen]||'';
 const PLAYED=store.get('played',{});
 const played=k=>{if(!PLAYED[k]){PLAYED[k]=1;store.set('played',PLAYED)}};
 const steps=k=>`<ol class="steps">${RULES[k].s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${RULES[k].x?`<p class="small">${esc(RULES[k].x)}</p>`:''}`;
@@ -2797,7 +2798,7 @@ function missedList(){const g=S.g;return `<div class="panel"><h3>Toutes les rép
 const M=n=>n+' M€';
 function encSetup(){const g=S.g;const opts=S.animes;return `${top('Enchères')}<main class="band"><div class="wrap stack">
 ${howTo('enc')}${modes('enc')}
-<div class="modes"><button class="mode" style="--c:var(--blue)" data-a="bMenu"><span class="ic">${ICON.on}</span><b>À l'aveugle à deux</b><small>Un téléphone chacun</small></button><button class="mode" style="--c:#8b5cf6" data-a="aiBlind"><span class="ic">${ICON.ai}</span><b>À l'aveugle contre l'IA</b><small>Seul face aux IA</small></button></div>
+<div class="modes"><button class="mode" style="--c:var(--red);grid-column:1/-1" data-a="b1Open"><span class="ic">${ICON.enc}</span><b>À l'aveugle sur 1 téléphone</b><small>À deux, chacun son tour, sans internet</small></button><button class="mode" style="--c:var(--blue)" data-a="bMenu"><span class="ic">${ICON.on}</span><b>À l'aveugle à deux</b><small>Un téléphone chacun</small></button><button class="mode" style="--c:#8b5cf6" data-a="aiBlind"><span class="ic">${ICON.ai}</span><b>À l'aveugle contre l'IA</b><small>Seul face aux IA</small></button></div>
 <div class="panel"><p class="lab" style="margin-top:0">Noms des équipes</p><div class="teams"><input id="t0" maxlength="18" value="${esc(g.names[0])}" aria-label="Équipe 1"><input id="t1" maxlength="18" value="${esc(g.names[1])}" aria-label="Équipe 2"></div>
 <p class="lab">Persos par équipe</p><div class="row">${[5,10].map(n=>`<button class="chip" data-a="set" data-k="ts" data-v="${n}" aria-pressed="${g.ts==n}">${n} persos</button>`).join('')}</div>
 <p class="lab">Budget de chaque équipe</p><div class="row">${[200,300,500,800].map(n=>`<button class="chip" data-a="set" data-k="budget" data-v="${n}" aria-pressed="${g.budget==n}">${M(n)}</button>`).join('')}</div>
@@ -3478,23 +3479,51 @@ if(B.role!='guest'||B.code!==code)return;
 
 /* l'hôte garde la partie et envoie à chacun ce qu'il a le droit de voir */
 function hView(k){const h=H,rev=h.phase=='reveal'||h.phase=='end';const c=h.chars?h.chars[Math.min(h.round,h.chars.length-1)]:null;
- return {k,x:h.x,code:B.code,phase:h.phase,names:h.names,joined:h.joined,budget:h.budget,an:h.an,rounds:h.rounds,anime:h.anime,round:h.round,m:h.m,r:h.r,lost:h.lost,price:h.price,lastBy:h.lastBy,turn:h.turn,bids:h.bids,res:h.res,vote:h.vote,seer:h.seer,ch:(h.seer===k||rev)?c:null}}
+ return {k,x:h.x,peek:h.peek,code:B.code,phase:h.phase,names:h.names,joined:h.joined,budget:h.budget,an:h.an,rounds:h.rounds,anime:h.anime,round:h.round,m:h.m,r:h.r,lost:h.lost,price:h.price,lastBy:h.lastBy,turn:h.turn,bids:h.bids,res:h.res,vote:h.vote,seer:h.seer,ch0:h.phase=='pass'&&h.peek?c:null,ch:(B.role!='duo'&&h.seer===k||rev)?c:null}}
 function hPush(){B.view=hView(0);bSend({t:'state',v:hView(1)});draw()}
 function hMsg(d){if(d.t=='hello'){H.names[1]=String(d.name||'Adversaire').slice(0,18);H.joined=true;B.status='ok';return hPush()}if(d.t=='act')hAct(1,d)}
-function hNewRound(){const h=H;h.seer=h.round%2;h.turn=h.seer;h.price=0;h.lastBy=null;h.bids=[];h.res=null;h.phase='bid'}
+function hNewRound(){const h=H;h.seer=h.round%2;h.turn=h.seer;h.price=0;h.lastBy=null;h.bids=[];h.res=null;h.peek=0;h.phase=B.role=='duo'?'pass':'bid'}
 function hAct(k,d){const h=H;
  if(d.a=='set'&&k==0&&h.phase=='lobby'){h[d.key]=d.v}
  if(d.a=='start'&&k==0&&h.joined&&(h.phase=='lobby'||h.phase=='end')){h.anime=h.an=='rnd'?rnd(S.animes):h.an;h.chars=encDraw(h.anime,h.rounds);h.m=[h.budget,h.budget];h.r=[[],[]];h.round=0;h.vote=null;hNewRound()}
  if(d.a=='lobby'&&k==0){h.phase='lobby'}
+ if(h.phase=='pass'){if(d.a=='peek')h.peek=1;if(d.a=='hide'&&h.peek){h.peek=0;h.phase='bid'}}
  if(h.phase=='bid'&&h.turn===k){
   if(d.a=='raise'){const np=h.price+(+d.v);if(np<=h.m[k]&&+d.v>0){h.price=np;h.lastBy=k;h.bids.push([k,np]);h.turn=1-k}}
   if(d.a=='stop'&&!(h.lastBy==null&&h.m[k]>=10)){const w=1-k,pay=h.lastBy===w?h.price:0,c=h.chars[h.round];h.m[w]-=pay;h.r[w].push([c,pay]);h.res={w,k,pay,c};h.phase='reveal'}}
  if(d.a=='next'&&h.phase=='reveal'){h.round++;if(h.round>=h.rounds||h.m.every(x=>x<=0)&&false)h.phase='end';else hNewRound()}
  if(d.a=='vote'&&h.phase=='end'){h.vote=+d.w}
  hPush()}
-function bAct(d){if(B.role=='host')hAct(0,d);else bSend({t:'act',...d})}
+/* Un seul téléphone : c'est toujours le joueur dont c'est le tour qui touche l'écran.
+   Un double appui ne doit ni montrer le perso au mauvais joueur, ni miser à la place de l'autre. */
+function duoAct(d){const n=Date.now();if(d.a!='set'){if(n-(B.tap||0)<450)return;B.tap=n}hAct(H.phase=='bid'?H.turn:0,d)}
+/* L'appli passe en arrière-plan pendant que le perso est affiché : on le cache */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&B.role=='duo'&&H&&H.peek){H.peek=0;hPush()}});
+function bAct(d){if(B.role=='duo')duoAct(d);else if(B.role=='host')hAct(0,d);else bSend({t:'act',...d})}
 
+/* Écrans de la version à un seul téléphone (la fin de partie est la même que sur deux téléphones) */
+function duo(v,t){const N=v.names.map(esc),col=k=>`var(--${k?'blue':'red'})`,nm=k=>`<b style="color:${col(k)}">${N[k]}</b>`,page=x=>`${t}<main class="band"><div class="wrap stack">${x}</div></main>`;
+ const chips=(key,l,cur,f)=>`<div class="row">${l.map(n=>`<button class="chip" data-a="bSet" data-key="${key}" data-v="${n}" aria-pressed="${cur==n}">${f(n)}</button>`).join('')}</div>`;
+ if(v.phase=='lobby')return page(`${howTo('b1')}
+  <div class="panel"><p class="lab" style="margin-top:0">Les deux joueurs</p><div class="teams"><input id="d0" maxlength="18" value="${N[0]}" aria-label="Joueur 1" autocomplete="off"><input id="d1" maxlength="18" value="${N[1]}" aria-label="Joueur 2" autocomplete="off"></div>
+  <p class="lab">Budget de chaque joueur</p>${chips('budget',[100,200,300,400,500],v.budget,M)}
+  <p class="lab">Animé des persos</p>${chips('an',['rnd',...S.animes],v.an,a=>a=='rnd'?'Au hasard':animeName(a))}
+  <p class="lab">Nombre de manches</p>${chips('rounds',[5,10],v.rounds,n=>n)}</div>
+  <div class="cta"><button class="pri" data-a="bStart">Lancer la partie</button></div>`);
+ const se=v.seer,ot=1-se,head=`<p class="small">Manche ${v.round+1} sur ${v.rounds} · ${animeName(v.anime)}</p>`;
+ if(v.phase=='pass')return page(`${head}<div class="card">${v.peek?`<p>${N[se]}, toi seul vois ce perso</p>${pic(v.ch0,v.anime,'lg')}<div class="big">${esc(v.ch0)}</div><p><button class="ink" data-a="bHide">Cacher le perso</button></p><p class="small">Cache-le, puis pose le téléphone entre vous.</p>`
+  :`<p>Passe le téléphone à</p><div class="big" style="color:${col(se)}">${N[se]}</div><p class="small">${N[ot]}, regarde ailleurs !</p><p><button class="pri" data-a="bPeek">Voir le perso en secret</button></p>`}</div>`);
+ const money=`<div class="teams">${[0,1].map(k=>`<div class="team ${k?'b':''} ${v.phase=='bid'&&v.lastBy===k?'lead':''}"><h3>${N[k]}</h3><div class="money">${M(v.m[k])}</div><p class="small" style="margin:0">${v.r[k].length} perso${v.r[k].length>1?'s':''} acheté${v.r[k].length>1?'s':''}</p>${roster(v.r[k])}</div>`).join('')}</div>`;
+ const bids=v.bids.length?`<div class="roster" style="justify-content:center;margin-top:8px">${v.bids.map(([k,p])=>`<span>${N[k]}<small>${p} M</small></span>`).join('')}</div>`:'';
+ if(v.phase=='reveal'){const r=v.res;if(B.fxr!==v.round){B.fxr=v.round;setTimeout(()=>{sfx.gavel();stamp('Adjugé !')},50)}
+  return page(`${head}<div class="card"><p>Le perso était</p>${pic(r.c,v.anime,'lg')}<div class="big">${esc(r.c)}</div><p>${nm(r.w)} l'achète pour ${M(r.pay)}</p><p class="small">${r.w==se?`${N[r.w]} le voyait depuis le début.`:`${N[r.w]} a acheté à l'aveugle.`}</p>${bids}</div>
+  <button class="pri" data-a="bNext">${v.round+1>=v.rounds?'Voir les équipes':'Manche suivante'}</button>${money}`)}
+ const me=v.turn,op=1-me,lead=v.lastBy,must=lead==null&&v.m[me]>=10;
+ return page(`${head}<div class="card"><p>Perso mystère</p><div class="big">? ? ?</div><p class="small">Seul ${N[se]} l'a vu, et peut bluffer.</p><div class="price" style="margin-top:10px">${lead==null?'Aucune offre':M(v.price)}</div>${lead==null?'':`<p>Dernière offre : ${nm(lead)}</p>`}${bids}</div>
+  <div class="panel" style="border:2px solid ${col(me)}"><h2 style="margin:0 0 12px">Au tour de ${nm(me)}</h2><div class="row">${[10,20,50].map(i=>`<button class="ink" style="flex:1" data-a="bRaise" data-v="${i}" ${v.price+i<=v.m[me]?'':'disabled'}>${lead==null?i+' M':'+'+i+' M'}</button>`).join('')}</div>
+  ${must?`<p class="small" style="margin-top:10px">${N[me]} a vu le perso et ouvre les enchères.</p>`:`<p style="margin-top:12px"><button style="width:100%;border:2px solid var(--red);color:#ff9a9d" data-a="bStop">Je m'arrête</button></p><p class="small">Si ${N[me]} s'arrête, ${N[op]} remporte le perso${lead===op?` pour ${M(v.price)}`:' gratuitement'}.</p>`}</div>${money}`)}
 function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
+ if(B.role=='duo'&&v&&v.phase!='end')return duo(v,t);
  const banner=B.err?`<div class="panel" style="border-color:var(--red)"><p class="bad"><b>${esc(B.err)}</b></p><button data-a="bLeave">Retour</button></div>`:B.status=='lost'?`<div class="panel" style="border-color:var(--red)"><p class="bad"><b>Connexion perdue avec l'autre téléphone.</b></p><p class="small">On essaie de se reconnecter…</p><button data-a="bLeave">Quitter la partie</button></div>`:'';
  if(B.err)return `${t}<main class="band"><div class="wrap stack">${banner}</div></main>`;
  if(!v)return `${t}<main class="band"><div class="wrap stack"><div class="card"><p>Connexion à la partie</p><div class="big">${esc(B.code)}</div><p class="small">${B.status=='wait'?"On cherche encore. Vérifie le code, et demande à l'autre joueur de garder l'appli ouverte sur son téléphone.":'Patiente quelques secondes…'}</p></div><p><button class="ghost" data-a="bLeave">Retour</button></p></div></main>`;
@@ -3511,7 +3540,7 @@ function blind(){const v=B.view;const t=top("Enchères à l'aveugle");
  const rost=k=>`<div class="roster">${v.r[k].map(([n,p])=>`<span>${esc(n)}<small>${p} M</small></span>`).join('')||'<span class="small">Aucun</span>'}</div>`;
  if(v.phase=='end'){const voted=v.vote!=null;if(voted&&!B.fxv){B.fxv=1;setTimeout(celebrate,50);rec("Enchères à l'aveugle",N[v.vote],v.r[v.vote].length+' persos achetés')}if(!voted)B.fxv=0;return `${t}<main class="band"><div class="wrap stack">${banner}<div class="card"><p>Fin de la partie · ${animeName(v.anime)}</p><div class="big">${voted?`${esc(N[v.vote])} gagne`:'Qui a la meilleure équipe ?'}</div><p class="small">${voted?'':'Débattez, puis votez.'}</p></div>
   <div class="teams">${[me,op].map(k=>`<div class="team ${k==op?'b':''}"><h3>${esc(N[k])}</h3><p class="small" style="margin:0">Reste ${M(v.m[k])}</p>${rost(k)}${voted?'':`<button data-a="bVote" data-w="${k}">${esc(N[k])} gagne</button>`}</div>`).join('')}</div>
-  ${B.role=='host'?`<div class="row"><button class="pri" data-a="bStart">Rejouer</button><button data-a="bLobby">Changer les réglages</button></div>`:'<p class="small">L\'hôte peut relancer une partie.</p>'}</div></main>`}
+  ${B.role=='duo'&&voted?scoreboard():''}${B.role=='host'||B.role=='duo'?`<div class="row"><button class="pri" data-a="bStart">Rejouer</button><button data-a="bLobby">Changer les réglages</button></div>`:'<p class="small">L\'hôte peut relancer une partie.</p>'}</div></main>`}
  const myTurn=v.phase=='bid'&&v.turn==me,lead=v.lastBy;
  const priceTxt=lead==null?'Aucune offre':`${M(v.price)}`;
  let act='';
@@ -3703,7 +3732,8 @@ ${howTo('b')}
 <div class="panel"><p class="lab" style="margin-top:0">Ton prénom</p><input id="bname" maxlength="18" value="${esc(B.name)}" placeholder="Ton prénom" autocomplete="off">
 <div class="grid" style="margin-top:16px"><div><p class="lab" style="margin-top:0">Tu lances la partie</p><button class="pri" style="width:100%" data-a="bCreate">Créer une partie</button></div>
 <div><p class="lab" style="margin-top:0">Tu as reçu un code</p><div class="row" style="flex-wrap:nowrap"><input id="bcode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"><button class="ink" data-a="bJoinGo">Rejoindre</button></div>${B.err2?`<p class="bad small"><b>${esc(B.err2)}</b></p>`:''}</div></div></div>
-<p class="small">Il faut internet sur les deux téléphones.</p></div></main>`}
+<p class="small">Il faut internet sur les deux téléphones.</p>
+<div class="panel"><p class="lab" style="margin-top:0">Un seul téléphone, ou pas d'internet ?</p><button class="ink" style="width:100%" data-a="b1Open">Jouer à deux sur ce téléphone</button></div></div></main>`}
 
 /* ================= Nouveaux jeux ================= */
 /* --- Blind test fredonné : [animé, titre, artiste] --- */
@@ -4846,6 +4876,7 @@ function navTrack(from,to){if(!from||from==to)return;
 function backTarget(){const sc=S.screen;
  if(T&&T.screen=='game'&&!T_SCR.includes(sc))return 'tIntro';
  if(sc=='room'&&!O.ai)return 'roomMenu';
+ if(sc=='blind'&&B.role=='duo')return 'encSetup';
  if(BACK_TO[sc]&&(VIEWS[BACK_TO[sc]]))return BACK_TO[sc];
  return NS[NS.length-1]||'home'}
 /* Mise à jour douce de l'écran : on ne remplace que ce qui a changé (pas de saut, le clavier reste ouvert) */
@@ -4862,7 +4893,7 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.repla
 function patch(el,html){const t=document.createElement(el.nodeName=='DIALOG'?'div':el.nodeName);t.innerHTML=html;const bc=[...t.childNodes],ac=[...el.childNodes];
  bc.forEach((n,i)=>{if(i<ac.length)morph(ac[i],n);else el.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 /* Enchères : chaque nouveau perso remet l'écran en haut, sur le perso */
-function persoKey(){if(S.screen=='encPlay')return 'l'+S.g.i;const v=S.screen=='room'&&O.v;if(v&&v.enc&&/^enc[^VR]/.test(v.phase))return 'o'+v.enc.i;const b=S.screen=='blind'&&B.view;if(b&&(b.phase=='bid'||b.phase=='reveal'))return 'b'+b.round;return ''}
+function persoKey(){if(S.screen=='encPlay')return 'l'+S.g.i;const v=S.screen=='room'&&O.v;if(v&&v.enc&&/^enc[^VR]/.test(v.phase))return 'o'+v.enc.i;const b=S.screen=='blind'&&B.view;if(b&&b.phase=='pass')return 'p'+b.round;if(b&&(b.phase=='bid'||b.phase=='reveal'))return 'b'+b.round;return ''}
 /* ---------- Doki : la mascotte dokkaebi, assistant de l'appli ----------
    Petit dokkaebi malicieux (dessiné d'après le modèle de Hugo).
    Il répond aux questions sur l'appli à partir de ce que l'appli sait déjà (RULES, GAMES, SM_MODES, BADGES…).
@@ -5025,6 +5056,7 @@ function dkKB(){if(DK_KB)return DK_KB;const K=[],I=window.MP_I18N,tl=I&&I.lang!=
  add('Jouer en ligne',['en ligne','salon','code a 4 lettres','a distance','chacun son telephone','multijoueur'],`<p><b>En ligne</b>, chacun joue sur son téléphone.</p>${dkSteps('on')}`,['openRoom',{},'Ouvrir un salon']);
  add("Contre l'IA",['contre l ia','ia','robot','bots','seul contre','hors ligne'],`<p>Pas assez de monde ? Joue <b>contre l'IA</b>.</p>${dkSteps('ai')}`,['aiGo',{},"Jouer contre l'IA"]);
  add("Enchères à l'aveugle",['encheres a l aveugle','aveugle','bluff'],`<p><b>Enchères à l'aveugle</b> :</p>${dkSteps('b')}`);
+ add("À l'aveugle sur 1 téléphone",['aveugle un seul telephone','aveugle sur 1 telephone','aveugle sans internet','encheres un seul telephone'],`<p><b>Enchères à l'aveugle</b> :</p>${dkSteps('b1')}`,['b1Open',{},'Jouer à deux sur ce téléphone']);
  add('Mode solo',['solo','seul','tout seul','xp','niveau','experience'],`<p>Le <b>mode solo</b>, c'est pour jouer sans personne. Enfin, sans personne d'autre que moi pour me moquer.</p>${dkSteps('solo')}<p>Les modes : ${Object.values(SM_MODES).map(m=>esc(m.n)).join(', ')}.</p>`,['go',{v:'solo'},'Ouvrir le solo']);
  add('Boss du jour',['boss du jour','boss aujourd hui','boss d aujourd hui','mechant du jour'],()=>{let b='';try{const x=bossToday();b=` Aujourd'hui, c'est <b>${esc(x[1])}</b> (${esc(ANIME[x[0]].name)}). Bonne chance… tu vas en avoir besoin.`}catch(e){}return `<p><b>Boss du jour</b> (mode solo) : ${esc(SM_MODES.boss.d)}${b}</p>`},['go',{v:'solo'},'Ouvrir le solo']);
  for(const [k,m] of Object.entries(SM_MODES))if(k!='boss')add(m.n,[m.n,k=='ult'?'ultime':'',k=='clm'?'chrono solo':'',k=='q20'?'questions oui non':''],`<p><b>${esc(m.n)}</b> (mode solo) : ${esc(m.d)}</p>`,['go',{v:'solo'},'Ouvrir le solo']);
@@ -5214,14 +5246,17 @@ oA(d){if(d.x=='start')O.see=false;oAct({a:d.x,v:d.v,k:d.k})},
 bMenu(){bClose();S.screen='bMenu'},
 bCreate(){played('b');B.name=($('#bname')?.value||'').trim()||'Joueur 1';store.set('bname',B.name);bHost()},
 bJoinGo(){played('b');B.name=($('#bname')?.value||'').trim()||'Joueur 2';store.set('bname',B.name);const c=($('#bcode')?.value||'').trim().toUpperCase();if(c.length<4){B.err2='Tape le code à 4 caractères.';return}B.err2='';bJoin(c)},
+b1Open(){if(S.screen!='encSetup')A.open({g:'enc'});stopT();bClose();B.role='duo';B.fxr=null;B.tap=0;H={names:[S.players[0]||'Joueur 1',S.players[1]||'Joueur 2'],budget:300,an:'rnd',rounds:10,phase:'lobby',joined:true};B.view=hView(0);S.screen='blind'},
+bPeek(){bAct({a:'peek'})},
+bHide(){bAct({a:'hide'})},
 bLeave(){bClose();S.screen='bMenu'},
 bSet(d){bAct({a:'set',key:d.key,v:isNaN(+d.v)?d.v:+d.v})},
-bStart(){bAct({a:'start'})},
+bStart(){if(B.role=='duo'){played('b1');if($('#d0')){const n=[0,1].map(i=>$('#d'+i).value.trim()||'Joueur '+(i+1));if(n[0]==n[1])n[1]=n[1].slice(0,16)+' 2';H.names=n}}bAct({a:'start'})},
 bLobby(){bAct({a:'lobby'})},
 bRaise(d){bAct({a:'raise',v:+d.v})},
 bStop(){bAct({a:'stop'})},
 bNext(){bAct({a:'next'})},
-bVote(d){bAct({a:'vote',w:+d.w})},
+bVote(d){if(B.role=='duo'&&H.phase=='end'&&H.vote==null)pts(H.names[+d.w],1);bAct({a:'vote',w:+d.w})},
 open(d){S.g={};const k=d.g;markRecent(k);
  if(!S.animes.length){S.animes=['op'];save()}
  if(k=='imp'){S.g={nImp:S.players.length>=7?2:1,mode:'close',talk:180,d:S.lvl,hint:1};S.screen='impSetup'}
