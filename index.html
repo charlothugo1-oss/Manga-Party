@@ -3376,8 +3376,8 @@ const netKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toSt
    créé par l'hôte, ouvert aussi par les invités, et supprimé à la fin. Document : g_<invité> = {t, q:[[n°, message]…], bye}, s_<invité> = {i:n°, v:dernier état, bye}.
    Lecture toutes les 0,7 à 3 s : le quota gratuit est de 50 000 lectures par jour, partagé avec les comptes joueurs. */
 /* Seul l'hôte crée le compte : créé par deux téléphones au même instant, Firebase en fait deux différents et ils ne se voient jamais. */
-async function relAuth(id,create){const u=id.toLowerCase()+'@salons.manga-party.fr',pw='salon:'+id;let s;
- if(!create)s=await fbAuth(u,pw);else try{s=await fbAuth(u,pw,true)}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;s=await fbAuth(u,pw)}return {uid:s.uid,rt:s.rt}}
+async function relAuth(id,create){const u=id.toLowerCase()+'@salons.manga-party.fr',pw='salon:'+id;let s,neuf=false;
+ if(!create)s=await fbAuth(u,pw);else try{s=await fbAuth(u,pw,true);neuf=true}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;s=await fbAuth(u,pw)}return {uid:s.uid,rt:s.rt,neuf}}
 async function relReq(a,method,fields,mask){const tok=await fbToken(a),ks=fields?Object.keys(fields):[],o={method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}};
  if(fields)o.body=JSON.stringify({fields:Object.fromEntries(ks.map(k=>[k,{stringValue:JSON.stringify(fields[k])}]))});
  const qs=method=='PATCH'&&mask?'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'):method=='GET'&&mask?'?mask.fieldPaths='+mask:'';
@@ -3396,7 +3396,7 @@ function relOut(z){let w={},busy=false;const go=async()=>{if(busy||z.stop||!z.a|
 /* Hôte : ouvre le relais (une seule fois) et présente chaque invité comme une liaison normale */
 async function relHost(X,id,onConn){if(X.rel||!CLOUD_ON)return;const z=X.rel={stop:false},C={},put=relOut(z);
  const old=store.get('relais',null);if(old)relDel(old);
- while(!z.a&&!z.stop)try{const a=await relAuth(id,true);if(z.stop)return relDel(a);store.set('relais',a);await relReq(a,'PATCH',{salon:1});z.a=a;netDg(X,'r','2')}catch(e){netDg(X,'r','1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,2500))}
+ while(!z.a&&!z.stop)try{const a=await relAuth(id,true);if(z.stop)return relDel(a);store.set('relais',a);/* compte neuf : on n'efface pas l'invité déjà arrivé */await relReq(a,'PATCH',{salon:1},a.neuf);z.a=a;netDg(X,'r','2')}catch(e){netDg(X,'r','1 '+String(e&&e.message).slice(0,40));await new Promise(r=>setTimeout(r,2500))}
  relLoop(z,async()=>{const d=await relReq(z.a,'GET')||{};let hot=false;if(z.stop)return;
   for(const k in d){if(!k.startsWith('g_'))continue;const g=k.slice(2),m=d[k];let c=C[g];const n=m.q.length?m.q[m.q.length-1][0]:0;
    if(m.bye){if(c)c.end();continue}
