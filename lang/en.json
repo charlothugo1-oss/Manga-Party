@@ -767,7 +767,7 @@
 "Les indices": "The clues",
 "Les indices donnés": "The clues given",
 "Les joueurs servent pour les tours et les scores.": "Players are used for turns and scores.",
-"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par un serveur relais (Open Relay) qui ne peut pas lire les messages.": "Players, scores and history stay on your phone. Nothing is sent anywhere, except during an online game: the phones then talk directly or, if that fails (on mobile data, for example), through a relay server (Open Relay) that can't read the messages.",
+"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par Firebase, comme les comptes. Rien n'y est gardé après la partie.": "Players, scores and history stay on your phone. Nothing is sent anywhere, except during an online game: the phones then talk directly or, if that fails (on mobile data, for example), through Firebase, like accounts. Nothing is kept there after the game.",
 "Les modes : {1}.": "The modes: {1}.",
 "Les mêmes questions pour tout le monde, une seule fois.": "The same questions for everyone, only once.",
 "Les parties jouées apparaîtront ici.": "Games played will show up here.",

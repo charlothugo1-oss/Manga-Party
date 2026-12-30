@@ -2715,7 +2715,7 @@ function about(){const nq=VF.length,nc=Object.values(ANIME).reduce((n,a)=>n+a.ca
 return `${top('À propos')}<main class="band"><div class="wrap stack about">
 <div class="card">${LOGO.replace('class="logo"','class="logo" style="width:84px;height:84px"')}<div class="big" style="font-size:clamp(30px,8vw,44px);margin-top:8px">Soirée Manga</div><p>Des jeux de soirée sur les mangas et les animés, à jouer entre potes sur un seul téléphone ou chacun sur le sien.</p></div>
 <div class="panel"><h3>Ce qu'il y a dedans</h3><ul><li>${GAMES.length} jeux, le défi du jour, le mode tournoi et le jeu en ligne.</li><li>${Object.keys(ANIME).length} animés : ${Object.values(ANIME).map(a=>a.name).join(', ')}.</li><li>${nc} catégories, ${nq} questions vrai ou faux et ${QSJ.length} persos mystère.</li><li>3 niveaux de difficulté partout : Facile, Moyen et Expert.</li></ul></div>
-<div class="panel"><h3>Tes données</h3><p>Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par un serveur relais (Open Relay) qui ne peut pas lire les messages.</p></div>
+<div class="panel"><h3>Tes données</h3><p>Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par Firebase, comme les comptes. Rien n'y est gardé après la partie.</p></div>
 <div class="panel"><h3>Fan-jeu non officiel</h3><p>Soirée Manga est un jeu de fan, gratuit et sans pub. Il n'utilise aucune image officielle. Les noms des personnages et des œuvres appartiennent à leurs auteurs et éditeurs.</p><p class="small">Polices Bricolage Grotesque et DM Sans, sous licence SIL Open Font License.</p></div>
 <div class="panel"><h3>Installer l'appli</h3><p>Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮, puis « Installer l'application ». Elle marche ensuite hors ligne.</p></div>
 <button class="tip" id="tipOpen">Le jeu te plaît ? Offre un verre au créateur</button>
@@ -3367,22 +3367,61 @@ let H=null;
 const LOCAL=/[?&]local\b/.test(location.search);
 const loadPeer=()=>new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>ko();document.head.appendChild(sc)});
 /* Liaison entre téléphones (PeerJS). Deux points à garder :
-   - en 4G ou sur deux réseaux différents, la liaison directe échoue souvent et il faut un relais (TURN). Celui fourni avec PeerJS est arrêté depuis fin 2023 :
-     on utilise Open Relay (metered.ca), gratuit, dont le secret est public (metered.ca/tools/openrelay). L'identifiant est calculé ici et dure un jour.
+   - en 4G ou sur deux réseaux différents, la liaison directe échoue souvent. Le relais (TURN) fourni avec PeerJS est arrêté depuis fin 2023, et le serveur PeerJS
+     refuse les messages de jeu. Si le direct ne passe pas en 2 s, la partie passe donc par notre Firestore : voir relHost et relGuest.
    - l'iPhone coupe la connexion quand on quitte l'appli (pour envoyer le code, par exemple) : on se reconnecte tout seul, avec le même code. */
-const TURN_HOST='staticauth.openrelay.metered.ca',TURN_KEY='openrelayprojectsecret';
-let NET_CFG={};
-async function netIce(){const ice=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
- try{const u=Math.floor(Date.now()/1000)+86400+':mp',E=new TextEncoder(),k=await crypto.subtle.importKey('raw',E.encode(TURN_KEY),{name:'HMAC',hash:'SHA-1'},false,['sign']),h=await crypto.subtle.sign('HMAC',k,E.encode(u));
-  ice.push({urls:[`turn:${TURN_HOST}:80`,`turn:${TURN_HOST}:80?transport=tcp`,`turn:${TURN_HOST}:443?transport=tcp`,`turns:${TURN_HOST}:443?transport=tcp`],username:u,credential:btoa(String.fromCharCode(...new Uint8Array(h)))})}catch(e){}
- NET_CFG={iceServers:ice}}
+const NET_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 const netKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+/* Relais Firestore. Les règles n'autorisent un compte qu'à lire et écrire son propre document : le salon a donc un compte jetable, dont l'identifiant vient du code,
+   ouvert par l'hôte et les invités, et supprimé à la fin. Document : g_<invité> = {t, q:[[n°, message]…], bye}, s_<invité> = {i:n°, v:dernier état, bye}.
+   Lecture toutes les 0,7 à 3 s : le quota gratuit est de 50 000 lectures par jour, partagé avec les comptes joueurs. */
+async function relAuth(id){const u=id.toLowerCase()+'@salons.manga-party.fr',pw='salon:'+id;let s;
+ try{s=await fbAuth(u,pw,true)}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;s=await fbAuth(u,pw)}return {uid:s.uid,rt:s.rt}}
+async function relReq(a,method,fields,mask){const tok=await fbToken(a),ks=fields?Object.keys(fields):[],o={method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}};
+ if(fields)o.body=JSON.stringify({fields:Object.fromEntries(ks.map(k=>[k,{stringValue:JSON.stringify(fields[k])}]))});
+ const qs=method=='PATCH'&&mask?'?'+ks.map(k=>'updateMask.fieldPaths='+k).join('&'):method=='GET'&&mask?'?mask.fieldPaths='+mask:'';
+ const res=await fetch(fbDoc(a.uid)+qs,o);if(res.status==404)return null;if(!res.ok)throw new Error('HTTP_'+res.status);if(method!='GET')return {};
+ const f=(await res.json()).fields||{},out={};for(const k in f)try{out[k]=JSON.parse(f[k].stringValue)}catch(e){}return out}
+async function relDel(a){try{await relReq(a,'DELETE');await fbPost(FB_ID+'delete?key='+FB.apiKey,{idToken:await fbToken(a)})}catch(e){}if((store.get('relais',null)||{}).uid===a.uid)store.set('relais',null)}
+const relConn=x=>{const F={},c={open:false,on:(e,f)=>{(F[e]=F[e]||[]).push(f)},fire:(e,a)=>(F[e]||[]).forEach(f=>f(a)),end:()=>{if(c.dead)return;c.dead=true;c.open=false;c.fire('close')}};return Object.assign(c,x)};
+/* Boucle de lecture : rapide quand ça bouge, plus lente sinon */
+function relLoop(z,step){let last=Date.now(),bad=0;const go=async()=>{if(z.stop)return;let ms;
+  try{if(await step())last=Date.now();bad=0;const d=Date.now()-last;ms=d<15000?700:d<120000?1500:3000}catch(e){ms=Math.min(8000,1000*++bad)}
+  if(!z.stop)z.tm=setTimeout(go,ms)};go()}
+/* Écritures une par une ; ce qui change pendant un envoi part dans l'envoi suivant */
+function relOut(z){let w={},busy=false;const go=async()=>{if(busy||z.stop||!z.a||!Object.keys(w).length)return;busy=true;const f=w;w={};
+  try{await relReq(z.a,'PATCH',f,true)}catch(e){w={...f,...w};await new Promise(r=>setTimeout(r,1500))}busy=false;go()};
+ return (k,v)=>{if(k)w[k]=v;go()}}
+/* Hôte : ouvre le relais (une seule fois) et présente chaque invité comme une liaison normale */
+async function relHost(X,id,onConn){if(X.rel||!CLOUD_ON)return;const z=X.rel={stop:false},C={},put=relOut(z);
+ const old=store.get('relais',null);if(old)relDel(old);
+ while(!z.a&&!z.stop)try{const a=await relAuth(id);if(z.stop)return relDel(a);store.set('relais',a);await relReq(a,'PATCH',{salon:1});z.a=a}catch(e){await new Promise(r=>setTimeout(r,2500))}
+ relLoop(z,async()=>{const d=await relReq(z.a,'GET')||{};let hot=false;if(z.stop)return;
+  for(const k in d){if(!k.startsWith('g_'))continue;const g=k.slice(2),m=d[k];let c=C[g];const n=m.q.length?m.q[m.q.length-1][0]:0;
+   if(m.bye){if(c)c.end();continue}
+   if(!c||(c.dead&&!c.cut&&n>c.last)){const last=c?c.last:0;let i=c?c.i:0;c=C[g]=relConn({peer:'r-'+g,last,i,t:0,at:Date.now(),send:v=>{if(!c.dead)put('s_'+g,{i:++c.i,v})},close:()=>{if(c.dead)return;c.cut=true;put('s_'+g,{i:++c.i,bye:1});c.end()}});
+    onConn(c);c.open=true;c.fire('open');put('s_'+g,{i:++c.i});hot=true}
+   if(c.dead)continue;if(m.t!==c.t){c.t=m.t;c.at=Date.now()}
+   for(const [i,v] of m.q)if(i>c.last){c.last=i;hot=true;c.fire('data',v)}
+   if(Date.now()-c.at>60000)c.end()}
+  return hot})}
+/* Invité : même usage qu'une liaison PeerJS */
+function relGuest(id){const g=netKey(),z={stop:false},put=relOut(z);let q=[],n=0,last=0,hb=0;
+ const say=x=>put('g_'+g,{t:Date.now(),q,...x}),stop=()=>{z.stop=true;clearTimeout(z.tm);clearInterval(hb)};
+ const c=relConn({rel:true,send:v=>{q=q.concat([[++n,v]]).slice(-8);say()},close:()=>{if(c.dead)return;stop();if(z.a)relReq(z.a,'PATCH',{['g_'+g]:{t:0,q:[],bye:1}},true).catch(()=>{});c.end()}});
+ (async()=>{while(!z.a&&!z.stop)try{z.a=await relAuth(id)}catch(e){await new Promise(r=>setTimeout(r,2500))}if(z.stop)return;
+  say();hb=setInterval(()=>say(),20000);let tries=0;
+  relLoop(z,async()=>{const d=await relReq(z.a,'GET',null,'s_'+g),m=d&&d['s_'+g];if(z.stop)return;
+   if(!m){if(c.open){stop();c.end()}else if(++tries%4==0)say();return true}
+   if(!c.open){c.open=true;c.fire('open')}if(m.i<=last)return;last=m.i;if(m.bye){stop();c.end();return}if('v' in m)c.fire('data',m.v);return true})})();
+ return c}
+const relStop=X=>{const z=X.rel;X.rel=null;if(z){z.stop=true;clearTimeout(z.tm);if(z.a)relDel(z.a)}};
 /* Garde X.peer (X = O ou B) relié au serveur de rencontre. h : id, open, off, taken, conn, none, fatal */
 function netOpen(X,h){const N=X.net={n:0,was:false,tm:0},tok=netKey(),live=()=>X.net===N;
  const later=ms=>{clearTimeout(N.tm);N.tm=setTimeout(N.again,ms)};
  const mk=()=>{const p=X.peer=new Peer(h.id(),{token:tok,config:NET_CFG}),on=(ev,f)=>p.on(ev,a=>{if(live()&&X.peer===p)f(a)});later(10000);
   on('open',()=>{N.was=true;N.n=0;clearTimeout(N.tm);h.open()});
-  if(h.conn)on('connection',h.conn);
+  if(h.conn)on('connection',c=>{h.conn(c);setTimeout(()=>{if(live()&&!c.open)relHost(X,h.id(),h.conn)},1500)});
   on('disconnected',()=>{if(h.off)h.off();later(N.n?2500:300)});
   on('error',e=>{if(e.type=='peer-unavailable')return h.none&&h.none();if(e.type=='webrtc')return;
    if(e.type=='unavailable-id'&&!N.was&&h.taken){h.taken();p.destroy();return mk()}
@@ -3394,21 +3433,26 @@ function netOpen(X,h){const N=X.net={n:0,was:false,tm:0},tok=netKey(),live=()=>X
  N.back=()=>{const p=X.peer;if(p&&p.open)try{p.disconnect()}catch(e){}N.again();if(N.check)N.check()};
  mk();return N}
 /* Côté invité : appelle l'hôte et rappelle si ça coupe. h : up(c), data(d), hello(), lost, wait, fail(message) */
-function netJoin(X,host,h){let dt=0,rt=0,tries=0,none=0,was=false,seen=0,N;const live=()=>X.net===N,id='smg-'+netKey();
- const drop=()=>{const c=X.conn;clearTimeout(dt);X.conn=null;if(c)try{c.close()}catch(e){}};
+function netJoin(X,host,h){let at=null,pend=[],lt=0,dt=0,rt=0,tries=0,none=0,was=false,seen=0,N;const live=()=>X.net===N,id='smg-'+netKey();
+ const drop=()=>{const l=pend;at=null;pend=[];clearTimeout(dt);clearTimeout(lt);X.conn=null;l.forEach(c=>{try{c.close()}catch(e){}})};
  const again=ms=>{clearTimeout(rt);rt=setTimeout(dial,ms)};
  const stop=m=>{drop();X.net=null;clearTimeout(rt);clearTimeout(N.tm);try{X.peer.destroy()}catch(e){}h.fail(m)};
  const fail=()=>{if(!live())return;drop();tries++;if(was){h.lost();if(tries<40)again(2000);return}
   if(tries>=3)return stop("Le salon existe, mais vos téléphones n'arrivent pas à se joindre. Fermez et rouvrez l'appli sur les deux téléphones, ou mettez-vous sur le même Wi-Fi, puis réessayez.");again(1000)};
+ /* on tente le direct ; s'il n'est pas ouvert en 2 s, on tente aussi le relais, et le premier ouvert gagne */
  const dial=()=>{if(!live()||(X.conn&&X.conn.open)||!X.peer||!X.peer.open)return;drop();clearTimeout(rt);
-  const c=X.peer.connect(host,{reliable:true});if(!c)return again(2000);X.conn=c;dt=setTimeout(()=>{if(mine())fail()},20000);const mine=()=>live()&&X.conn===c,end=()=>{if(mine())fail()};
-  c.on('open',()=>{if(!mine())return;clearTimeout(dt);was=true;tries=none=0;h.up()});
-  c.on('data',d=>{if(mine()){seen=Date.now();h.data(d)}});c.on('close',end);c.on('error',end)};
+  const A=at={},ok=()=>live()&&at===A;let r=null;
+  const bind=x=>{pend.push(x);
+   x.on('open',()=>{if(!ok()||X.conn)return;X.conn=x;clearTimeout(dt);clearTimeout(lt);const o=pend;pend=[x];o.forEach(y=>{if(y!==x)try{y.close()}catch(e){}});was=true;tries=none=0;h.up()});
+   x.on('data',d=>{if(ok()&&X.conn===x){seen=Date.now();h.data(d)}});
+   const end=()=>{if(!ok())return;if(X.conn===x)fail();else if(x!==r&&!X.conn)relay()};x.on('close',end);x.on('error',end)};
+  const relay=()=>{clearTimeout(lt);if(ok()&&!r&&!X.conn&&CLOUD_ON){r=relGuest(host);bind(r)}};
+  dt=setTimeout(()=>{if(ok())fail()},25000);lt=setTimeout(relay,2000);const c=X.peer.connect(host,{reliable:true});if(c)bind(c);else relay()};
  N=netOpen(X,{id:()=>id,open:()=>{if(X.conn&&X.conn.open)h.hello();else dial()},fatal:t=>h.fail('Connexion impossible ('+t+'). Vérifie internet et réessaie.'),
-  none:()=>{if(!X.conn||X.conn.open)return;drop();none++;if(was){h.lost();if(none<40)again(3000);return}if(none>=6)return stop('');h.wait();again(3000)}});
- N.check=()=>{if(X.conn&&X.conn.open){const t=Date.now();h.hello();setTimeout(()=>{if(live()&&X.conn&&seen<t)fail()},4000)}else{tries=none=0;dial()}};
+  none:()=>{if(!at||X.conn)return;drop();none++;if(was){h.lost();if(none<40)again(3000);return}if(none>=6)return stop('');h.wait();again(3000)}});
+ N.check=()=>{if(X.conn&&X.conn.open){const t=Date.now();h.hello();setTimeout(()=>{if(live()&&X.conn&&seen<t)fail()},X.conn.rel?10000:4000)}else{tries=none=0;dial()}};
  return N}
-const netStop=X=>{if(X.net){clearTimeout(X.net.tm);X.net=null}};
+const netStop=X=>{if(X.net){clearTimeout(X.net.tm);X.net=null}relStop(X)};
 {let hid=0;const back=()=>[O,B].forEach(X=>X.net&&X.net.back());
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')hid=Date.now();else if(hid&&Date.now()-hid>3000)back()});
  window.addEventListener('online',back)}
@@ -3421,14 +3465,14 @@ async function bHost(){bClose();B.role='host';B.code=newCode();H={names:[B.name,
  B.view=hView(0);S.screen='blind';draw();
  if(LOCAL){B.bc=new BroadcastChannel('sm-'+B.code);B.bc.onmessage=e=>{if(e.data.from=='guest')hMsg(e.data)};B.status='wait';return draw()}
  try{await loadPeer()}catch(e){B.err="Ce mode a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";return draw()}
- await netIce();if(B.role!='host'||!H)return;
+if(B.role!='host'||!H)return;
  netOpen(B,{id:()=>'soireemanga-'+B.code,open:()=>{if(B.status!='lost')B.status=B.conn&&B.conn.open?'ok':'wait';hPush()},taken:()=>{B.code=newCode();B.view=hView(0);draw()},
   conn:c=>{c.on('open',()=>{const o=B.conn;B.conn=c;if(o&&o!==c)try{o.close()}catch(e){}B.status='ok';draw()});c.on('data',d=>{if(B.conn===c)hMsg(d)});c.on('close',()=>{if(B.conn===c)bLost()})},
   fatal:t=>{B.err='Connexion impossible ('+t+'). Vérifie internet et réessaie.';draw()}})}
 async function bJoin(code){bClose();B.role='guest';B.code=code;S.screen='blind';B.status='connecting';draw();
  if(LOCAL){B.bc=new BroadcastChannel('sm-'+code);B.bc.onmessage=e=>{if(e.data.from=='host'&&e.data.t=='state'){B.view=e.data.v;B.status='ok';draw()}};bSend({t:'hello',name:B.name});return}
  try{await loadPeer()}catch(e){B.err="Ce mode a besoin de la version en ligne de l'appli (sur GitHub Pages), avec internet.";return draw()}
- await netIce();if(B.role!='guest'||B.code!==code)return;
+if(B.role!='guest'||B.code!==code)return;
  netJoin(B,'soireemanga-'+code,{up:bOnline,hello:()=>bSend({t:'hello',name:B.name}),data:d=>{if(d.t=='state'){B.view=d.v;B.status='ok';draw()}},lost:()=>{if(B.status!='lost')bLost()},
   wait:()=>{if(B.status!='wait'){B.status='wait';draw()}},fail:m=>{B.err=m||'Aucune partie avec ce code. Vérifie le code.';draw()}})}
 
@@ -3491,7 +3535,7 @@ const NOPEER="Le jeu en ligne a besoin de la version en ligne de l'appli (sur Gi
 async function oHost(){oClose();O.role='host';O.code=newCode();O.id='h';R={keys:{},pl:[{id:'h',name:B.name,on:true}],phase:'lobby',game:preGame&&OG[preGame]?preGame:'vf',opt:rOptDef(),sc:{}};preGame=null;S.screen='room';rPush();
  if(LOCAL){O.bc=new BroadcastChannel('smr-'+O.code);O.bc.onmessage=e=>{const d=e.data;if(!d.to&&d.from)rRecv(d.from,d)};O.status='ok';return}
  try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
- await netIce();if(O.role!='host'||!R)return;
+if(O.role!='host'||!R)return;
  netOpen(O,{id:()=>'soireemanga-r-'+O.code,open:()=>{O.status='ok';rPush()},off:()=>{O.status='off';draw()},taken:()=>{O.code=newCode();rPush()},
   conn:c=>{let id=c.peer;const link=()=>{const o=O.conns[id];O.conns[id]=c;if(o&&o!==c)try{o.close()}catch(e){}};
    c.on('data',d=>{if(!R)return;if(d.t=='hello'){/* k : clé secrète de l'invité, pour retrouver sa place et ses points s'il revient */
@@ -3502,7 +3546,7 @@ async function oJoin(code){oClose();O.role='guest';O.code=code;O.id='g'+Math.ran
  const onState=d=>{if(d.t=='state'){O.v=d.v;if(d.v.left!=null)d.v.endAt=Date.now()+d.v.left;O.status='ok';draw()}};
  if(LOCAL){O.bc=new BroadcastChannel('smr-'+code);O.bc.onmessage=e=>{if(e.data.to===O.id)onState(e.data)};O.bc.postMessage({from:O.id,t:'hello',name:B.name});return}
  try{await loadPeer()}catch(e){O.err=NOPEER;return draw()}
- await netIce();const k=netKey();if(O.role!='guest'||O.code!==code)return;const hello=()=>{try{O.conn.send({t:'hello',name:B.name,k})}catch(e){}};
+const k=netKey();if(O.role!='guest'||O.code!==code)return;const hello=()=>{try{O.conn.send({t:'hello',name:B.name,k})}catch(e){}};
  netJoin(O,'soireemanga-r-'+code,{up:hello,hello,data:onState,lost:()=>{if(O.status!='lost'){O.status='lost';draw()}},wait:()=>{if(O.status!='wait'){O.status='wait';draw()}},
   fail:m=>{O.err=m||'Aucun salon avec ce code. Vérifie le code.';draw()}})}
 function oSendTo(id,o){if(O.bc)O.bc.postMessage({...o,to:id});else{const c=O.conns[id];if(c&&c.open)try{c.send(o)}catch(e){}}}

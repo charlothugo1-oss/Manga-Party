@@ -767,7 +767,7 @@
 "Les indices": "Las pistas",
 "Les indices donnés": "Las pistas dadas",
 "Les joueurs servent pour les tours et les scores.": "Los jugadores sirven para los turnos y las puntuaciones.",
-"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par un serveur relais (Open Relay) qui ne peut pas lire les messages.": "Los jugadores, las puntuaciones y el historial se quedan en tu teléfono. No se envía nada a ningún sitio, salvo durante una partida en línea: los teléfonos se comunican directamente o, si no es posible (con datos móviles, por ejemplo), a través de un servidor de retransmisión (Open Relay) que no puede leer los mensajes.",
+"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par Firebase, comme les comptes. Rien n'y est gardé après la partie.": "Los jugadores, las puntuaciones y el historial se quedan en tu teléfono. No se envía nada a ningún sitio, salvo durante una partida en línea: los teléfonos se comunican directamente o, si no es posible (con datos móviles, por ejemplo), a través de Firebase, como las cuentas. Nada se guarda allí después de la partida.",
 "Les modes : {1}.": "Los modos: {1}.",
 "Les mêmes questions pour tout le monde, une seule fois.": "Las mismas preguntas para todos, una sola vez.",
 "Les parties jouées apparaîtront ici.": "Las partidas jugadas aparecerán aquí.",
