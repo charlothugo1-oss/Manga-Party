@@ -767,7 +767,7 @@
 "Les indices": "The clues",
 "Les indices donnés": "The clues given",
 "Les joueurs servent pour les tours et les scores.": "Players are used for turns and scores.",
-"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct, avec l'aide d'un serveur de connexion PeerJS.": "Players, scores and history stay on your phone. Nothing is sent anywhere, except during an online game: the phones then talk directly, with the help of a PeerJS connection server.",
+"Les joueurs, les scores et l'historique restent sur ton téléphone. Rien n'est envoyé ailleurs, sauf pendant une partie en ligne : les téléphones se parlent alors en direct ou, si ça ne passe pas (en 4G par exemple), par Firebase, comme les comptes. Rien n'y est gardé après la partie.": "Players, scores and history stay on your phone. Nothing is sent anywhere, except during an online game: the phones then talk directly or, if that fails (on mobile data, for example), through Firebase, like accounts. Nothing is kept there after the game.",
 "Les modes : {1}.": "The modes: {1}.",
 "Les mêmes questions pour tout le monde, une seule fois.": "The same questions for everyone, only once.",
 "Les parties jouées apparaîtront ici.": "Games played will show up here.",
@@ -1884,5 +1884,11 @@
 "Comment tu t'appelles ? Ton pseudo sert pour les tours, les scores et ta progression.": "What's your name? Your username is used for turns, scores and your progress.",
 "Ton pseudo ou ton prénom": "Your username or first name",
 "Ton pseudo": "Your username",
-"Tu pourras le changer et ajouter tes amis dans « Profils ».": "You can change it and add your friends in “Profiles”."
+"Tu pourras le changer et ajouter tes amis dans « Profils ».": "You can change it and add your friends in “Profiles”.",
+"On cherche encore. Vérifie le code, et demande à l'autre joueur de garder l'appli ouverte sur son téléphone.": "Still looking. Check the code, and ask the other player to keep the app open on their phone.",
+"On essaie de se reconnecter…": "Trying to reconnect…",
+"Tu peux sortir de l'appli pour envoyer le code, mais reviens dedans ensuite : les autres ne peuvent entrer que si elle est ouverte.": "You can leave the app to send the code, but come back afterwards: others can only join while it is open.",
+"Connexion au serveur… Attends un instant avant d'envoyer le code.": "Connecting to the server… Wait a moment before sending the code.",
+"L'autre joueur choisit « Rejoindre » et tape ce code. Garde l'appli ouverte pour qu'il puisse entrer.": "The other player taps “Join” and types this code. Keep the app open so they can get in.",
+"Le salon existe, mais vos téléphones n'arrivent pas à se joindre. Fermez et rouvrez l'appli sur les deux téléphones, ou mettez-vous sur le même Wi-Fi, puis réessayez.": "The room exists, but your phones can't reach each other. Close and reopen the app on both phones, or join the same Wi-Fi, then try again."
 }
